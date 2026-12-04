@@ -10,7 +10,7 @@ import logging
 import os
 import time
 import uuid
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
@@ -94,6 +94,8 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
     ai_limiter = RateLimiter(per_second=6 / 60, burst=6, daily=settings.ai_daily_limit)
     # Each store call is a ~300 ms round trip (Render Oregon -> Supabase Mumbai): run independent ones together.
     io_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="store")
+    # Gemini calls take seconds: their own pool keeps them from queueing behind (or blocking) the store calls.
+    ai_pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="gemini")
 
     def signed_in_user(authorization: str | None) -> str:
         token = authorization[7:].strip() if authorization and authorization.startswith("Bearer ") else ""
@@ -149,9 +151,26 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                 "patrol_interval_s": state.patrol_interval_s, "cam_exposure": state.cam_exposure,
                 "cam_hmirror": state.cam_hmirror, "cam_vflip": state.cam_vflip, "server_time": iso(now)}
 
-    def analyse(device: Device, capture_id: str, trigger: str, body: bytes) -> CaptureRow:
+    def ask_gemini(owner: str, body: bytes) -> tuple[str, dict, float]:
+        """The diagnosis itself. Runs in ai_pool from the moment the photo decodes, alongside the upload and insert."""
+        started = time.perf_counter()
+        try:
+            place = store.get_place(owner) or "India"
+        except StoreError:
+            place = "India"
+        try:
+            ai, status = diagnosis.diagnose(body, place, clock().month), "done"
+        except DiagnosisError as exc:
+            ai, status = {"reason": str(exc)}, "failed"
+        return status, ai, (time.perf_counter() - started) * 1000
+
+    def analyse(device: Device, capture_id: str, trigger: str, body: bytes) -> tuple[CaptureRow, Future | None]:
         started = time.perf_counter()
         img = decode(body, settings.min_side)  # reject a bad image before anything is stored
+        # Gemini makes the diagnosis, so it starts first: it no longer waits for the upload, the insert and the reply.
+        # The tomato model below still runs (~200 ms) as the instant backup for when Gemini is busy, down or limited.
+        ai_job = (ai_pool.submit(ask_gemini, device.owner, body)
+                  if diagnosis is not None and ai_limiter.allow(device.id, clock()) else None)
         path = f"{device.owner}/{device.id}/{capture_id}.jpg"
         # The upload (upsert) and the state read don't depend on the model, so they run while it does.
         upload = io_pool.submit(store.put_image, path, body)
@@ -168,7 +187,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             verdict = "confident"
         state = state_read.result()
         upload.result()  # the row must not point at an image that isn't there yet
-        ai_status = "pending" if diagnosis is not None and ai_limiter.allow(device.id, clock()) else "skipped"
+        ai_status = "pending" if ai_job is not None else "skipped"
         row = CaptureRow(id=capture_id, device_id=device.id, owner=device.owner, image_path=path,
                          label=label, confidence=round(confidence, 4), verdict=verdict,
                          leaf_fraction=round(leaf, 4),
@@ -180,25 +199,17 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         for write in writes:
             write.result()
         log.info("capture %s model %.0fms total %.0fms", capture_id, model_ms, (time.perf_counter() - started) * 1000)
-        return row
+        return row, ai_job
 
-    def run_diagnosis(row: CaptureRow, body: bytes) -> None:
-        """After the reply: ask Gemini about the whole plant and update the row (the dashboard hears the UPDATE)."""
-        try:
-            place = store.get_place(row.owner) or "India"
-        except StoreError:
-            place = "India"
-        started = time.perf_counter()
-        try:
-            ai, status = diagnosis.diagnose(body, place, clock().month), "done"
-        except DiagnosisError as exc:
-            ai, status = {"reason": str(exc)}, "failed"
+    def run_diagnosis(row: CaptureRow, ai_job: Future) -> None:
+        """After the reply (so after the insert): save Gemini's answer on the row; the dashboard hears the UPDATE."""
+        status, ai, gemini_ms = ai_job.result()
         try:
             store.set_diagnosis(row.id, status, ai, settings.gemini_model)
         except StoreError as exc:
             log.warning("diagnosis %s not saved: %s", row.id, exc)
             return
-        log.info("diagnosis %s %s in %.0fms", row.id, status, (time.perf_counter() - started) * 1000)
+        log.info("diagnosis %s %s in %.0fms", row.id, status, gemini_ms)
 
     @app.post("/v1/captures", status_code=201)
     async def create_capture(request: Request, response: Response, background: BackgroundTasks,
@@ -230,14 +241,14 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                     raise HTTPException(409, "capture id belongs to another device")
                 response.status_code = 200
                 return capture_view(existing)
-            row = await run_in_threadpool(analyse, device, capture_id, trigger, body)
+            row, ai_job = await run_in_threadpool(analyse, device, capture_id, trigger, body)
         except InvalidImage as exc:
             raise HTTPException(422, str(exc)) from exc
         except StoreError as exc:
             log.warning("capture %s failed: %s", capture_id, exc)
             raise HTTPException(503, "store unavailable, retry with the same X-Capture-Id") from exc
-        if row.ai_status == "pending":
-            background.add_task(run_diagnosis, row, body)
+        if ai_job is not None:
+            background.add_task(run_diagnosis, row, ai_job)
         return capture_view(row)
 
     @app.post("/v1/shops")

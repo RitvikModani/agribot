@@ -4,7 +4,8 @@ import { source } from './data'
 import type { Session } from './data/types'
 import { useNow, useRover } from './hooks/useRover'
 import { useRegion } from './hooks/useRegion'
-import { isOnline, relativeTime, verdictView } from './lib/status'
+import { headline } from './lib/diagnosis'
+import { isOnline, relativeTime } from './lib/status'
 import { Nav, ReplayBanner, StatusChip, Ticker, type Tab } from './components/ui'
 import { FieldLog } from './screens/FieldLog'
 import { Live } from './screens/Live'
@@ -83,8 +84,8 @@ function Console({ session }: { session: Session }) {
     `Patrol ${rover?.state.patrolOn ? `on · ${rover.state.patrolIntervalS}s` : 'off'}`,
     `Bed ${rover?.state.plantTag ?? '—'}`,
     `${model.captures.length} specimens logged`,
-    `Last: ${latest ? verdictView(latest).headline : '—'}`,
-    'Model tomato-tm-v1 · 10 tomato diseases',
+    `Last: ${latest ? headline(latest, now).text : '—'}`,
+    'Diagnosis by Google Gemini · backup: tomato model',
   ]
 
   return (

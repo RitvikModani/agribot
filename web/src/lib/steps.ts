@@ -1,4 +1,4 @@
-import { diagnosisOf, type AiResult, type AiStatus } from './diagnosis'
+import { aiPending, diagnosisOf, type AiResult, type AiStatus } from './diagnosis'
 import { ACTIVE_INGREDIENTS, type LabelKey } from './labels'
 import { verdictView, type RequestStatus, type Verdict } from './status'
 
@@ -15,9 +15,13 @@ const step = (n: string, label: Step['label'], state: StepState, note?: string):
 /** Where the latest capture is in Capture → Diagnose → Treat → Buy. */
 export function captureSteps(
   request: RequestStatus,
-  capture?: { verdict: Verdict; label: LabelKey; confidence: number; aiStatus?: AiStatus; ai?: AiResult },
+  capture?: { verdict: Verdict; label: LabelKey; confidence: number; aiStatus?: AiStatus; ai?: AiResult; createdAt?: string },
+  now = Date.now(),
 ): Step[] {
-  if (request === 'pending') return [step('01', 'Capture', 'done'), step('02', 'Diagnose', 'active'), step('03', 'Treat', 'todo'), step('04', 'Buy', 'todo')]
+  // Diagnosing until Gemini answers: the photo is in, but there's nothing to treat yet.
+  if (request === 'pending' || (capture && aiPending(capture, now))) {
+    return [step('01', 'Capture', 'done'), step('02', 'Diagnose', 'active'), step('03', 'Treat', 'todo'), step('04', 'Buy', 'todo')]
+  }
   if (!capture) return [step('01', 'Capture', 'todo'), step('02', 'Diagnose', 'todo'), step('03', 'Treat', 'todo'), step('04', 'Buy', 'todo')]
   const seen = [step('01', 'Capture', 'done'), step('02', 'Diagnose', 'done')]
   const dx = diagnosisOf(capture)

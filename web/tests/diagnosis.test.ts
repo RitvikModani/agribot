@@ -24,12 +24,20 @@ describe('headline', () => {
     expect(headline(capture({ aiStatus: 'done', ai: dx({ health: 'unclear', findings: [] }) })).text).toBe('Chilli · Unclear, retake')
     expect(headline(capture({ aiStatus: 'done', ai: dx({ plant_present: false, findings: [] }) }))).toMatchObject({ text: 'No plant in frame', tone: 'none' })
   })
-  it('falls back to the tomato model while pending, with a note', () => {
-    expect(headline(capture({ aiStatus: 'pending' }))).toMatchObject({ text: 'Early Blight', source: 'model', note: 'Reading the whole plant…' })
+  const taken = Date.parse('2026-10-28T10:00:00Z')
+  it('says Gemini is reading while pending, never the tomato guess', () => {
+    expect(headline(capture({ aiStatus: 'pending' }), taken + 5_000)).toMatchObject({ text: 'Reading the plant…', source: 'pending', tone: 'none' })
   })
-  it('explains a failure but stays quiet when skipped', () => {
-    expect(headline(capture({ aiStatus: 'failed', ai: { reason: 'Gemini quota hit.' } })).note).toBe('Whole-plant check unavailable: Gemini quota hit.')
-    expect(headline(capture({ aiStatus: 'skipped' })).note).toBeNull()
+  it('falls back to the tomato model when a pending check never finishes', () => {
+    expect(headline(capture({ aiStatus: 'pending' }), taken + 61_000)).toMatchObject({
+      text: 'Early Blight', source: 'model', note: "Whole-plant check didn't finish. Showing the backup tomato check.",
+    })
+  })
+  it('labels the backup and says why Gemini is missing', () => {
+    expect(headline(capture({ aiStatus: 'failed', ai: { reason: 'Gemini quota hit.' } }))).toMatchObject({
+      text: 'Early Blight', source: 'model', note: 'Whole-plant check unavailable: Gemini quota hit. Showing the backup tomato check.',
+    })
+    expect(headline(capture({ aiStatus: 'skipped' })).note).toBe('No whole-plant check on this photo. Showing the backup tomato check.')
   })
 })
 

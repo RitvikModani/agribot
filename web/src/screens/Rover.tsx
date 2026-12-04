@@ -99,12 +99,13 @@ export function RoverScreen({ model, source, session, region }: { model: RoverMo
       <WakeApi />
 
       <Panel className="space-y-2">
-        <Label icon={Cpu}>Model</Label>
-        <p className="display text-3xl font-semibold">tomato-tm-v1</p>
+        <Label icon={Cpu}>Diagnosis</Label>
+        <p className="display text-3xl font-semibold">Google Gemini</p>
         <ul className="list-inside list-disc space-y-1 text-[15px] text-bark marker:text-sprout">
-          <li>10 tomato leaf diseases. Other crops will be misread.</li>
-          <li>78.5% on a 200-image PlantVillage lab sample (model/EVAL.md).</li>
-          <li>Not yet validated on real field photos.</li>
+          <li>Reads the whole photo: the crop, each problem with a box around it, and what to do.</li>
+          <li>About 90% right in our own field checks (50 field notes). Not a lab-certified figure.</li>
+          <li>Advice, not orders: check with your KVK before you spray.</li>
+          <li>Backup when Gemini is busy, down or over today's limit: our tomato model (tomato-tm-v1, 10 tomato diseases, 78.5% on lab photos). Other crops will be misread.</li>
         </ul>
       </Panel>
 

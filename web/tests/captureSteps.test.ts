@@ -13,6 +13,12 @@ describe('captureSteps', () => {
     expect(states(captureSteps('pending'))).toEqual(['done', 'active', 'todo', 'todo'])
     expect(states(captureSteps('pending', sick))).toEqual(['done', 'active', 'todo', 'todo'])
   })
+  it('keeps Diagnose active while Gemini reads, and falls back once it goes stale', () => {
+    const taken = '2026-10-28T10:00:00Z'
+    const reading = { ...sick, aiStatus: 'pending' as const, createdAt: taken }
+    expect(states(captureSteps('idle', reading, Date.parse(taken) + 5_000))).toEqual(['done', 'active', 'todo', 'todo'])
+    expect(states(captureSteps('idle', reading, Date.parse(taken) + 61_000))).toEqual(['done', 'done', 'active', 'active'])
+  })
   it('opens Treat and Buy for a confident disease', () => {
     expect(states(captureSteps('idle', sick))).toEqual(['done', 'done', 'active', 'active'])
   })

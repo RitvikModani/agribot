@@ -64,8 +64,8 @@ export function Live({
 
   const online = isOnline(rover.device.lastSeenAt, now)
   const request = captureRequestStatus(rover.state.captureRequestedAt, now)
-  // The stamp shows Gemini's whole-plant headline once it's in, the tomato model's until then.
-  const lead = latest ? headline(latest) : null
+  // The stamp shows Gemini's headline, "Reading the plant…" while it works, and the backup tomato check only if Gemini can't answer.
+  const lead = latest ? headline(latest, now) : null
   const view = latest && lead ? { ...verdictView(latest), tone: lead.tone, headline: lead.text } : null
   const revoked = rover.device.revokedAt !== null
   const hour = new Date(now).getHours()
@@ -204,6 +204,7 @@ function Diagnosis({
 }) {
   const lead = capture ? headline(capture) : null
   const ai = lead?.source === 'ai'
+  const waiting = lead?.source === 'pending'
   // With a whole-plant diagnosis, its findings list is both the treatment and the place to buy.
   const steps = <CaptureSteps steps={captureSteps(request, capture)} onStep={(s) => jumpTo(ai || s === 'Treat' ? 'treatment' : 'where-to-buy')} />
   if (!capture || !lead) {
@@ -218,29 +219,26 @@ function Diagnosis({
     )
   }
   const view = verdictView(capture)
-  const showModel = !ai || isTomato(capture) // the tomato model only has an opinion on tomatoes
+  // The tomato model is the backup when Gemini can't answer, and a second opinion only on tomatoes. Hidden while Gemini reads.
+  const showModel = ai ? isTomato(capture) : !waiting
   return (
     <Panel className="relative space-y-5 overflow-hidden">
       <Leaf className="pointer-events-none absolute -right-6 -top-6 size-36 rotate-12 text-moss/[0.06]" aria-hidden="true" />
       <div>
         <div className="flex items-baseline justify-between">
           <Label icon={Stethoscope}>Diagnosis</Label>
-          <span className="font-mono text-[11px] text-bark">{ai ? capture.aiModel : capture.modelVersion}</span>
+          <span className="font-mono text-[11px] text-bark">{ai ? capture.aiModel : waiting ? 'Google Gemini' : `backup · ${capture.modelVersion}`}</span>
         </div>
         <h2 className={`display mt-1 text-5xl font-semibold leading-[1.02] ${toneText[lead.tone]}`}>{lead.text}</h2>
-        <p className="mt-1.5 text-bark">{ai ? diagnosisOf(capture)?.summary : view.detail}</p>
+        {!waiting && <p className="mt-1.5 text-bark">{ai ? diagnosisOf(capture)?.summary : view.detail}</p>}
         <AiNote capture={capture} />
       </div>
       {steps}
       <AiFindings capture={capture} place={region?.placeName ?? null} />
       {ai && lead.tone === 'disease' && <SprayWindow forecast={forecast} />}
       {showModel && (
-        <div className={ai ? 'space-y-5 rounded-2xl bg-inset/60 p-4' : 'space-y-5'}>
-          {ai && (
-            <Label icon={Cpu}>
-              Second opinion (tomato model) · {view.headline}
-            </Label>
-          )}
+        <div className="space-y-5 rounded-2xl bg-inset/60 p-4">
+          <Label icon={Cpu}>{ai ? `Second opinion (tomato model) · ${view.headline}` : 'Backup check · tomato model, tomatoes only'}</Label>
           {capture.verdict !== 'no_leaf' && <ConfidenceBlocks value={capture.confidence} />}
           <LeafMeter value={capture.leafFraction} />
           {capture.verdict !== 'no_leaf' && (
@@ -359,13 +357,14 @@ function Recent({ captures, source }: { captures: Capture[]; source: DataSource 
 
 function RecentThumb({ capture, source }: { capture: Capture; source: DataSource }) {
   const src = useImageUrl(source, capture.imagePath)
-  const view = verdictView(capture)
+  const lead = headline(capture)
+  const name = lead.source !== 'model' ? (lead.crop ? lead.text.replace(`${lead.crop} · `, '') : lead.text) : lead.tone === 'none' ? 'No leaf' : lead.tone === 'uncertain' ? 'Unsure' : lead.text
   return (
     <figure className="organic w-24 shrink-0 bg-card p-1.5 ring-1 ring-line">
-      <div className="aspect-square overflow-hidden rounded-[20px_12px_24px_10px] bg-inset">{src && <img src={src} alt={view.headline} loading="lazy" className="size-full object-cover" />}</div>
+      <div className="aspect-square overflow-hidden rounded-[20px_12px_24px_10px] bg-inset">{src && <img src={src} alt={lead.text} loading="lazy" className="size-full object-cover" />}</div>
       <figcaption className="mt-1.5 flex items-center gap-1.5 px-0.5">
-        <span className={`size-2 shrink-0 rounded-full ${toneFill[view.tone]}`} aria-hidden="true" />
-        <span className="truncate text-[12px] font-semibold">{view.tone === 'none' ? 'No leaf' : view.tone === 'uncertain' ? 'Unsure' : view.headline}</span>
+        <span className={`size-2 shrink-0 rounded-full ${toneFill[lead.tone]}`} aria-hidden="true" />
+        <span className="truncate text-[12px] font-semibold">{name}</span>
       </figcaption>
     </figure>
   )

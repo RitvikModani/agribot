@@ -4,7 +4,8 @@ from __future__ import annotations
 import base64
 import json
 import logging
-from typing import Protocol
+import time
+from typing import Callable, Protocol
 
 import httpx
 
@@ -12,6 +13,10 @@ from .guides import MONTHS, gemini_failure
 
 log = logging.getLogger("agribot")
 TIMEOUT_S = 30.0  # runs after the reply, so a slow answer costs nothing visible (20 s lost 1 in 3 on the bench)
+# Google's "overloaded" answers (503 and friends) come back fast and usually clear within seconds: try once more.
+# A timeout or a 429 quota error is not retried: waiting again wouldn't help.
+RETRY_STATUS = frozenset({500, 502, 503, 504})
+RETRY_AFTER_S = 1.5
 MAX_FINDINGS = 6
 MAX_TEXT = 200
 HEALTH = ("healthy", "diseased", "unclear")
@@ -114,9 +119,10 @@ def parse_diagnosis(interaction: dict) -> dict:
 
 class GeminiDiagnosis:
     def __init__(self, api_key: str, model: str, timeout: float = TIMEOUT_S,
-                 transport: httpx.BaseTransport | None = None) -> None:
+                 transport: httpx.BaseTransport | None = None, sleep: Callable[[float], None] = time.sleep) -> None:
         self._model = model
         self._timeout = timeout
+        self._sleep = sleep
         self._http = httpx.Client(base_url="https://generativelanguage.googleapis.com", transport=transport,
                                   headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
                                   timeout=httpx.Timeout(timeout, connect=10.0))
@@ -129,12 +135,11 @@ class GeminiDiagnosis:
             "generation_config": {"thinking_level": "minimal"},  # Google's advice for detection
             "response_format": {"type": "text", "mime_type": "application/json", "schema": DIAGNOSIS_SCHEMA},
         }
-        try:
-            r = self._http.post("/v1beta/interactions", json=body)
-        except httpx.TimeoutException as exc:
-            raise DiagnosisError(f"Gemini didn't answer within {self._timeout:.0f} s.") from exc
-        except httpx.HTTPError as exc:
-            raise DiagnosisError(f"Couldn't reach Gemini ({type(exc).__name__}).") from exc
+        r = self._post(body)
+        if r.status_code in RETRY_STATUS:
+            log.info("gemini diagnosis HTTP %s, retrying once", r.status_code)
+            self._sleep(RETRY_AFTER_S)
+            r = self._post(body)
         if r.status_code >= 400:
             log.warning("gemini diagnosis HTTP %s: %s", r.status_code, r.text[:500])  # full detail stays in the log
             raise DiagnosisError(gemini_failure(r, self._model))
@@ -145,3 +150,11 @@ class GeminiDiagnosis:
         except DiagnosisError:
             log.warning("unusable gemini diagnosis: %s", r.text[:1000])
             raise
+
+    def _post(self, body: dict) -> httpx.Response:
+        try:
+            return self._http.post("/v1beta/interactions", json=body)
+        except httpx.TimeoutException as exc:
+            raise DiagnosisError(f"Gemini didn't answer within {self._timeout:.0f} s.") from exc
+        except httpx.HTTPError as exc:
+            raise DiagnosisError(f"Couldn't reach Gemini ({type(exc).__name__}).") from exc

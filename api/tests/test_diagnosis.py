@@ -79,8 +79,49 @@ def test_parse_names_unfinished_and_empty_replies():
         parse_diagnosis({"status": "completed", "steps": []})
 
 
-def client(handler) -> GeminiDiagnosis:
-    return GeminiDiagnosis("test-key", "gemini-x", timeout=1, transport=httpx.MockTransport(handler))
+def client(handler, slept: list | None = None) -> GeminiDiagnosis:
+    return GeminiDiagnosis("test-key", "gemini-x", timeout=1, transport=httpx.MockTransport(handler),
+                           sleep=(slept if slept is not None else []).append)
+
+
+def counting(*responses):
+    """A handler that answers with each response in turn (the last one repeats) and counts the calls."""
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        r = responses[min(len(calls), len(responses)) - 1]
+        if isinstance(r, Exception):
+            raise r
+        return r
+    return handler, calls
+
+
+OVERLOADED = httpx.Response(503, json={"error": {"code": 503, "status": "UNAVAILABLE", "message": "overloaded"}})
+
+
+def test_diagnose_retries_once_when_gemini_is_overloaded():
+    handler, calls = counting(OVERLOADED, httpx.Response(200, json=interaction(RESULT)))
+    slept = []
+    assert client(handler, slept).diagnose(b"x", "Kazipet", 10)["common_name"] == "Chilli"
+    assert len(calls) == 2 and slept == [1.5]
+
+
+def test_diagnose_gives_up_after_one_retry():
+    handler, calls = counting(OVERLOADED)
+    with pytest.raises(DiagnosisError, match="HTTP 503"):
+        client(handler).diagnose(b"x", "Kazipet", 10)
+    assert len(calls) == 2
+
+
+def test_diagnose_does_not_retry_quota_errors_or_timeouts():
+    quota, quota_calls = counting(httpx.Response(429, json={"error": {"code": 429}}))
+    with pytest.raises(DiagnosisError, match="HTTP 429"):
+        client(quota).diagnose(b"x", "Kazipet", 10)
+    hang, hang_calls = counting(httpx.ReadTimeout("timed out"))
+    with pytest.raises(DiagnosisError, match="didn't answer"):
+        client(hang).diagnose(b"x", "Kazipet", 10)
+    assert len(quota_calls) == 1 and len(hang_calls) == 1
 
 
 def test_diagnose_sends_image_and_key_in_header():

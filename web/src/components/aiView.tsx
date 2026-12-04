@@ -73,9 +73,10 @@ export function AiFindings({ capture, place }: { capture: Capture; place: string
 
 /** "Reading the whole plant…" while Gemini works; the reason when it couldn't. */
 export function AiNote({ capture }: { capture: Capture }) {
-  const note = headline(capture).note
+  const lead = headline(capture)
+  const note = lead.note
   if (!note) return null
-  const pending = capture.aiStatus === 'pending'
+  const pending = lead.source === 'pending'
   return (
     <p className="mt-2 flex items-center gap-1.5 text-[13px] text-bark" role="status">
       <Sparkles className={`size-4 shrink-0 ${pending ? 'pulse-dot text-moss' : 'text-bark'}`} aria-hidden="true" />

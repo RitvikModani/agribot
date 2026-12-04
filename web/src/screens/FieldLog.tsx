@@ -7,7 +7,7 @@ import { clockTime, verdictView, type Tone } from '../lib/status'
 import { ConfidenceBlocks, Label, LeafMeter, Panel, ScanFrame, Top3, TruthLine, VerdictStamp, toneBlock, useImageUrl } from '../components/ui'
 import { Sprig } from '../components/verdeo'
 import { AiFindings, AiNote, BoxOverlay } from '../components/aiView'
-import { diagnosisOf, headline } from '../lib/diagnosis'
+import { diagnosisOf, headline, isTomato } from '../lib/diagnosis'
 
 type Filter = 'all' | Tone
 
@@ -106,7 +106,7 @@ function Tile({ capture, source, onOpen }: { capture: Capture; source: DataSourc
   const src = useImageUrl(source, capture.imagePath)
   const view = verdictView(capture)
   const lead = headline(capture)
-  const name = lead.source === 'ai' ? lead.text : view.tone === 'none' ? 'No leaf' : view.tone === 'uncertain' ? 'Unsure' : view.headline
+  const name = lead.source !== 'model' ? lead.text : view.tone === 'none' ? 'No leaf' : view.tone === 'uncertain' ? 'Unsure' : view.headline
   return (
     <button type="button" onClick={onOpen} className="organic group block w-full cursor-pointer bg-card p-2 text-left ring-1 ring-line transition-transform duration-200 hover:-translate-y-0.5">
       <div className="aspect-square overflow-hidden rounded-[22px_12px_26px_10px] bg-inset">
@@ -128,6 +128,9 @@ function Detail({ capture, source, onClose, onDelete }: { capture: Capture; sour
   const view = verdictView(capture)
   const lead = headline(capture)
   const ai = lead.source === 'ai'
+  const waiting = lead.source === 'pending'
+  // Same rule as Live: backup when Gemini can't answer, second opinion only on tomatoes, hidden while Gemini reads.
+  const showModel = ai ? isTomato(capture) : !waiting
   const [armed, setArmed] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -154,16 +157,16 @@ function Detail({ capture, source, onClose, onDelete }: { capture: Capture; sour
         </ScanFrame>
         <Panel className="space-y-5">
           <div>
-            <p className="text-bark">{ai ? diagnosisOf(capture)?.summary : view.detail}</p>
+            {!waiting && <p className="text-bark">{ai ? diagnosisOf(capture)?.summary : view.detail}</p>}
             <AiNote capture={capture} />
           </div>
           <AiFindings capture={capture} place={null} />
-          {ai && <Label>Tomato model · {view.headline}</Label>}
-          {capture.verdict !== 'no_leaf' && <ConfidenceBlocks value={capture.confidence} />}
-          <LeafMeter value={capture.leafFraction} />
-          {capture.verdict !== 'no_leaf' && <Top3 items={capture.top3} />}
+          {showModel && <Label>{ai ? `Second opinion (tomato model) · ${view.headline}` : 'Backup check · tomato model, tomatoes only'}</Label>}
+          {showModel && capture.verdict !== 'no_leaf' && <ConfidenceBlocks value={capture.confidence} />}
+          {showModel && <LeafMeter value={capture.leafFraction} />}
+          {showModel && capture.verdict !== 'no_leaf' && <Top3 items={capture.top3} />}
           {capture.truth && <TruthLine truth={capture.truth} predicted={capture.label} />}
-          {view.showRemedy && (
+          {showModel && view.showRemedy && (
             <div className={`rounded-2xl p-4 ${capture.label === 'healthy' ? 'bg-sprout/20' : 'bg-terracotta/10'}`}>
               <Label className={capture.label === 'healthy' ? 'text-moss' : 'text-terracotta-ink'}>
                 {capture.label === 'healthy' ? 'Care' : `Treatment · ${LABEL_NAME[capture.label]}`}

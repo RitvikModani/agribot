@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import threading
 import uuid
 
 from fastapi.testclient import TestClient
@@ -7,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.diagnosis import DiagnosisError
 from app.main import create_app
+from app.store import StoreError
 from conftest import OWNER, TOKEN, jpeg
 
 RESULT = {"plant_present": True, "common_name": "Chilli", "scientific_name": "Capsicum annuum", "health": "healthy",
@@ -83,12 +85,30 @@ def test_duplicate_capture_is_not_diagnosed_twice(store, classifier, clock):
     assert len(fake.calls) == 1
 
 
-def test_store_failure_while_saving_diagnosis_does_not_break_capture(store, classifier, clock):
-    class Flaky(FakeDiagnosis):
+def test_store_failure_while_saving_diagnosis_does_not_break_capture(store, classifier, clock, monkeypatch):
+    def store_down(*_):
+        raise StoreError("store unavailable")  # the store dies after the capture was saved
+
+    monkeypatch.setattr(store, "set_diagnosis", store_down)
+    r = post(app_with(store, classifier, clock, FakeDiagnosis()))
+    assert r.status_code == 201 and r.json()["id"] in store.captures and r.json()["id"] not in store.diagnoses
+
+
+def test_gemini_starts_before_the_capture_row_is_written(store, classifier, clock, monkeypatch):
+    """Gemini is the slow part, so it must not wait for the upload, the insert and the reply."""
+    started = threading.Event()
+
+    class Recording(FakeDiagnosis):
         def diagnose(self, image, place, month):
-            store.fail = True  # the store dies after the capture was saved
+            started.set()
             return super().diagnose(image, place, month)
 
-    r = post(app_with(store, classifier, clock, Flaky()))
-    store.fail = False
-    assert r.status_code == 201 and r.json()["id"] not in store.diagnoses
+    real_insert = store.insert_capture
+
+    def insert(row):
+        assert started.wait(2), "Gemini should already be running when the row is inserted"
+        real_insert(row)
+
+    monkeypatch.setattr(store, "insert_capture", insert)
+    r = post(app_with(store, classifier, clock, Recording()))
+    assert r.status_code == 201 and store.diagnoses[r.json()["id"]][0] == "done"

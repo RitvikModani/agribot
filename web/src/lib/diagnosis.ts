@@ -40,12 +40,22 @@ export interface Headline {
   text: string
   crop: string | null
   tone: Tone
-  /** 'ai' once Gemini has answered, otherwise the fast tomato model. */
-  source: 'ai' | 'model'
+  /** 'ai': Gemini answered. 'pending': Gemini is still reading. 'model': the backup tomato model (Gemini failed, was skipped or never finished). */
+  source: 'ai' | 'pending' | 'model'
   note: string | null
 }
 
-export function headline(c: Capture): Headline {
+/** Gemini gives up after ~32 s (30 s timeout, one quick retry). A row still pending well after that lost its job, e.g. to a server restart. */
+export const PENDING_STALE_MS = 60_000
+
+export function aiPending(c: { aiStatus?: AiStatus; createdAt?: string }, now = Date.now()): boolean {
+  return c.aiStatus === 'pending' && !(c.createdAt && now - Date.parse(c.createdAt) > PENDING_STALE_MS)
+}
+
+const BACKUP = 'Showing the backup tomato check.'
+
+/** Gemini is the diagnosis; the tomato model only speaks when Gemini can't. */
+export function headline(c: Capture, now = Date.now()): Headline {
   const d = diagnosisOf(c)
   if (d) {
     if (!d.plant_present) return { text: 'No plant in frame', crop: null, tone: 'none', source: 'ai', note: null }
@@ -55,11 +65,18 @@ export function headline(c: Capture): Headline {
     const worst = worstFinding(d)
     return { text: `${crop} · ${worst?.problem || 'Needs attention'}`, crop, tone: 'disease', source: 'ai', note: null }
   }
+  if (aiPending(c, now)) {
+    return { text: 'Reading the plant…', crop: null, tone: 'none', source: 'pending', note: 'Google Gemini is checking the crop, its problems and what to do.' }
+  }
   const view = verdictView(c)
   const reason = c.ai && 'reason' in c.ai ? c.ai.reason : ''
-  const note =
-    c.aiStatus === 'pending' ? 'Reading the whole plant…' : c.aiStatus === 'failed' ? `Whole-plant check unavailable${reason ? `: ${reason}` : ''}` : null
-  return { text: view.headline, crop: null, tone: view.tone, source: 'model', note }
+  const why =
+    c.aiStatus === 'failed'
+      ? `Whole-plant check unavailable${reason ? `: ${reason.replace(/\.$/, '')}` : ''}.`
+      : c.aiStatus === 'pending'
+        ? "Whole-plant check didn't finish."
+        : 'No whole-plant check on this photo.'
+  return { text: view.headline, crop: null, tone: view.tone, source: 'model', note: `${why} ${BACKUP}` }
 }
 
 const pct = (v: number) => `${Math.max(0, Math.min(1000, v)) / 10}%`
