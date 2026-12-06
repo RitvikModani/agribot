@@ -14,8 +14,23 @@ interface ReplayItem {
   source: string
 }
 
+/** A demo-season leaf (web/scripts/build_season.py): `day` days ago, in `bed`. Verdicts are the real model's. */
+interface SeasonItem extends ReplayItem {
+  day: number
+  bed: string
+}
+
 const CAPTURE_DELAY_MS = 1400
 const MODEL_VERSION = 'tomato-tm-v1'
+
+/** When a demo-season leaf was "taken": `day` days before now, on the 7:30 patrol, six minutes apart per bed. */
+export function seasonTime(item: { day: number; bed: string }, now: number): string {
+  const d = new Date(now)
+  d.setDate(d.getDate() - item.day)
+  const bed = Number(item.bed.replace(/\D/g, '')) || 1
+  d.setHours(7, 30 + (bed - 1) * 6, 0, 0)
+  return d.toISOString()
+}
 
 /**
  * Offline stand-in for the backend: a simulated rover that "captures" recorded
@@ -44,7 +59,7 @@ export function createReplaySource(base: string): DataSource {
 
   const emitState = () => listeners.forEach((l) => l.onState({ ...state }))
 
-  const toCapture = (item: ReplayItem, createdAt: string): Capture => ({
+  const toCapture = (item: ReplayItem, createdAt: string, plantTag: string | null = state.plantTag): Capture => ({
     id: crypto.randomUUID(),
     deviceId: device.id,
     createdAt,
@@ -55,7 +70,7 @@ export function createReplaySource(base: string): DataSource {
     leafFraction: item.leaf_fraction,
     top3: item.top3,
     modelVersion: MODEL_VERSION,
-    plantTag: state.plantTag,
+    plantTag,
     aiStatus: 'skipped',
     ai: null,
     aiModel: null,
@@ -64,16 +79,25 @@ export function createReplaySource(base: string): DataSource {
   })
 
   function load(): Promise<void> {
-    loading ??= fetch(`${base}replay/replay.json`)
-      .then((r) => r.json() as Promise<ReplayItem[]>)
-      .then((data) => {
-        items = data
-        // Seed a little history so the field log isn't empty on first open.
-        const seed = Math.min(6, items.length)
-        // Newest first, matching listCaptures order.
-        for (let i = 0; i < seed; i++) captures.push(toCapture(items[i], iso((i + 1) * 95_000)))
-        cursor = seed
-      })
+    loading ??= Promise.all([
+      fetch(`${base}replay/replay.json`).then((r) => r.json() as Promise<ReplayItem[]>),
+      fetch(`${base}replay/season/season.json`)
+        .then((r) => (r.ok ? (r.json() as Promise<SeasonItem[]>) : []))
+        .catch(() => [] as SeasonItem[]),
+    ]).then(([data, season]) => {
+      items = data
+      if (season.length) {
+        // The demo season gives the field report four weeks to read. Newest first, matching listCaptures order.
+        const now = Date.now()
+        const seeded = season.map((s) => toCapture(s, seasonTime(s, now), s.bed))
+        captures.push(...seeded.sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+        return
+      }
+      // Without the season, seed a little history so the field log isn't empty on first open.
+      const seed = Math.min(6, items.length)
+      for (let i = 0; i < seed; i++) captures.push(toCapture(items[i], iso((i + 1) * 95_000)))
+      cursor = seed
+    })
     return loading
   }
 

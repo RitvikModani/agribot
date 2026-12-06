@@ -14,6 +14,8 @@
   --color-moss-deep: #3f4a2a;
   --color-sprout: #77874a;
   --color-sprout-tint: #dde2c8;
+  /* Healthy in charts beside ochre and terracotta: sprout is too grey to separate for colour-blind readers */
+  --color-fern: #5f7f3a;
   --color-terracotta: #a0532f;
   --color-terracotta-ink: #8e4527;
   --color-ochre: #c9963a;

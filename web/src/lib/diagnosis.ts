@@ -79,6 +79,68 @@ export function headline(c: Capture, now = Date.now()): Headline {
   return { text: view.headline, crop: null, tone: view.tone, source: 'model', note: `${why} ${BACKUP}` }
 }
 
+/** Everything a field-log entry shows about one capture, in words. */
+export interface ReportFacts {
+  /** The big line: the worst problem, "Healthy", "No plant in frame", or the backup verdict. */
+  title: string
+  plant: string | null
+  scientific: string | null
+  status: string
+  /** Who made the call: Gemini (and which model) or the backup tomato model with its confidence. */
+  by: string
+  summary: string | null
+  /** In Gemini's order, so the numbers match the boxes on the photo. */
+  findings: Finding[]
+  tone: Tone
+  source: Headline['source']
+}
+
+const MODEL_STATUS: Record<Tone, string> = { disease: 'Diseased', healthy: 'Healthy', uncertain: 'Unsure', none: 'No leaf' }
+
+export function reportFacts(c: Capture, now = Date.now()): ReportFacts {
+  const lead = headline(c, now)
+  const d = diagnosisOf(c)
+  if (d) {
+    const n = d.findings.length
+    const status = !d.plant_present
+      ? 'No plant'
+      : d.health === 'healthy'
+        ? 'Healthy'
+        : d.health === 'unclear'
+          ? 'Unclear'
+          : n
+            ? `${n} problem${n === 1 ? '' : 's'} found`
+            : 'Needs attention'
+    return {
+      title: lead.crop ? lead.text.slice(lead.crop.length + 3) : lead.text,
+      plant: d.plant_present ? lead.crop : null,
+      scientific: d.plant_present && d.scientific_name ? d.scientific_name : null,
+      status,
+      by: `Google Gemini${c.aiModel ? ` · ${c.aiModel}` : ''}`,
+      summary: d.summary || null,
+      findings: d.findings,
+      tone: lead.tone,
+      source: 'ai',
+    }
+  }
+  if (lead.source === 'pending') {
+    return { title: lead.text, plant: null, scientific: null, status: 'Reading…', by: 'Google Gemini', summary: null, findings: [], tone: lead.tone, source: 'pending' }
+  }
+  const view = verdictView(c)
+  return {
+    title: lead.text,
+    plant: null,
+    scientific: null,
+    status: MODEL_STATUS[view.tone],
+    by: c.verdict === 'no_leaf' ? 'Backup tomato model' : `Backup tomato model · ${Math.round(c.confidence * 100)}%`,
+    // A confident call's detail is only its confidence, already in `by`; the treatment says the rest.
+    summary: c.verdict === 'confident' ? null : view.detail,
+    findings: [],
+    tone: view.tone,
+    source: 'model',
+  }
+}
+
 const pct = (v: number) => `${Math.max(0, Math.min(1000, v)) / 10}%`
 
 /** A 0-1000 box as CSS percentages over the photo. */

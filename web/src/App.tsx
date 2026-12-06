@@ -108,7 +108,7 @@ function Console({ session }: { session: Session }) {
       )}
       <main className="mx-auto mt-5 max-w-6xl px-4">
         {tab === 'live' && <Live model={model} source={source} region={region} onOpenRover={() => go('rover')} />}
-        {tab === 'log' && <FieldLog model={model} source={source} />}
+        {tab === 'log' && <FieldLog model={model} source={source} region={region} />}
         {tab === 'grow' && <Grow key={plant ?? ''} source={source} region={region} initialPlant={plant} />}
         {tab === 'rover' && <RoverScreen model={model} source={source} session={session} region={region} />}
       </main>

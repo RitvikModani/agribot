@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Capture } from '../src/data/types'
-import { boxStyle, headline, ingredientMapsUrl, isTomato, type Diagnosis, type Finding } from '../src/lib/diagnosis'
+import { boxStyle, headline, ingredientMapsUrl, isTomato, reportFacts, type Diagnosis, type Finding } from '../src/lib/diagnosis'
 
 const finding = (problem: string, severity: Finding['severity']): Finding => ({
   problem, kind: 'disease', severity, box_2d: [100, 200, 600, 900], advice: 'Spray.', active_ingredient: 'mancozeb',
@@ -60,5 +60,37 @@ describe('isTomato and maps', () => {
     const url = new URL(ingredientMapsUrl('mancozeb', 'Kazipet'))
     expect(url.hostname).toBe('www.google.com')
     expect(url.searchParams.get('query')).toBe('mancozeb pesticide shop near Kazipet')
+  })
+})
+
+describe('reportFacts', () => {
+  const taken = Date.parse('2026-10-28T10:00:00Z')
+  it('gives the whole Gemini diagnosis: worst problem, plant, every finding in order', () => {
+    const f = reportFacts(capture({ aiStatus: 'done', ai: dx({ summary: 'Two problems on the lower leaves.' }), aiModel: 'gemini-x' }))
+    expect(f).toMatchObject({
+      title: 'Leaf curl virus', plant: 'Chilli', scientific: 'Capsicum annuum', status: '2 problems found',
+      by: 'Google Gemini · gemini-x', summary: 'Two problems on the lower leaves.', tone: 'disease', source: 'ai',
+    })
+    expect(f.findings.map((x) => x.problem)).toEqual(['Leaf spot', 'Leaf curl virus'])
+  })
+  it('says healthy, unclear and no plant in words', () => {
+    expect(reportFacts(capture({ aiStatus: 'done', ai: dx({ health: 'healthy', findings: [] }) }))).toMatchObject({ title: 'Healthy', status: 'Healthy', findings: [] })
+    expect(reportFacts(capture({ aiStatus: 'done', ai: dx({ health: 'unclear', findings: [] }) }))).toMatchObject({ title: 'Unclear, retake', status: 'Unclear' })
+    expect(reportFacts(capture({ aiStatus: 'done', ai: dx({ plant_present: false, findings: [] }) }))).toMatchObject({ title: 'No plant in frame', plant: null, status: 'No plant' })
+    expect(reportFacts(capture({ aiStatus: 'done', ai: dx({ findings: [finding('Rust', 'mild')] }) })).status).toBe('1 problem found')
+  })
+  it('says Gemini is still reading', () => {
+    expect(reportFacts(capture({ aiStatus: 'pending' }), taken + 5_000)).toMatchObject({ title: 'Reading the plant…', status: 'Reading…', summary: null, findings: [] })
+  })
+  it('credits the backup tomato model and its confidence when Gemini has no answer', () => {
+    expect(reportFacts(capture({ aiStatus: 'failed' }))).toMatchObject({
+      title: 'Early Blight', plant: null, status: 'Diseased', by: 'Backup tomato model · 90%', summary: null, source: 'model',
+    })
+    expect(reportFacts(capture({ verdict: 'no_leaf', leafFraction: 0.07 }))).toMatchObject({
+      title: 'No leaf in frame', status: 'No leaf', by: 'Backup tomato model', summary: 'Aim at a single tomato leaf, about 20 cm away.',
+    })
+    expect(reportFacts(capture({ verdict: 'uncertain', confidence: 0.55 }))).toMatchObject({
+      status: 'Unsure', summary: 'Best guess Early Blight at 55%. Too low to act on.',
+    })
   })
 })

@@ -32,6 +32,7 @@ const TEXT: [string, string][] = [
 // [graphic, background]: bars, dots, rings.
 const GRAPHIC: [string, string][] = [
   ['sprout', 'paper'], ['sprout', 'card'], ['sprout', 'inset'], ['moss', 'inset'], ['loam', 'paper'],
+  ['fern', 'card'], ['terracotta', 'card'],
 ]
 
 describe('palette contrast', () => {
