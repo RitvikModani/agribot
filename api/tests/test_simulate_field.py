@@ -80,9 +80,12 @@ def test_short_scans_leave_cells_unscanned(demo):
 def test_every_unsure_reason_shows_up_and_each_unsure_cell_has_a_pin(demo):
     _, _, maps = demo
     reasons = Counter(p.reason for m in maps.values() for p in m.pins)
-    assert {"dark", "blurry", "wrong_crop", "low_confidence", "close_call", "split_votes"} <= set(reasons)
+    assert {"dark", "blurry", "wrong_crop", "low_confidence", "close_call"} <= set(reasons)
+    assert "split_votes" not in reasons  # patch edges are mild cells, not pins
     for m in maps.values():
         assert len(m.pins) == sum(c.status == "unsure" or c.resolved for c in m.cells)
+        # A pin is a walk to a plant: a handful per scan, not one in seven grids.
+        assert len(m.pins) <= 0.05 * sum(c.status != "unscanned" for c in m.cells)
 
 
 def test_two_pins_are_resolved_on_the_latest_scan_and_update_their_cells(demo):

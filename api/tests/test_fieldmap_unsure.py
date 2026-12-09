@@ -147,9 +147,11 @@ def test_one_frame_is_not_enough_to_decide():
     assert (c.status, c.reason) == ("unsure", "too_few_frames")
 
 
-def test_a_tied_cell_is_unsure():
+def test_a_tied_cell_is_diseased_not_a_pin():
+    # Half the confident frames saw disease: some plants there are sick. That is a mild cell (heat 0.5), not a job for
+    # a person; pins are only for frames the AI couldn't read (spec: low confidence, close call, wrong crop, blur, dark).
     c = cell(summarize_session([obs(0, 1, "diseased", LB), obs(0, 1, "healthy", OK)], G, RULES), 0, 1)
-    assert (c.status, c.reason) == ("unsure", "split_votes")
+    assert (c.status, c.reason, c.dominant, c.diseased, c.healthy) == ("diseased", None, LB, 1, 1)
 
 
 def test_unsure_frames_dont_vote_and_the_commonest_reason_wins():

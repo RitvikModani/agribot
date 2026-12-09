@@ -95,10 +95,10 @@ def _summarize(row: int, col: int, frames: list[Observation], rules: UnsureRules
     reasons = Counter(f.reason for f in frames if f.outcome == "unsure" and f.reason)
     if len(decided) < rules.min_votes:
         status, reason = "unsure", (reasons.most_common(1)[0][0] if reasons else "too_few_frames")
-    elif diseased == healthy:
-        status, reason = "unsure", "split_votes"
     else:
-        status, reason = ("diseased" if diseased > healthy else "healthy"), None
+        # A tie goes to diseased: sick plants were seen there (heat 0.5 draws it mild). Pins are for frames the AI
+        # couldn't read, not for patch edges. "split_votes" stays a reason code so older map files still decode.
+        status, reason = ("diseased" if diseased >= healthy else "healthy"), None
     return CellSummary(row, col, len(frames), healthy, diseased, unsure, dominant, mean_conf,
                        int(max(f.at for f in frames)), status, reason)
 

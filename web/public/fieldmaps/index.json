@@ -46,10 +46,10 @@
    "startedAt": "2026-01-20T01:30:00Z",
    "finishedAt": "2026-01-20T02:26:35Z",
    "mapPath": "2e7d6984-c4c2-5928-9e7a-6966940bed47.agbm.gz",
-   "mapVersion": "fc713d0f94bccc53",
-   "mapBytes": 1593,
+   "mapVersion": "b3d2248a5741f042",
+   "mapBytes": 1490,
    "cellsScanned": 240,
-   "unsureCount": 9
+   "unsureCount": 5
   },
   {
    "id": "a0d1a5b4-cab0-57a9-b19b-8f4a54b2e975",
@@ -59,10 +59,10 @@
    "startedAt": "2026-01-30T01:30:00Z",
    "finishedAt": "2026-01-30T02:26:44Z",
    "mapPath": "a0d1a5b4-cab0-57a9-b19b-8f4a54b2e975.agbm.gz",
-   "mapVersion": "a9a9468e664e1c36",
-   "mapBytes": 2079,
+   "mapVersion": "99b5392841311bf5",
+   "mapBytes": 1780,
    "cellsScanned": 240,
-   "unsureCount": 23
+   "unsureCount": 12
   },
   {
    "id": "9ea330fc-f066-529b-8528-26c16dc4da28",
@@ -72,10 +72,10 @@
    "startedAt": "2026-02-09T01:30:00Z",
    "finishedAt": "2026-02-09T02:26:24Z",
    "mapPath": "9ea330fc-f066-529b-8528-26c16dc4da28.agbm.gz",
-   "mapVersion": "5d48549cb30623ea",
-   "mapBytes": 2311,
+   "mapVersion": "5fa62bb61776b29a",
+   "mapBytes": 1752,
    "cellsScanned": 240,
-   "unsureCount": 31
+   "unsureCount": 9
   },
   {
    "id": "93cf0a0c-66c2-51d2-8e25-c58e6bc1e395",
@@ -85,10 +85,10 @@
    "startedAt": "2026-07-10T01:30:00Z",
    "finishedAt": "2026-07-10T02:26:54Z",
    "mapPath": "93cf0a0c-66c2-51d2-8e25-c58e6bc1e395.agbm.gz",
-   "mapVersion": "509e810bb52a9f4c",
-   "mapBytes": 1611,
+   "mapVersion": "14a85ce7e0710fe0",
+   "mapBytes": 1585,
    "cellsScanned": 240,
-   "unsureCount": 4
+   "unsureCount": 3
   },
   {
    "id": "eb4fd174-499f-5fc1-b6d4-b6b65e58f7ca",
@@ -98,10 +98,10 @@
    "startedAt": "2026-07-24T01:30:00Z",
    "finishedAt": "2026-07-24T02:27:17Z",
    "mapPath": "eb4fd174-499f-5fc1-b6d4-b6b65e58f7ca.agbm.gz",
-   "mapVersion": "8877aa624ed86318",
-   "mapBytes": 1775,
+   "mapVersion": "988a919798a47195",
+   "mapBytes": 1575,
    "cellsScanned": 240,
-   "unsureCount": 8
+   "unsureCount": 1
   },
   {
    "id": "5986e088-b67b-5890-a334-1915424e000c",
@@ -111,10 +111,10 @@
    "startedAt": "2026-08-07T01:30:00Z",
    "finishedAt": "2026-08-07T02:21:42Z",
    "mapPath": "5986e088-b67b-5890-a334-1915424e000c.agbm.gz",
-   "mapVersion": "456f26b43064e714",
-   "mapBytes": 2086,
+   "mapVersion": "fb8b7c3c2027c274",
+   "mapBytes": 1731,
    "cellsScanned": 223,
-   "unsureCount": 19
+   "unsureCount": 6
   },
   {
    "id": "ceb82155-2cab-5e6a-a3c8-eb7052d44119",
@@ -124,10 +124,10 @@
    "startedAt": "2026-08-21T01:30:00Z",
    "finishedAt": "2026-08-21T02:27:28Z",
    "mapPath": "ceb82155-2cab-5e6a-a3c8-eb7052d44119.agbm.gz",
-   "mapVersion": "721d0661c5b62d45",
-   "mapBytes": 2152,
+   "mapVersion": "eaa9cf5535eb6962",
+   "mapBytes": 1768,
    "cellsScanned": 240,
-   "unsureCount": 17
+   "unsureCount": 3
   },
   {
    "id": "33702cdc-8347-54ad-ac7c-08bedd218fef",
@@ -137,10 +137,10 @@
    "startedAt": "2026-11-01T01:30:00Z",
    "finishedAt": "2026-11-01T02:03:56Z",
    "mapPath": "33702cdc-8347-54ad-ac7c-08bedd218fef.agbm.gz",
-   "mapVersion": "26efd5bd65c6b888",
-   "mapBytes": 1240,
+   "mapVersion": "5f20b555a5c1f9e5",
+   "mapBytes": 1168,
    "cellsScanned": 141,
-   "unsureCount": 6
+   "unsureCount": 3
   },
   {
    "id": "6db1048f-283b-524a-9349-24b2725bd719",
@@ -150,10 +150,10 @@
    "startedAt": "2026-11-08T01:30:00Z",
    "finishedAt": "2026-11-08T02:26:38Z",
    "mapPath": "6db1048f-283b-524a-9349-24b2725bd719.agbm.gz",
-   "mapVersion": "c0396459be4c372a",
-   "mapBytes": 1860,
+   "mapVersion": "7a2a8cd04fe94386",
+   "mapBytes": 1691,
    "cellsScanned": 240,
-   "unsureCount": 11
+   "unsureCount": 5
   },
   {
    "id": "9c9e966e-23ca-5956-a013-96d7fb616cd5",
@@ -163,10 +163,10 @@
    "startedAt": "2026-11-15T01:30:00Z",
    "finishedAt": "2026-11-15T02:27:16Z",
    "mapPath": "9c9e966e-23ca-5956-a013-96d7fb616cd5.agbm.gz",
-   "mapVersion": "4768d3257b14ca35",
-   "mapBytes": 1975,
+   "mapVersion": "7397680d5ea1e74c",
+   "mapBytes": 1679,
    "cellsScanned": 240,
-   "unsureCount": 13
+   "unsureCount": 2
   },
   {
    "id": "8e2451ea-c7fd-54af-abcd-ad574a675117",
@@ -176,10 +176,10 @@
    "startedAt": "2026-11-22T01:30:00Z",
    "finishedAt": "2026-11-22T02:27:36Z",
    "mapPath": "8e2451ea-c7fd-54af-abcd-ad574a675117.agbm.gz",
-   "mapVersion": "ce4f84770145b735",
-   "mapBytes": 2280,
+   "mapVersion": "0c3d8e39911e106b",
+   "mapBytes": 1875,
    "cellsScanned": 240,
-   "unsureCount": 22
+   "unsureCount": 7
   },
   {
    "id": "6ff4e8d5-7a6d-5cba-9a65-9b75c7444cf9",
@@ -189,10 +189,10 @@
    "startedAt": "2026-11-29T01:30:00Z",
    "finishedAt": "2026-11-29T02:17:33Z",
    "mapPath": "6ff4e8d5-7a6d-5cba-9a65-9b75c7444cf9.agbm.gz",
-   "mapVersion": "86ce8c4fcc59aa4c",
-   "mapBytes": 2086,
+   "mapVersion": "03a8835028fcad10",
+   "mapBytes": 1714,
    "cellsScanned": 202,
-   "unsureCount": 19
+   "unsureCount": 5
   },
   {
    "id": "4e1ec524-0740-5f08-9584-136e2ceac8ee",
@@ -202,10 +202,10 @@
    "startedAt": "2026-12-06T01:30:00Z",
    "finishedAt": "2026-12-06T02:26:07Z",
    "mapPath": "4e1ec524-0740-5f08-9584-136e2ceac8ee.agbm.gz",
-   "mapVersion": "e92b47c776b226f8",
-   "mapBytes": 2749,
+   "mapVersion": "7ae61e3748671201",
+   "mapBytes": 2034,
    "cellsScanned": 240,
-   "unsureCount": 33
+   "unsureCount": 5
   }
  ]
 }
