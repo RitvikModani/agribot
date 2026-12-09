@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, BookOpen, Trash2, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Sprout, Trash2, X } from 'lucide-react'
 import type { Capture, DataSource } from '../data/types'
 import type { RoverModel } from '../hooks/useRover'
 import type { RegionModel } from '../hooks/useRegion'
@@ -9,6 +9,7 @@ import { ConfidenceBlocks, Label, LeafMeter, Panel, ScanFrame, Top3, TruthLine, 
 import { Sprig } from '../components/verdeo'
 import { AiFindings, AiNote, BoxOverlay, FindingList } from '../components/aiView'
 import { FieldReportSection } from '../components/fieldReport'
+import { FieldPins } from '../components/pins'
 import { diagnosisOf, headline, isTomato, reportFacts } from '../lib/diagnosis'
 import { analyseLog } from '../lib/fieldReport'
 
@@ -86,6 +87,8 @@ export function FieldLog({ model, source, region }: { model: RoverModel; source:
       </header>
 
       {all.length > 0 && <FieldReportSection report={report} forecast={region.forecast} demo={demo} />}
+
+      <FieldPins source={source} />
 
       <section aria-labelledby="specimens-title" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -170,8 +173,17 @@ function Entry({ capture, source, onOpen }: { capture: Capture; source: DataSour
           aria-label={`Open the full report: ${f.title}`}
           className="group relative size-28 shrink-0 cursor-pointer overflow-hidden rounded-[20px_12px_24px_10px] bg-inset sm:size-36"
         >
-          {src && <img src={src} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />}
-          <BoxOverlay capture={capture} inset />
+          {src ? (
+            <img src={src} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
+          ) : (
+            !capture.imagePath && (
+              <span className="flex size-full flex-col items-center justify-center gap-1 px-2 text-center text-bark">
+                <Sprout className="size-7 text-moss/70" aria-hidden="true" />
+                <span className="text-[11px] font-semibold leading-tight">Photo not kept</span>
+              </span>
+            )
+          )}
+          {capture.imagePath && <BoxOverlay capture={capture} inset />}
         </button>
         <div className="min-w-0 flex-1">
           <div className="truncate font-mono text-[11px] uppercase tracking-wider text-bark">
@@ -259,8 +271,8 @@ function Detail({
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
-        <ScanFrame src={src} alt={lead.text} scanning={false}>
-          <BoxOverlay capture={capture} />
+        <ScanFrame src={src} alt={lead.text} scanning={false} empty={capture.imagePath ? undefined : 'Photo not kept: only the diagnosis is saved'}>
+          {capture.imagePath && <BoxOverlay capture={capture} />}
           <div className="absolute inset-x-0 bottom-0 p-4">
             <VerdictStamp view={{ ...view, tone: lead.tone, headline: lead.text }} id={capture.id} createdAt={capture.createdAt} />
           </div>
