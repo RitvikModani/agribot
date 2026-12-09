@@ -1,5 +1,5 @@
 import { createClient, type RealtimeChannel } from '@supabase/supabase-js'
-import type { Capture, DataSource, Device, DeviceState, ShopResult } from './types'
+import type { Capture, DataSource, Device, DeviceState, FieldInfo, ScanInfo, SeasonInfo, ShopResult } from './types'
 import { controlRow } from './controls'
 import { placeForPrompt, type GuideResult } from '../lib/guide'
 
@@ -29,7 +29,7 @@ const toCapture = (r: Row): Capture => ({
   id: r.id as string,
   deviceId: r.device_id as string,
   createdAt: r.created_at as string,
-  imagePath: r.image_path as string,
+  imagePath: (r.image_path as string | null) ?? null,
   label: r.label as Capture['label'],
   confidence: r.confidence as number,
   verdict: r.verdict as Capture['verdict'],
@@ -40,6 +40,43 @@ const toCapture = (r: Row): Capture => ({
   aiStatus: (r.ai_status as Capture['aiStatus'] | undefined) ?? 'skipped',
   ai: (r.ai as Capture['ai'] | undefined) ?? null,
   aiModel: (r.ai_model as string | null | undefined) ?? null,
+})
+
+const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v))
+
+const toField = (r: Row): FieldInfo => ({
+  id: r.id as string,
+  name: r.name as string,
+  lengthM: Number(r.length_m),
+  widthM: Number(r.width_m),
+  cellM: Number(r.cell_m),
+  rotationDeg: Number(r.rotation_deg),
+  originLat: num(r.origin_lat),
+  originLng: num(r.origin_lng),
+  rowSpacingM: Number(r.row_spacing_m),
+})
+
+const toSeason = (r: Row): SeasonInfo => ({
+  id: r.id as string,
+  fieldId: r.field_id as string,
+  crop: r.crop as string,
+  startedAt: r.started_at as string,
+  endedAt: (r.ended_at as string | null) ?? null,
+})
+
+const toScan = (r: Row): ScanInfo => ({
+  id: r.id as string,
+  fieldId: r.field_id as string,
+  seasonId: r.season_id as string,
+  seq: r.seq as number,
+  startedAt: r.started_at as string,
+  finishedAt: (r.finished_at as string | null) ?? null,
+  mapPath: (r.map_path as string | null) ?? null,
+  mapVersion: (r.map_version as string | null) ?? null,
+  mapBytes: num(r.map_bytes),
+  cellsScanned: num(r.cells_scanned),
+  unsureCount: num(r.unsure_count),
+  rowEnds: Array.isArray(r.row_ends) ? r.row_ends.length : 0,
 })
 
 function fail(error: { message: string } | null): void {
@@ -133,8 +170,11 @@ export function createSupabaseSource(url: string, anonKey: string, apiUrl: strin
     },
 
     async deleteCapture(c) {
-      const { error: storageError } = await sb.storage.from('captures').remove([c.imagePath])
-      fail(storageError)
+      if (c.imagePath) {
+        // Only captures from before photos stopped being kept have one.
+        const { error: storageError } = await sb.storage.from('captures').remove([c.imagePath])
+        fail(storageError)
+      }
       const { error } = await sb.from('captures').delete().eq('id', c.id)
       fail(error)
     },
@@ -182,6 +222,70 @@ export function createSupabaseSource(url: string, anonKey: string, apiUrl: strin
 
     async getGuide(plant, region) {
       return (await callApi('/v1/guide', { plant, place: placeForPrompt(region), lat: region.lat, lon: region.lon })) as GuideResult
+    },
+
+    async listFieldMaps() {
+      const [fields, seasons, scans] = await Promise.all([
+        sb.from('fields').select('*').order('created_at'),
+        sb.from('seasons').select('*').order('started_at'),
+        sb
+          .from('scan_sessions')
+          .select('id,field_id,season_id,seq,started_at,finished_at,map_path,map_version,map_bytes,cells_scanned,unsure_count,row_ends')
+          .order('started_at'),
+      ])
+      fail(fields.error)
+      fail(seasons.error)
+      fail(scans.error)
+      return {
+        demo: false,
+        note: null,
+        fields: (fields.data ?? []).map(toField),
+        seasons: (seasons.data ?? []).map(toSeason),
+        scans: (scans.data ?? []).map(toScan),
+      }
+    },
+
+    async getFieldMapFile(scan) {
+      if (!scan.mapPath) throw new Error('That scan has no map yet: finish it first.')
+      const { data, error } = await sb.storage.from('fieldmaps').download(scan.mapPath)
+      fail(error)
+      return data!.arrayBuffer()
+    },
+
+    async resolvePin(scanId, v) {
+      await callApi('/v1/pins/resolve', { session_id: scanId, row: v.row, col: v.col, status: v.status, label: v.label })
+    },
+
+    async saveField(f) {
+      const body = (await callApi('/v1/fields', {
+        id: f.id,
+        name: f.name,
+        length_m: f.lengthM,
+        width_m: f.widthM,
+        cell_m: f.cellM,
+        rotation_deg: f.rotationDeg,
+        origin_lat: f.originLat,
+        origin_lng: f.originLng,
+        row_spacing_m: f.rowSpacingM,
+      })) as { id: string }
+      return body.id
+    },
+
+    async startSeason(fieldId, crop) {
+      await callApi(`/v1/fields/${encodeURIComponent(fieldId)}/seasons`, { crop })
+    },
+
+    async startScan(seasonId, deviceId) {
+      const body = (await callApi('/v1/sessions/start', { season_id: seasonId, device_id: deviceId })) as { id: string }
+      return body.id
+    },
+
+    async markRowEnd(scanId) {
+      await callApi(`/v1/sessions/${encodeURIComponent(scanId)}/row-end`, {})
+    },
+
+    async finishScan(scanId) {
+      await callApi(`/v1/sessions/${encodeURIComponent(scanId)}/finish`, {})
     },
 
     subscribe({ onCapture, onDevice, onState, onResync }) {

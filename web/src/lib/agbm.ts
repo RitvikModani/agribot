@@ -201,7 +201,11 @@ export function parseAgbm(raw: Uint8Array): AgbmMap {
   }
 }
 
+/** "AGBM": the file is already unzipped (a server that sends .gz with Content-Encoding: gzip gets it unzipped by the browser). */
+const isRawAgbm = (b: Uint8Array) => b.length >= 4 && b[0] === 0x41 && b[1] === 0x47 && b[2] === 0x42 && b[3] === 0x4d
+
 async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+  if (isRawAgbm(bytes)) return bytes
   if (bytes.length < 2 || bytes[0] !== 0x1f || bytes[1] !== 0x8b) throw new AgbmError('not an AgriBot field map')
   try {
     const stream = new Blob([bytes.slice()]).stream().pipeThrough(new DecompressionStream('gzip'))

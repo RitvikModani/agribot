@@ -19,6 +19,12 @@ describe('.agbm v2 decoder', () => {
     expect([map.rows, map.cols, map.crop, map.cells.length]).toEqual([3, 4, 'Tomato', 12])
   })
 
+  it('reads a map the server sent with Content-Encoding: gzip (the browser already unzipped it)', async () => {
+    const inflated = new Uint8Array(gunzipSync(gz))
+    expect(await decodeAgbm(inflated)).toEqual(expected)
+    expect(await decodeAgbm(inflated.buffer.slice(inflated.byteOffset, inflated.byteOffset + inflated.byteLength))).toEqual(expected)
+  })
+
   it('keeps the human-resolved flag and the unsure reasons', async () => {
     const map = await decodeAgbm(gz)
     const resolved = map.cells.find((c) => c.resolved)

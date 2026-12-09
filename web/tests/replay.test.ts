@@ -3,8 +3,6 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { seasonTime } from '../src/data/replaySource'
 import { analyseLog } from '../src/lib/fieldReport'
-import { buildFieldMap, readingOf } from '../src/lib/fieldMap'
-import { decodeMap, encodeMap } from '../src/lib/mapCodec'
 import type { Capture } from '../src/data/types'
 
 const NOW = new Date(2026, 11, 6, 15, 0).getTime() // 6 Dec, 3 pm local
@@ -45,13 +43,5 @@ describe('the demo season', () => {
 
   it('keeps the model honest: wrong calls are in the data, not filtered out', () => {
     expect(season.some((s) => s.label !== s.truth)).toBe(true)
-  })
-
-  it('covers a 4 × 5 field grid on every patrol, and the map finds bed B hottest', () => {
-    const readings = captures.map((c) => readingOf(c, NOW)).filter((r) => r !== null)
-    const map = buildFieldMap(readings, 'Tomato')
-    expect([map.rows, map.cols, map.patrols.length]).toEqual([4, 5, 7])
-    expect(map.hotspots[0].code).toMatch(/^[BC]/)
-    expect(decodeMap(encodeMap(readings))).toHaveLength(readings.length)
   })
 })

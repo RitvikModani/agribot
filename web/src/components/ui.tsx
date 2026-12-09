@@ -25,7 +25,8 @@ export const toneFill: Record<Tone, string> = {
   none: 'bg-line',
 }
 
-export function useImageUrl(source: DataSource, path: string | undefined): string | undefined {
+/** A signed URL for a stored photo. New captures keep no photo (null path): the server reads it once and throws it away. */
+export function useImageUrl(source: DataSource, path: string | null | undefined): string | undefined {
   const [url, setUrl] = useState<string>()
   useEffect(() => {
     let live = true
@@ -93,7 +94,7 @@ export function StatusChip({ online }: { online: boolean }) {
 }
 
 /** The camera viewport: the whole frame, soft corners, nothing cropped by decoration. */
-export function ScanFrame({ src, alt, scanning, children }: { src?: string; alt: string; scanning: boolean; children?: ReactNode }) {
+export function ScanFrame({ src, alt, scanning, empty = 'No frame yet', children }: { src?: string; alt: string; scanning: boolean; empty?: string; children?: ReactNode }) {
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-[1.5rem] bg-inset ring-1 ring-line">
       {src ? (
@@ -102,7 +103,7 @@ export function ScanFrame({ src, alt, scanning, children }: { src?: string; alt:
         <div className="grid size-full place-items-center text-moss">
           <div className="flex flex-col items-center gap-2">
             <Sprout className="size-10" aria-hidden="true" />
-            <span className="accent text-xl text-bark">No frame yet</span>
+            <span className="accent max-w-[16rem] text-center text-xl text-bark">{empty}</span>
           </div>
         </div>
       )}
@@ -207,7 +208,7 @@ export type Tab = 'live' | 'log' | 'map' | 'grow' | 'rover'
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'live', label: 'Live', icon: ScanLine },
   { id: 'log', label: 'Field log', icon: BookOpen },
-  { id: 'map', label: 'Map', icon: MapIcon },
+  { id: 'map', label: 'Field map', icon: MapIcon },
   { id: 'grow', label: 'Grow', icon: Sprout },
   { id: 'rover', label: 'Rover', icon: Radio },
 ]

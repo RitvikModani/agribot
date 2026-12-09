@@ -1,6 +1,6 @@
 import type { LabelKey } from '../lib/labels'
 import type { Verdict } from '../lib/status'
-import type { Capture, DataSource, Device, DeviceState, Subscription } from './types'
+import type { Capture, DataSource, Device, DeviceState, FieldInfo, ScanInfo, SeasonInfo, Subscription } from './types'
 
 /** Precomputed by web/scripts/build_replay.py with the real ONNX model and API preprocessing. */
 interface ReplayItem {
@@ -19,6 +19,17 @@ interface SeasonItem extends ReplayItem {
   day: number
   bed: string
 }
+
+/** web/public/fieldmaps/index.json, written by api/scripts/simulate_field.py. */
+interface ReplayFieldIndex {
+  demo: boolean
+  note?: string
+  fields: FieldInfo[]
+  seasons: SeasonInfo[]
+  sessions: (Omit<ScanInfo, 'rowEnds'> & { rowEnds?: number })[]
+}
+
+const REPLAY_READ_ONLY = 'Replay shows a simulated demo field. Connect the rover (turn Replay off) to change fields or run scans.'
 
 const CAPTURE_DELAY_MS = 1400
 const MODEL_VERSION = 'tomato-tm-v1'
@@ -181,6 +192,43 @@ export function createReplaySource(base: string): DataSource {
     },
     async getGuide() {
       return null
+    },
+
+    // The field map in replay is the simulated demo field (api/scripts/simulate_field.py), labelled as demo data.
+    async listFieldMaps() {
+      const res = await fetch(`${base}fieldmaps/index.json`)
+      if (!res.ok) throw new Error('The demo field map is missing from this build.')
+      const raw = (await res.json()) as ReplayFieldIndex
+      return {
+        demo: raw.demo,
+        note: raw.note ?? null,
+        fields: raw.fields,
+        seasons: raw.seasons,
+        scans: raw.sessions.map((s) => ({ ...s, rowEnds: s.rowEnds ?? 0 })),
+      }
+    },
+    async getFieldMapFile(scan) {
+      if (!scan.mapPath) throw new Error('That scan has no map yet.')
+      const res = await fetch(`${base}fieldmaps/${scan.mapPath}`)
+      if (!res.ok) throw new Error(`Couldn't load the map for scan ${scan.seq + 1}.`)
+      return res.arrayBuffer()
+    },
+    // A pin resolved in replay lives in this tab only (the field-map store keeps it): there is no server to tell.
+    async resolvePin() {},
+    async saveField() {
+      throw new Error(REPLAY_READ_ONLY)
+    },
+    async startSeason() {
+      throw new Error(REPLAY_READ_ONLY)
+    },
+    async startScan() {
+      throw new Error(REPLAY_READ_ONLY)
+    },
+    async markRowEnd() {
+      throw new Error(REPLAY_READ_ONLY)
+    },
+    async finishScan() {
+      throw new Error(REPLAY_READ_ONLY)
     },
 
     // Replay keeps the region in this browser only.

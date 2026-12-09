@@ -17,7 +17,7 @@ import { FieldMapScreen } from './screens/FieldMap'
 const TAB_HASH: Record<Tab, string> = { live: '#/live', log: '#/log', map: '#/map', grow: '#/grow', rover: '#/rover' }
 const tabFromHash = (): Tab => {
   const h = window.location.hash
-  return h === '#/log' ? 'log' : h === '#/map' ? 'map' : h === '#/rover' ? 'rover' : h.startsWith('#/grow') ? 'grow' : 'live'
+  return h === '#/log' ? 'log' : h.startsWith('#/map') ? 'map' : h === '#/rover' ? 'rover' : h.startsWith('#/grow') ? 'grow' : 'live'
 }
 /** "#/grow/okra" → "okra" */
 const plantFromHash = (): string | null => {
