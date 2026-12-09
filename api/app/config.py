@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from .fieldmap.unsure import UnsureRules
 
 
 @dataclass(frozen=True)
@@ -21,6 +23,10 @@ class Settings:
     maps_grounding: bool = True
     # Whole-plant diagnoses per device per day; beyond it captures keep the fast tomato verdict only.
     ai_daily_limit: int = 200
+    # Field map. The rover has no GPS or wheel encoders yet: position = speed x time, corrected at each row end.
+    rover_speed_mps: float = 0.3
+    unsure_rules: UnsureRules = field(default_factory=UnsureRules)  # UNSURE_MIN_* env vars
+    fieldmap_dir: str = "fieldmaps-local"  # where maps go when the API runs without Supabase
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -37,4 +43,7 @@ class Settings:
             allowed_origins=tuple(o.strip() for o in env.get("ALLOWED_ORIGINS", ",".join(cls.allowed_origins)).split(",") if o.strip()),
             maps_grounding=env.get("MAPS_GROUNDING", "on").strip().lower() != "off",
             ai_daily_limit=int(env.get("AI_DAILY_LIMIT", cls.ai_daily_limit)),
+            rover_speed_mps=float(env.get("ROVER_SPEED_MPS", cls.rover_speed_mps)),
+            unsure_rules=UnsureRules.from_env(),
+            fieldmap_dir=env.get("FIELDMAP_DIR", cls.fieldmap_dir),
         )

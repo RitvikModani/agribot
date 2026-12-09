@@ -3,12 +3,16 @@ import type { Verdict } from '../lib/status'
 import type { Region } from '../lib/weather'
 import type { GuideResult } from '../lib/guide'
 import type { AiResult, AiStatus } from '../lib/diagnosis'
+import type { PinVerdict } from '../lib/fieldGrid'
+
+export type { PinVerdict }
 
 export interface Capture {
   id: string
   deviceId: string
   createdAt: string
-  imagePath: string
+  /** The server reads each photo and throws it away: rover captures have none. Only replay's demo leaves do. */
+  imagePath: string | null
   label: LabelKey
   confidence: number
   verdict: Verdict
@@ -94,6 +98,63 @@ export interface DataSource {
   findShops(label: LabelKey, region: Region): Promise<ShopResult | null>
   /** A grow guide for this plant in this region; null when this source can't ask (Replay). */
   getGuide(plant: string, region: Region): Promise<GuideResult | null>
+
+  // Field map: fields, their crop seasons and scans. Each finished scan has one .agbm.gz map file.
+  listFieldMaps(): Promise<FieldMapIndex>
+  /** The gzipped map file of a finished scan. Fetched only when the map is opened; cached by its version. */
+  getFieldMapFile(scan: ScanInfo): Promise<ArrayBuffer>
+  /** A person looked at an unsure pin. The server rebuilds the scan's map; Replay keeps it in this tab. */
+  resolvePin(scanId: string, verdict: PinVerdict): Promise<void>
+  /** Create or change a field (size, rotation, anchor corner, cell size). Returns its id. */
+  saveField(field: FieldDraft): Promise<string>
+  /** A new crop on a field: the current season becomes a read-only archive. */
+  startSeason(fieldId: string, crop: string): Promise<void>
+  /** The rover starts covering the field. Returns the scan id. */
+  startScan(seasonId: string, deviceId: string): Promise<string>
+  /** The rover is at a row end now: re-anchors its position estimate. */
+  markRowEnd(scanId: string): Promise<void>
+  /** Build the scan's map file and upload it. */
+  finishScan(scanId: string): Promise<void>
+}
+
+export interface FieldInfo {
+  id: string
+  name: string
+  lengthM: number // along the crop rows
+  widthM: number // across them
+  cellM: number
+  rotationDeg: number // compass bearing of the rows
+  originLat: number | null // the corner the first row starts at
+  originLng: number | null
+  rowSpacingM: number
+}
+
+export type FieldDraft = Omit<FieldInfo, 'id'> & { id?: string }
+
+export interface SeasonInfo {
+  id: string
+  fieldId: string
+  /** PlantVillage crop key, e.g. "Tomato". */
+  crop: string
+  startedAt: string
+  /** Set once another crop follows: the season is a read-only archive. */
+  endedAt: string | null
+}
+
+export interface ScanInfo {
+  id: string
+  fieldId: string
+  seasonId: string
+  seq: number
+  startedAt: string
+  finishedAt: string | null
+  mapPath: string | null
+  /** Hash of the map file's bytes: the cache key. */
+  mapVersion: string | null
+  mapBytes: number | null
+  cellsScanned: number | null
+  unsureCount: number | null
+  rowEnds: number
 }
 
 export interface ShopResult {
@@ -101,4 +162,13 @@ export interface ShopResult {
   summary: string
   ingredients: string[]
   cached: boolean
+}
+
+export interface FieldMapIndex {
+  /** Simulated data, not readings from the rover. */
+  demo: boolean
+  note: string | null
+  fields: FieldInfo[]
+  seasons: SeasonInfo[]
+  scans: ScanInfo[]
 }

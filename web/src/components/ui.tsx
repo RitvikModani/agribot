@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BookOpen, Check, Radio, ScanLine, Sprout, X, type LucideIcon } from 'lucide-react'
+import { BookOpen, Check, Map as MapIcon, Radio, ScanLine, Sprout, X, type LucideIcon } from 'lucide-react'
 import type { DataSource } from '../data/types'
 import { LABEL_NAME, type LabelKey } from '../lib/labels'
 import { clockTime, confidenceBlocks, pct, type Tone, type VerdictView } from '../lib/status'
@@ -25,7 +25,8 @@ export const toneFill: Record<Tone, string> = {
   none: 'bg-line',
 }
 
-export function useImageUrl(source: DataSource, path: string | undefined): string | undefined {
+/** A signed URL for a stored photo. New captures keep no photo (null path): the server reads it once and throws it away. */
+export function useImageUrl(source: DataSource, path: string | null | undefined): string | undefined {
   const [url, setUrl] = useState<string>()
   useEffect(() => {
     let live = true
@@ -93,7 +94,7 @@ export function StatusChip({ online }: { online: boolean }) {
 }
 
 /** The camera viewport: the whole frame, soft corners, nothing cropped by decoration. */
-export function ScanFrame({ src, alt, scanning, children }: { src?: string; alt: string; scanning: boolean; children?: ReactNode }) {
+export function ScanFrame({ src, alt, scanning, empty = 'No frame yet', children }: { src?: string; alt: string; scanning: boolean; empty?: string; children?: ReactNode }) {
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-[1.5rem] bg-inset ring-1 ring-line">
       {src ? (
@@ -102,7 +103,7 @@ export function ScanFrame({ src, alt, scanning, children }: { src?: string; alt:
         <div className="grid size-full place-items-center text-moss">
           <div className="flex flex-col items-center gap-2">
             <Sprout className="size-10" aria-hidden="true" />
-            <span className="accent text-xl text-bark">No frame yet</span>
+            <span className="accent max-w-[16rem] text-center text-xl text-bark">{empty}</span>
           </div>
         </div>
       )}
@@ -202,11 +203,12 @@ export function TruthLine({ truth, predicted }: { truth: LabelKey; predicted: La
   )
 }
 
-export type Tab = 'live' | 'log' | 'grow' | 'rover'
+export type Tab = 'live' | 'log' | 'map' | 'grow' | 'rover'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'live', label: 'Live', icon: ScanLine },
   { id: 'log', label: 'Field log', icon: BookOpen },
+  { id: 'map', label: 'Field map', icon: MapIcon },
   { id: 'grow', label: 'Grow', icon: Sprout },
   { id: 'rover', label: 'Rover', icon: Radio },
 ]
@@ -217,7 +219,7 @@ export function Nav({ tab, onTab, docked }: { tab: Tab; onTab: (t: Tab) => void;
       aria-label="Sections"
       className={
         docked
-          ? 'safe-bottom fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 gap-1 border-t border-line bg-paper/95 px-2 pt-2 backdrop-blur'
+          ? 'safe-bottom fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 gap-1 border-t border-line bg-paper/95 px-2 pt-2 backdrop-blur'
           : 'flex gap-1.5'
       }
     >

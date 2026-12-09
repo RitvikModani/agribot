@@ -36,7 +36,7 @@ class CaptureRow:
     id: str
     device_id: str
     owner: str
-    image_path: str
+    image_path: str | None  # always None now: photos are used for inference, then dropped
     label: str
     confidence: float
     verdict: str
@@ -50,7 +50,7 @@ class CaptureRow:
 class Store(Protocol):
     def get_device_by_token_hash(self, token_hash: str) -> Device | None: ...
     def get_capture(self, capture_id: str) -> CaptureRow | None: ...
-    def put_image(self, path: str, data: bytes) -> None: ...
+    def get_device(self, device_id: str) -> Device | None: ...
     def insert_capture(self, row: CaptureRow) -> None: ...
     def get_state(self, device_id: str) -> DeviceState: ...
     def clear_capture_request(self, device_id: str) -> None: ...
@@ -66,7 +66,6 @@ class MemoryStore:
     devices: dict[str, Device] = field(default_factory=dict)  # token_hash -> Device
     states: dict[str, DeviceState] = field(default_factory=dict)  # device_id -> state
     captures: dict[str, CaptureRow] = field(default_factory=dict)
-    images: dict[str, bytes] = field(default_factory=dict)
     diagnoses: dict[str, tuple[str, dict, str]] = field(default_factory=dict)  # capture_id -> (status, ai, model)
     places: dict[str, str] = field(default_factory=dict)  # owner -> "Place, State, Country"
     local_ips: dict[str, str] = field(default_factory=dict)  # device_id -> address on the hotspot
@@ -103,9 +102,8 @@ class MemoryStore:
     def get_capture(self, capture_id: str) -> CaptureRow | None:
         return self.captures.get(capture_id)
 
-    def put_image(self, path: str, data: bytes) -> None:
-        self._check()
-        self.images[path] = data
+    def get_device(self, device_id: str) -> Device | None:
+        return next((d for d in self.devices.values() if d.id == device_id), None)
 
     def insert_capture(self, row: CaptureRow) -> None:
         self._check()

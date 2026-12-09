@@ -12,6 +12,11 @@ describe('seasonTime', () => {
     const t = new Date(seasonTime({ day: 10, bed: 'bed-3' }, NOW))
     expect([t.getDate(), t.getMonth(), t.getHours(), t.getMinutes()]).toEqual([26, 10, 7, 42])
   })
+
+  it('walks a grid cell by cell, a minute apart: B3 is the 8th cell of the patrol', () => {
+    const t = new Date(seasonTime({ day: 2, bed: 'B3' }, NOW))
+    expect([t.getDate(), t.getHours(), t.getMinutes()]).toEqual([4, 7, 37])
+  })
 })
 
 describe('the demo season', () => {

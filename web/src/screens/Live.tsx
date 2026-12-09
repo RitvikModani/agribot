@@ -79,7 +79,12 @@ export function Live({
       </h1>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
         <div className="space-y-4">
-          <ScanFrame src={src} scanning={request === 'pending'} alt={latest ? `Latest capture, ${view?.headline}` : 'No capture yet'}>
+          <ScanFrame
+            src={src}
+            scanning={request === 'pending'}
+            alt={latest ? `Latest capture, ${view?.headline}` : 'No capture yet'}
+            empty={latest && !latest.imagePath ? 'Photo read, then thrown away' : undefined}
+          >
             <div className="absolute inset-x-0 top-0 flex justify-between p-3">
               <span className="rounded-full bg-card/90 px-2.5 py-1 font-mono text-[11px] text-moss">Cam 01</span>
               {latest?.plantTag && <span className="rounded-full bg-card/90 px-2.5 py-1 text-[12px] font-semibold text-soil">{latest.plantTag}</span>}
@@ -89,7 +94,7 @@ export function Live({
                 <span className="accent rounded-full bg-card/90 px-3.5 py-1.5 text-lg text-moss">Looking closely…</span>
               </div>
             )}
-            {latest && request !== 'pending' && <BoxOverlay capture={latest} />}
+            {latest?.imagePath && request !== 'pending' && <BoxOverlay capture={latest} />}
             {view && latest && request !== 'pending' && (
               <div className="absolute inset-x-0 bottom-0 p-4">
                 <VerdictStamp view={view} id={latest.id} createdAt={latest.createdAt} />
@@ -332,10 +337,10 @@ function PatrolPanel({ model }: { model: RoverModel }) {
           onBlur={saveTag}
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
           maxLength={40}
-          placeholder="row-4 / plant-12"
+          placeholder="B3 (bed B, stretch 3)"
           className="mt-2 h-12 w-full rounded-full border-[1.5px] border-line bg-paper px-5 text-base text-soil placeholder:text-bark/60 focus:border-moss focus:outline-none"
         />
-        <span className="mt-1.5 block text-[13px] text-bark">Written onto every capture until you change it.</span>
+        <span className="mt-1.5 block text-[13px] text-bark">Written onto every capture until you change it. A cell code like B3 puts the capture on the Map.</span>
       </label>
     </Panel>
   )
@@ -361,7 +366,9 @@ function RecentThumb({ capture, source }: { capture: Capture; source: DataSource
   const name = lead.source !== 'model' ? (lead.crop ? lead.text.replace(`${lead.crop} · `, '') : lead.text) : lead.tone === 'none' ? 'No leaf' : lead.tone === 'uncertain' ? 'Unsure' : lead.text
   return (
     <figure className="organic w-24 shrink-0 bg-card p-1.5 ring-1 ring-line">
-      <div className="aspect-square overflow-hidden rounded-[20px_12px_24px_10px] bg-inset">{src && <img src={src} alt={lead.text} loading="lazy" className="size-full object-cover" />}</div>
+      <div className="grid aspect-square place-items-center overflow-hidden rounded-[20px_12px_24px_10px] bg-inset">
+        {src ? <img src={src} alt={lead.text} loading="lazy" className="size-full object-cover" /> : <Sprout className="size-6 text-moss/60" aria-hidden="true" />}
+      </div>
       <figcaption className="mt-1.5 flex items-center gap-1.5 px-0.5">
         <span className={`size-2 shrink-0 rounded-full ${toneFill[lead.tone]}`} aria-hidden="true" />
         <span className="truncate text-[12px] font-semibold">{name}</span>
