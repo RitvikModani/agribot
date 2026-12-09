@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Sprout } from 'lucide-react'
+import { Eye, Sprout } from 'lucide-react'
 import { Label } from '../components/ui'
+import { demoUrl } from '../lib/demo'
 import { Sprig } from '../components/verdeo'
 
 export function Login({ onSignIn }: { onSignIn: (email: string, password: string) => Promise<void> }) {
@@ -67,6 +68,16 @@ export function Login({ onSignIn }: { onSignIn: (email: string, password: string
           <button type="submit" disabled={busy || !email || !password} className="clay h-14 w-full cursor-pointer rounded-full bg-moss text-cream disabled:opacity-50">
             <span className="display text-2xl font-semibold">{busy ? 'Opening the journal…' : 'Sign in'}</span>
           </button>
+        </div>
+        <div className="paper space-y-3 p-5">
+          <a
+            href={demoUrl(window.location.href)}
+            className="clay flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-inset text-soil [--lip:var(--color-line)]"
+          >
+            <Eye className="size-5" aria-hidden="true" />
+            <span className="display text-2xl font-semibold">See the demo</span>
+          </a>
+          <p className="text-[15px] text-bark">No account needed. Recorded leaf photos and a simulated field, labelled as demo: nothing you do there touches a real field.</p>
         </div>
         <p className="px-1 text-[13px] text-bark">Accounts are created in Supabase by the owner. There's no public sign-up.</p>
       </form>

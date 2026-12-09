@@ -16,11 +16,12 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import { API_URL } from '../data'
+import { API_URL, canLeaveDemo } from '../data'
 import type { DataSource, Session } from '../data/types'
 import { useNow, type RoverModel } from '../hooks/useRover'
 import type { RegionModel } from '../hooks/useRegion'
 import { buildLabel } from '../lib/build'
+import { exitDemoUrl } from '../lib/demo'
 import { EXPOSURE_MAX, EXPOSURE_MIN, exposureLabel, exposureValue, stepExposure } from '../lib/camera'
 import { isOnline, relativeTime } from '../lib/status'
 import { Label, Panel, StatusChip } from '../components/ui'
@@ -111,10 +112,15 @@ export function RoverScreen({ model, source, session, region }: { model: RoverMo
 
       <Panel className="flex items-center justify-between gap-3">
         <div>
-          <Label>Signed in</Label>
+          <Label>{source.kind === 'replay' ? 'Demo' : 'Signed in'}</Label>
           <p className="mt-1 font-mono text-sm">{session.email}</p>
           <p className="mt-0.5 font-mono text-[12px] text-bark">{buildLabel(import.meta.env.VITE_BUILD)}</p>
         </div>
+        {source.kind === 'replay' && canLeaveDemo && (
+          <a href={exitDemoUrl(window.location.href)} className="flex h-11 items-center gap-2 rounded-full bg-inset px-4 font-semibold text-bark ring-1 ring-line hover:text-soil">
+            <LogOut className="size-4" aria-hidden="true" /> Leave demo
+          </a>
+        )}
         {source.kind === 'supabase' && (
           <button type="button" onClick={() => void source.signOut()} className="flex h-11 cursor-pointer items-center gap-2 rounded-full bg-inset px-4 font-semibold text-bark ring-1 ring-line hover:text-soil">
             <LogOut className="size-4" aria-hidden="true" /> Sign out
