@@ -5,6 +5,7 @@ import type { RoverModel } from '../hooks/useRover'
 import { useAgbm, useFieldMaps, useSeasonMaps } from '../hooks/useFieldMaps'
 import type { AgbmCell, AgbmMap } from '../lib/agbm'
 import { REASON_TEXT, cellCode, cellHistory, cropName, diseaseName, toLatLng, trendRows, type PinVerdict } from '../lib/fieldGrid'
+import { PHOTO_KEEP_DAYS } from '../lib/photos'
 import { Label, Panel } from '../components/ui'
 import { FieldCanvas, MapLegend, STATUS_TEXT, extentOf } from '../components/fieldCanvas'
 import { PinList, PinResolver, when } from '../components/pins'
@@ -167,8 +168,8 @@ export function FieldMapScreen({ model, source }: { model: RoverModel; source: D
             Where the <span className="accent">disease is</span>
           </h1>
           <p className="mt-2 max-w-prose text-[14px] text-bark">
-            The whole field in {map ? `${map.cellM} m` : '2 m'} grids, from the rover’s scans. Photos are read once and thrown away: this map is all that’s
-            kept.
+            The whole field in {map ? `${map.cellM} m` : '2 m'} grids, from the rover’s scans. Photos are deleted {PHOTO_KEEP_DAYS} days after they’re taken:
+            this map keeps what they showed.
           </p>
         </div>
         {counts && map && (

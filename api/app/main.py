@@ -28,6 +28,7 @@ from .fieldmap.build import build_session_map, gemini_names_another_crop, observ
 from .fieldmap.repo import FieldStore, ResolutionRow, RowEnd, ScanSession, Season
 from .fieldmap.storage import MapStorage
 from .inference import Classifier, OnnxClassifier
+from .photos import PhotoSweeper, photo_path
 from .preprocess import InvalidImage, decode, leaf_fraction, to_tensor
 from .ratelimit import RateLimiter
 from .climate import ClimateError, ClimateSource, OpenMeteoClimate
@@ -149,6 +150,13 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
     io_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="store")
     # Gemini calls take seconds: their own pool keeps them from queueing behind (or blocking) the store calls.
     ai_pool = ThreadPoolExecutor(max_workers=3, thread_name_prefix="gemini")
+    # Rover photos are deleted PHOTO_KEEP_DAYS after they're taken; the diagnosis on the row stays.
+    photos = PhotoSweeper(store, settings.photo_keep_days, settings.photo_expiry_from)
+
+    def sweep_soon(background: BackgroundTasks, now: datetime) -> None:
+        """After the reply, at most once an hour: the rover's requests are what keep the clean-up going."""
+        if photos.due(now):
+            background.add_task(photos.maybe, now)
 
     def signed_in_user(authorization: str | None) -> str:
         token = authorization[7:].strip() if authorization and authorization.startswith("Bearer ") else ""
@@ -184,6 +192,12 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
     def healthz() -> dict:
         return {"ok": True, "model_version": settings.model_version}
 
+    @app.post("/v1/photos/sweep")
+    def sweep_photos() -> dict:
+        """For the daily job, so photos still go on time when the rover is off. No sign-in: it only ever deletes
+        what has already expired, and at most once an hour however often it's called."""
+        return {"deleted": photos.maybe(clock())}
+
     def touch(device_id: str, now: datetime, local_ip: str | None) -> None:
         try:
             store.touch_last_seen(device_id, now, local_ip)
@@ -204,6 +218,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             last_touch[device.id] = now
             # After the reply: the poll doesn't wait for it. The hotspot address lets the dashboard link the live video.
             background.add_task(touch, device.id, now, hotspot_address(x_local_ip))
+        sweep_soon(background, now)
         return {"capture_requested_at": iso(state.capture_requested_at), "patrol_on": state.patrol_on,
                 "patrol_interval_s": state.patrol_interval_s, "cam_exposure": state.cam_exposure,
                 "cam_hmirror": state.cam_hmirror, "cam_vflip": state.cam_vflip, "server_time": iso(now)}
@@ -223,14 +238,16 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
 
     def analyse(device: Device, capture_id: str, trigger: str,
                 body: bytes) -> tuple[CaptureRow, Future | None, str | None]:
-        """The photo is used here and by Gemini, in memory, and never stored: only what was learned is kept."""
+        """The photo is kept for PHOTO_KEEP_DAYS (the Field Log shows it), then deleted; what was learned stays."""
         started = time.perf_counter()
         img = decode(body, settings.min_side)  # reject a bad image before anything is written
-        # Gemini makes the diagnosis, so it starts first: it doesn't wait for the insert and the reply.
+        # Gemini makes the diagnosis, so it starts first: it doesn't wait for the upload, the insert and the reply.
         # The tomato model below still runs (~200 ms) as the instant backup for when Gemini is busy, down or limited.
         ai_job = (ai_pool.submit(ask_gemini, device.owner, body)
                   if diagnosis is not None and ai_limiter.allow(device.id, clock()) else None)
-        # The state and scan-session reads don't depend on the model, so they run while it does.
+        path = photo_path(device.owner, device.id, capture_id)
+        # The upload (upsert) and the state and scan-session reads don't depend on the model, so they run while it does.
+        upload = io_pool.submit(store.put_image, path, body)
         state_read = io_pool.submit(store.get_state, device.id)
         session_read = io_pool.submit(fields.open_session, device.id) if fields is not None else None
         ranked = classifier.predict(to_tensor(img))
@@ -252,8 +269,9 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                 log.warning("scan session read failed: %s", exc)
         observation = (observe(active, capture_id, clock(), img, ranked, rules, no_leaf=verdict == "no_leaf")
                        if active is not None else None)
+        upload.result()  # the row must not point at a photo that isn't there yet
         ai_status = "pending" if ai_job is not None else "skipped"
-        row = CaptureRow(id=capture_id, device_id=device.id, owner=device.owner, image_path=None,
+        row = CaptureRow(id=capture_id, device_id=device.id, owner=device.owner, image_path=path,
                          label=label, confidence=round(confidence, 4), verdict=verdict,
                          leaf_fraction=round(leaf, 4),
                          top3=[{"label": k, "confidence": round(p, 4)} for k, p in ranked[:3]],
@@ -329,6 +347,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             raise HTTPException(503, "store unavailable, retry with the same X-Capture-Id") from exc
         if ai_job is not None:
             background.add_task(run_diagnosis, row, ai_job, crop)
+        sweep_soon(background, clock())
         return capture_view(row)
 
     # ───────────────────────── field map: fields, crop seasons, scan sessions, pins ─────────────────────────

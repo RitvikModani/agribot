@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from dataclasses import dataclass, field
-from datetime import datetime
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timezone
 from typing import Protocol
 
 
@@ -36,7 +36,7 @@ class CaptureRow:
     id: str
     device_id: str
     owner: str
-    image_path: str | None  # always None now: photos are used for inference, then dropped
+    image_path: str | None  # None once the photo is deleted (PHOTO_KEEP_DAYS after it was taken)
     label: str
     confidence: float
     verdict: str
@@ -52,6 +52,10 @@ class Store(Protocol):
     def get_capture(self, capture_id: str) -> CaptureRow | None: ...
     def get_device(self, device_id: str) -> Device | None: ...
     def insert_capture(self, row: CaptureRow) -> None: ...
+    def put_image(self, path: str, data: bytes) -> None: ...
+    def expired_photos(self, before: datetime, since: datetime, limit: int) -> list[tuple[str, str]]: ...
+    def remove_images(self, paths: list[str]) -> None: ...
+    def clear_image_paths(self, capture_ids: list[str]) -> None: ...
     def get_state(self, device_id: str) -> DeviceState: ...
     def clear_capture_request(self, device_id: str) -> None: ...
     def touch_last_seen(self, device_id: str, at: datetime, local_ip: str | None = None) -> None: ...
@@ -66,6 +70,8 @@ class MemoryStore:
     devices: dict[str, Device] = field(default_factory=dict)  # token_hash -> Device
     states: dict[str, DeviceState] = field(default_factory=dict)  # device_id -> state
     captures: dict[str, CaptureRow] = field(default_factory=dict)
+    created: dict[str, datetime] = field(default_factory=dict)  # capture_id -> when it was taken
+    images: dict[str, bytes] = field(default_factory=dict)  # path -> photo
     diagnoses: dict[str, tuple[str, dict, str]] = field(default_factory=dict)  # capture_id -> (status, ai, model)
     places: dict[str, str] = field(default_factory=dict)  # owner -> "Place, State, Country"
     local_ips: dict[str, str] = field(default_factory=dict)  # device_id -> address on the hotspot
@@ -108,7 +114,28 @@ class MemoryStore:
     def insert_capture(self, row: CaptureRow) -> None:
         self._check()
         self.captures.setdefault(row.id, row)
+        self.created.setdefault(row.id, datetime.now(timezone.utc))
         self.insert_count += 1
+
+    def put_image(self, path: str, data: bytes) -> None:
+        self._check()
+        self.images[path] = data
+
+    def expired_photos(self, before: datetime, since: datetime, limit: int) -> list[tuple[str, str]]:
+        self._check()
+        due = sorted((self.created[cid], cid) for cid, row in self.captures.items()
+                     if row.image_path is not None and since <= self.created[cid] < before)
+        return [(cid, self.captures[cid].image_path) for _, cid in due[:limit]]
+
+    def remove_images(self, paths: list[str]) -> None:
+        self._check()
+        for path in paths:
+            self.images.pop(path, None)
+
+    def clear_image_paths(self, capture_ids: list[str]) -> None:
+        self._check()
+        for cid in capture_ids:
+            self.captures[cid] = replace(self.captures[cid], image_path=None)
 
     def get_state(self, device_id: str) -> DeviceState:
         self._check()

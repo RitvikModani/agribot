@@ -12,6 +12,7 @@ import { FieldReportSection } from '../components/fieldReport'
 import { FieldPins } from '../components/pins'
 import { diagnosisOf, headline, isTomato, reportFacts } from '../lib/diagnosis'
 import { analyseLog } from '../lib/fieldReport'
+import { missingPhoto, photoKeptUntil } from '../lib/photos'
 
 type Filter = 'all' | Tone
 
@@ -179,7 +180,7 @@ function Entry({ capture, source, onOpen }: { capture: Capture; source: DataSour
             !capture.imagePath && (
               <span className="flex size-full flex-col items-center justify-center gap-1 px-2 text-center text-bark">
                 <Sprout className="size-7 text-moss/70" aria-hidden="true" />
-                <span className="text-[11px] font-semibold leading-tight">Photo not kept</span>
+                <span className="text-[11px] font-semibold leading-tight">{missingPhoto(capture.createdAt).short}</span>
               </span>
             )
           )}
@@ -249,6 +250,7 @@ function Detail({
   const view = verdictView(capture)
   const lead = headline(capture)
   const facts = reportFacts(capture)
+  const keptUntil = photoKeptUntil(capture.createdAt)
   const ai = lead.source === 'ai'
   const waiting = lead.source === 'pending'
   // Same rule as Live: backup when Gemini can't answer, second opinion only on tomatoes, hidden while Gemini reads.
@@ -266,12 +268,13 @@ function Detail({
         <div className="flex items-center justify-between">
           <Label>
             {new Date(capture.createdAt).toLocaleString()} {capture.plantTag ? `· ${capture.plantTag}` : ''}
+            {capture.imagePath && keptUntil && ` · photo kept until ${keptUntil.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`}
           </Label>
           <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 cursor-pointer place-items-center rounded-full bg-card ring-1 ring-line hover:ring-bark">
             <X className="size-5" aria-hidden="true" />
           </button>
         </div>
-        <ScanFrame src={src} alt={lead.text} scanning={false} empty={capture.imagePath ? undefined : 'Photo not kept: only the diagnosis is saved'}>
+        <ScanFrame src={src} alt={lead.text} scanning={false} empty={capture.imagePath ? undefined : missingPhoto(capture.createdAt).long}>
           {capture.imagePath && <BoxOverlay capture={capture} />}
           <div className="absolute inset-x-0 bottom-0 p-4">
             <VerdictStamp view={{ ...view, tone: lead.tone, headline: lead.text }} id={capture.id} createdAt={capture.createdAt} />

@@ -1,0 +1,21 @@
+name: photo-cleanup
+
+# Rover photos are deleted 15 days after they're taken. The API does it whenever the rover talks to it; this daily
+# call keeps it on time when the rover is off. The endpoint only ever deletes photos that have already expired.
+on:
+  schedule:
+    - cron: '30 21 * * *' # 03:00 IST
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Ask the API to delete expired photos
+        env:
+          API: ${{ vars.VITE_API_URL }}
+        # Retries cover the API waking up from sleep.
+        run: curl -fsS --retry 4 --retry-delay 30 --retry-all-errors --max-time 120 -X POST "$API/v1/photos/sweep"

@@ -151,11 +151,11 @@ def test_a_session_needs_your_own_device(fm):
     assert start(fm, season_id, headers=THEM).status_code == 404
 
 
-def test_a_capture_keeps_derived_data_only(fm):
+def test_a_scan_capture_becomes_an_observation_at_its_place(fm):
     _, _, session_id = ready(fm)
     fm.clock.advance(4)  # 0.5 m/s x 4 s = 2 m down the first row (y = 0.5)
     capture_id = capture(fm)
-    assert fm.store.captures[capture_id].image_path is None
+    assert fm.store.captures[capture_id].image_path in fm.store.images  # kept 15 days for the Field Log; never in the map
     [o] = fm.fields.observations([session_id])
     assert (o.x, o.y) == pytest.approx((2.0, 0.5)) and o.capture_id == capture_id
     assert (o.outcome, o.label, o.reason) == ("diseased", EB, None)

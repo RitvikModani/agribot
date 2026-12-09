@@ -8,18 +8,23 @@ import httpx
 
 from .store import CaptureRow, Device, DeviceState, StoreError
 
+BUCKET = "captures"  # private; photos live under {owner}/{device}/{capture}.jpg until they expire
+
+
 def _parse_ts(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value.replace("Z", "+00:00")) if value else None
 
 
 class SupabaseStore:
-    def __init__(self, url: str, service_role_key: str, timeout: float = 10.0) -> None:
+    def __init__(self, url: str, service_role_key: str, timeout: float = 10.0,
+                 transport: httpx.BaseTransport | None = None) -> None:
         if not url or not service_role_key:
             raise ValueError("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required")
         self._http = httpx.Client(
             base_url=url.rstrip("/"),
             headers={"apikey": service_role_key, "Authorization": f"Bearer {service_role_key}"},
             timeout=timeout,
+            transport=transport,
         )
 
     def _request(self, method: str, path: str, **kwargs) -> httpx.Response:
@@ -55,6 +60,26 @@ class SupabaseStore:
     def insert_capture(self, row: CaptureRow) -> None:
         self._request("POST", "/rest/v1/captures", json=asdict(row),
                       headers={"Prefer": "return=minimal,resolution=ignore-duplicates"})
+
+    def put_image(self, path: str, data: bytes) -> None:
+        self._request("POST", f"/storage/v1/object/{BUCKET}/{path}", content=data,
+                      headers={"Content-Type": "image/jpeg", "x-upsert": "true"})
+
+    def expired_photos(self, before: datetime, since: datetime, limit: int) -> list[tuple[str, str]]:
+        rows = self._request("GET", "/rest/v1/captures", params=[
+            ("select", "id,image_path"), ("image_path", "not.is.null"),
+            ("created_at", f"lt.{before.isoformat()}"), ("created_at", f"gte.{since.isoformat()}"),
+            ("order", "created_at.asc"), ("limit", str(limit))]).json()
+        return [(r["id"], r["image_path"]) for r in rows]
+
+    def remove_images(self, paths: list[str]) -> None:
+        if paths:  # Storage answers 200 for files that are already gone, so a retried sweep is fine
+            self._request("DELETE", f"/storage/v1/object/{BUCKET}", json={"prefixes": paths})
+
+    def clear_image_paths(self, capture_ids: list[str]) -> None:
+        if capture_ids:
+            self._request("PATCH", "/rest/v1/captures", params={"id": f"in.({','.join(capture_ids)})"},
+                          json={"image_path": None}, headers={"Prefer": "return=minimal"})
 
     def get_state(self, device_id: str) -> DeviceState:
         rows = self._request("GET", "/rest/v1/device_state", params={

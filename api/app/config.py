@@ -2,8 +2,18 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
 from .fieldmap.unsure import UnsureRules
+
+# Rover photos are kept for PHOTO_KEEP_DAYS, then deleted. The rule covers photos taken from this moment on (when
+# photos briefly stopped being kept at all, 9 Dec 2026); older ones stay until someone moves PHOTO_EXPIRY_FROM back.
+PHOTO_RULE_FROM = datetime(2026, 12, 9, 14, 29, 39, tzinfo=timezone.utc)
+
+
+def _utc(value: str) -> datetime:
+    t = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
 @dataclass(frozen=True)
@@ -27,11 +37,18 @@ class Settings:
     rover_speed_mps: float = 0.3
     unsure_rules: UnsureRules = field(default_factory=UnsureRules)  # UNSURE_MIN_* env vars
     fieldmap_dir: str = "fieldmaps-local"  # where maps go when the API runs without Supabase
+    photo_keep_days: int = 15  # a rover photo is deleted this many days after it was taken; its diagnosis stays
+    photo_expiry_from: datetime = PHOTO_RULE_FROM  # photos taken before this are left alone
 
     @classmethod
     def from_env(cls) -> Settings:
         env = os.environ
+        keep_days = int(env.get("PHOTO_KEEP_DAYS", cls.photo_keep_days))
+        if keep_days < 1:
+            raise ValueError("PHOTO_KEEP_DAYS must be at least 1")
         return cls(
+            photo_keep_days=keep_days,
+            photo_expiry_from=_utc(env["PHOTO_EXPIRY_FROM"]) if env.get("PHOTO_EXPIRY_FROM") else PHOTO_RULE_FROM,
             supabase_url=env.get("SUPABASE_URL", ""),
             supabase_service_role_key=env.get("SUPABASE_SERVICE_ROLE_KEY", ""),
             model_path=env.get("MODEL_PATH", cls.model_path),
