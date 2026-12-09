@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BookOpen, Check, Radio, ScanLine, Sprout, X, type LucideIcon } from 'lucide-react'
+import { BookOpen, Check, Map as MapIcon, Radio, ScanLine, Sprout, X, type LucideIcon } from 'lucide-react'
 import type { DataSource } from '../data/types'
 import { LABEL_NAME, type LabelKey } from '../lib/labels'
 import { clockTime, confidenceBlocks, pct, type Tone, type VerdictView } from '../lib/status'
@@ -202,11 +202,12 @@ export function TruthLine({ truth, predicted }: { truth: LabelKey; predicted: La
   )
 }
 
-export type Tab = 'live' | 'log' | 'grow' | 'rover'
+export type Tab = 'live' | 'log' | 'map' | 'grow' | 'rover'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'live', label: 'Live', icon: ScanLine },
   { id: 'log', label: 'Field log', icon: BookOpen },
+  { id: 'map', label: 'Map', icon: MapIcon },
   { id: 'grow', label: 'Grow', icon: Sprout },
   { id: 'rover', label: 'Rover', icon: Radio },
 ]
@@ -217,7 +218,7 @@ export function Nav({ tab, onTab, docked }: { tab: Tab; onTab: (t: Tab) => void;
       aria-label="Sections"
       className={
         docked
-          ? 'safe-bottom fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 gap-1 border-t border-line bg-paper/95 px-2 pt-2 backdrop-blur'
+          ? 'safe-bottom fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 gap-1 border-t border-line bg-paper/95 px-2 pt-2 backdrop-blur'
           : 'flex gap-1.5'
       }
     >

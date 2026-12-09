@@ -43,7 +43,7 @@ export default defineConfig({
           {
             urlPattern: /\/replay\//,
             handler: 'CacheFirst',
-            options: { cacheName: 'agribot-replay', expiration: { maxEntries: 80 } }, // 12 samples + the 33-leaf demo season
+            options: { cacheName: 'agribot-replay', expiration: { maxEntries: 170 } }, // 12 samples + the 140-leaf demo season grid
           },
         ],
       },

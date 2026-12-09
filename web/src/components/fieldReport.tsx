@@ -74,7 +74,7 @@ export function FieldReportSection({ report, forecast, demo = null }: { report: 
           <div className="text-[14px] leading-relaxed text-soil">
             <p className="font-semibold">Demo season, not field data</p>
             <p>
-              PlantVillage lab photos placed on a scripted four-week timeline: late blight appears in bed-2, spreads to three beds, is sprayed after the
+              PlantVillage lab photos placed on a scripted four-week, 4 × 5 field grid: late blight appears in B2, spreads through beds B and C, is sprayed after the
               day-10 patrol, and eases. Every verdict is the real tomato model's, wrong calls included
               {demo.graded ? ` (it gets ${demo.wrong} of ${demo.graded} leaves wrong here)` : ''}. Turn Replay off to see the rover's real log.
             </p>

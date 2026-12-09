@@ -332,10 +332,10 @@ function PatrolPanel({ model }: { model: RoverModel }) {
           onBlur={saveTag}
           onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
           maxLength={40}
-          placeholder="row-4 / plant-12"
+          placeholder="B3 (bed B, stretch 3)"
           className="mt-2 h-12 w-full rounded-full border-[1.5px] border-line bg-paper px-5 text-base text-soil placeholder:text-bark/60 focus:border-moss focus:outline-none"
         />
-        <span className="mt-1.5 block text-[13px] text-bark">Written onto every capture until you change it.</span>
+        <span className="mt-1.5 block text-[13px] text-bark">Written onto every capture until you change it. A cell code like B3 puts the capture on the Map.</span>
       </label>
     </Panel>
   )

@@ -12,11 +12,12 @@ import { Live } from './screens/Live'
 import { Login } from './screens/Login'
 import { RoverScreen } from './screens/Rover'
 import { Grow } from './screens/Grow'
+import { FieldMapScreen } from './screens/FieldMap'
 
-const TAB_HASH: Record<Tab, string> = { live: '#/live', log: '#/log', grow: '#/grow', rover: '#/rover' }
+const TAB_HASH: Record<Tab, string> = { live: '#/live', log: '#/log', map: '#/map', grow: '#/grow', rover: '#/rover' }
 const tabFromHash = (): Tab => {
   const h = window.location.hash
-  return h === '#/log' ? 'log' : h === '#/rover' ? 'rover' : h.startsWith('#/grow') ? 'grow' : 'live'
+  return h === '#/log' ? 'log' : h === '#/map' ? 'map' : h === '#/rover' ? 'rover' : h.startsWith('#/grow') ? 'grow' : 'live'
 }
 /** "#/grow/okra" → "okra" */
 const plantFromHash = (): string | null => {
@@ -109,6 +110,7 @@ function Console({ session }: { session: Session }) {
       <main className="mx-auto mt-5 max-w-6xl px-4">
         {tab === 'live' && <Live model={model} source={source} region={region} onOpenRover={() => go('rover')} />}
         {tab === 'log' && <FieldLog model={model} source={source} region={region} />}
+        {tab === 'map' && <FieldMapScreen model={model} source={source} />}
         {tab === 'grow' && <Grow key={plant ?? ''} source={source} region={region} initialPlant={plant} />}
         {tab === 'rover' && <RoverScreen model={model} source={source} session={session} region={region} />}
       </main>

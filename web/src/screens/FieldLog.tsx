@@ -27,7 +27,7 @@ const WHOLE_LOG = 500
 const PAGE = 12
 
 /** Every capture up to WHOLE_LOG, kept fresh by the live list (new photos, Gemini answers) and by deletes here. */
-function useWholeLog(source: DataSource, live: Capture[], rev: number): Capture[] {
+export function useWholeLog(source: DataSource, live: Capture[], rev: number): Capture[] {
   const [stored, setStored] = useState<Capture[]>([])
   const ids = live.map((c) => c.id).join(',')
   useEffect(() => {

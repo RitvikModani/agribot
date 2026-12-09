@@ -1,6 +1,6 @@
 [
  {
-  "file": "season/d27-bed-1-healthy.jpg",
+  "file": "season/d26-A1-healthy.jpg",
   "label": "healthy",
   "confidence": 1.0,
   "verdict": "confident",
@@ -21,11 +21,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 27,
-  "bed": "bed-1"
+  "day": 26,
+  "bed": "A1",
+  "view": 0
  },
  {
-  "file": "season/d27-bed-2-healthy.jpg",
+  "file": "season/d26-A2-healthy.jpg",
   "label": "healthy",
   "confidence": 0.7561,
   "verdict": "confident",
@@ -46,11 +47,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 27,
-  "bed": "bed-2"
+  "day": 26,
+  "bed": "A2",
+  "view": 0
  },
  {
-  "file": "season/d27-bed-3-healthy.jpg",
+  "file": "season/d26-A3-healthy.jpg",
   "label": "healthy",
   "confidence": 0.983,
   "verdict": "confident",
@@ -71,11 +73,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 27,
-  "bed": "bed-3"
+  "day": 26,
+  "bed": "A3",
+  "view": 0
  },
  {
-  "file": "season/d27-bed-4-healthy.jpg",
+  "file": "season/d26-A4-healthy.jpg",
   "label": "healthy",
   "confidence": 0.8967,
   "verdict": "confident",
@@ -96,11 +99,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 27,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "A4",
+  "view": 0
  },
  {
-  "file": "season/d23-bed-1-healthy.jpg",
+  "file": "season/d26-A5-healthy.jpg",
   "label": "healthy",
   "confidence": 0.7768,
   "verdict": "confident",
@@ -121,11 +125,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 23,
-  "bed": "bed-1"
+  "day": 26,
+  "bed": "A5",
+  "view": 0
  },
  {
-  "file": "season/d23-bed-2-healthy.jpg",
+  "file": "season/d26-B1-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9247,
   "verdict": "confident",
@@ -146,11 +151,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 23,
-  "bed": "bed-2"
+  "day": 26,
+  "bed": "B1",
+  "view": 0
  },
  {
-  "file": "season/d23-bed-3-healthy.jpg",
+  "file": "season/d26-B2-healthy.jpg",
   "label": "healthy",
   "confidence": 1.0,
   "verdict": "no_leaf",
@@ -171,11 +177,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 23,
-  "bed": "bed-3"
+  "day": 26,
+  "bed": "B2",
+  "view": 0
  },
  {
-  "file": "season/d19-bed-1-healthy.jpg",
+  "file": "season/d26-B3-healthy.jpg",
   "label": "healthy",
   "confidence": 0.4552,
   "verdict": "uncertain",
@@ -196,36 +203,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 19,
-  "bed": "bed-1"
+  "day": 26,
+  "bed": "B3",
+  "view": 0
  },
  {
-  "file": "season/d19-bed-2-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 0.9935,
-  "verdict": "confident",
-  "leaf_fraction": 0.2149,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 0.9935
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.0032
-   },
-   {
-    "label": "bacterial_spot",
-    "confidence": 0.0029
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 19,
-  "bed": "bed-2"
- },
- {
-  "file": "season/d19-bed-4-healthy.jpg",
+  "file": "season/d26-B4-healthy.jpg",
   "label": "target_spot",
   "confidence": 0.6061,
   "verdict": "confident",
@@ -246,61 +229,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 19,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "B4",
+  "view": 0
  },
  {
-  "file": "season/d16-bed-2-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 0.9997,
-  "verdict": "confident",
-  "leaf_fraction": 0.1702,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 0.9997
-   },
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.0002
-   },
-   {
-    "label": "leaf_mold",
-    "confidence": 0.0
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 16,
-  "bed": "bed-2"
- },
- {
-  "file": "season/d16-bed-3-early_blight.jpg",
-  "label": "early_blight",
-  "confidence": 0.6893,
-  "verdict": "confident",
-  "leaf_fraction": 0.4634,
-  "top3": [
-   {
-    "label": "early_blight",
-    "confidence": 0.6893
-   },
-   {
-    "label": "leaf_mold",
-    "confidence": 0.1744
-   },
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.1336
-   }
-  ],
-  "truth": "early_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 16,
-  "bed": "bed-3"
- },
- {
-  "file": "season/d16-bed-4-healthy.jpg",
+  "file": "season/d26-B5-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9966,
   "verdict": "confident",
@@ -321,86 +255,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 16,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "B5",
+  "view": 0
  },
  {
-  "file": "season/d13-bed-1-septoria_leaf_spot.jpg",
-  "label": "septoria_leaf_spot",
-  "confidence": 1.0,
-  "verdict": "confident",
-  "leaf_fraction": 0.3266,
-  "top3": [
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 1.0
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.0
-   },
-   {
-    "label": "leaf_mold",
-    "confidence": 0.0
-   }
-  ],
-  "truth": "septoria_leaf_spot",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 13,
-  "bed": "bed-1"
- },
- {
-  "file": "season/d13-bed-2-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 0.9735,
-  "verdict": "confident",
-  "leaf_fraction": 0.3547,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 0.9735
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.0224
-   },
-   {
-    "label": "target_spot",
-    "confidence": 0.0037
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 13,
-  "bed": "bed-2"
- },
- {
-  "file": "season/d13-bed-3-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 1.0,
-  "verdict": "confident",
-  "leaf_fraction": 0.1262,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 1.0
-   },
-   {
-    "label": "leaf_mold",
-    "confidence": 0.0
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.0
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 13,
-  "bed": "bed-3"
- },
- {
-  "file": "season/d13-bed-4-healthy.jpg",
+  "file": "season/d26-C1-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9802,
   "verdict": "confident",
@@ -421,86 +281,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 13,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "C1",
+  "view": 0
  },
  {
-  "file": "season/d10-bed-1-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 0.5349,
-  "verdict": "uncertain",
-  "leaf_fraction": 0.25,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 0.5349
-   },
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.2714
-   },
-   {
-    "label": "mosaic_virus",
-    "confidence": 0.1891
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 10,
-  "bed": "bed-1"
- },
- {
-  "file": "season/d10-bed-2-late_blight.jpg",
-  "label": "septoria_leaf_spot",
-  "confidence": 0.4697,
-  "verdict": "uncertain",
-  "leaf_fraction": 0.2232,
-  "top3": [
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.4697
-   },
-   {
-    "label": "late_blight",
-    "confidence": 0.3098
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.1541
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 10,
-  "bed": "bed-2"
- },
- {
-  "file": "season/d10-bed-3-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 0.9999,
-  "verdict": "confident",
-  "leaf_fraction": 0.2501,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 0.9999
-   },
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.0001
-   },
-   {
-    "label": "yellow_leaf_curl_virus",
-    "confidence": 0.0
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 10,
-  "bed": "bed-3"
- },
- {
-  "file": "season/d10-bed-4-healthy.jpg",
+  "file": "season/d26-C2-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9986,
   "verdict": "confident",
@@ -521,11 +307,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 10,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "C2",
+  "view": 0
  },
  {
-  "file": "season/d07-bed-1-healthy.jpg",
+  "file": "season/d26-C3-healthy.jpg",
   "label": "healthy",
   "confidence": 1.0,
   "verdict": "confident",
@@ -546,61 +333,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 7,
-  "bed": "bed-1"
+  "day": 26,
+  "bed": "C3",
+  "view": 0
  },
  {
-  "file": "season/d07-bed-2-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 0.9609,
-  "verdict": "confident",
-  "leaf_fraction": 0.3737,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 0.9609
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.0255
-   },
-   {
-    "label": "leaf_mold",
-    "confidence": 0.0127
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 7,
-  "bed": "bed-2"
- },
- {
-  "file": "season/d07-bed-3-late_blight.jpg",
-  "label": "late_blight",
-  "confidence": 0.9682,
-  "verdict": "confident",
-  "leaf_fraction": 0.2539,
-  "top3": [
-   {
-    "label": "late_blight",
-    "confidence": 0.9682
-   },
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.0143
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.0108
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 7,
-  "bed": "bed-3"
- },
- {
-  "file": "season/d07-bed-4-healthy.jpg",
+  "file": "season/d26-C4-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9996,
   "verdict": "confident",
@@ -621,11 +359,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 7,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "C4",
+  "view": 0
  },
  {
-  "file": "season/d04-bed-1-healthy.jpg",
+  "file": "season/d26-C5-healthy.jpg",
   "label": "healthy",
   "confidence": 0.8881,
   "verdict": "confident",
@@ -646,11 +385,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 4,
-  "bed": "bed-1"
+  "day": 26,
+  "bed": "C5",
+  "view": 0
  },
  {
-  "file": "season/d04-bed-2-healthy.jpg",
+  "file": "season/d26-D1-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9996,
   "verdict": "confident",
@@ -671,36 +411,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 4,
-  "bed": "bed-2"
+  "day": 26,
+  "bed": "D1",
+  "view": 0
  },
  {
-  "file": "season/d04-bed-3-late_blight.jpg",
-  "label": "septoria_leaf_spot",
-  "confidence": 0.9865,
-  "verdict": "confident",
-  "leaf_fraction": 0.3537,
-  "top3": [
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.9865
-   },
-   {
-    "label": "bacterial_spot",
-    "confidence": 0.0069
-   },
-   {
-    "label": "early_blight",
-    "confidence": 0.0052
-   }
-  ],
-  "truth": "late_blight",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 4,
-  "bed": "bed-3"
- },
- {
-  "file": "season/d04-bed-4-healthy.jpg",
+  "file": "season/d26-D2-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9945,
   "verdict": "confident",
@@ -721,11 +437,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 4,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "D2",
+  "view": 0
  },
  {
-  "file": "season/d01-bed-1-healthy.jpg",
+  "file": "season/d26-D3-healthy.jpg",
   "label": "healthy",
   "confidence": 0.9929,
   "verdict": "confident",
@@ -746,11 +463,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 1,
-  "bed": "bed-1"
+  "day": 26,
+  "bed": "D3",
+  "view": 0
  },
  {
-  "file": "season/d01-bed-2-healthy.jpg",
+  "file": "season/d26-D4-healthy.jpg",
   "label": "healthy",
   "confidence": 1.0,
   "verdict": "no_leaf",
@@ -771,36 +489,12 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 1,
-  "bed": "bed-2"
+  "day": 26,
+  "bed": "D4",
+  "view": 0
  },
  {
-  "file": "season/d01-bed-3-leaf_mold.jpg",
-  "label": "leaf_mold",
-  "confidence": 0.9676,
-  "verdict": "confident",
-  "leaf_fraction": 0.1845,
-  "top3": [
-   {
-    "label": "leaf_mold",
-    "confidence": 0.9676
-   },
-   {
-    "label": "mosaic_virus",
-    "confidence": 0.0305
-   },
-   {
-    "label": "septoria_leaf_spot",
-    "confidence": 0.0016
-   }
-  ],
-  "truth": "leaf_mold",
-  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 1,
-  "bed": "bed-3"
- },
- {
-  "file": "season/d01-bed-4-healthy.jpg",
+  "file": "season/d26-D5-healthy.jpg",
   "label": "target_spot",
   "confidence": 0.982,
   "verdict": "confident",
@@ -821,7 +515,3128 @@
   ],
   "truth": "healthy",
   "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
-  "day": 1,
-  "bed": "bed-4"
+  "day": 26,
+  "bed": "D5",
+  "view": 0
+ },
+ {
+  "file": "season/d22-A1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.1291,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "A1",
+  "view": 1
+ },
+ {
+  "file": "season/d22-A2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.997,
+  "verdict": "confident",
+  "leaf_fraction": 0.1787,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.997
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0029
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "A2",
+  "view": 1
+ },
+ {
+  "file": "season/d22-A3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "confident",
+  "leaf_fraction": 0.155,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "A3",
+  "view": 1
+ },
+ {
+  "file": "season/d22-A4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.8898,
+  "verdict": "confident",
+  "leaf_fraction": 0.135,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.8898
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.1096
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0003
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "A4",
+  "view": 1
+ },
+ {
+  "file": "season/d22-A5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.998,
+  "verdict": "confident",
+  "leaf_fraction": 0.24,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.998
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0009
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0009
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "A5",
+  "view": 1
+ },
+ {
+  "file": "season/d22-B1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.287,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "B1",
+  "view": 1
+ },
+ {
+  "file": "season/d22-B2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9935,
+  "verdict": "confident",
+  "leaf_fraction": 0.2149,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9935
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0032
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0029
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "B2",
+  "view": 0
+ },
+ {
+  "file": "season/d22-B3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0755,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "B3",
+  "view": 1
+ },
+ {
+  "file": "season/d22-B4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9783,
+  "verdict": "confident",
+  "leaf_fraction": 0.2503,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9783
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0207
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0007
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "B4",
+  "view": 1
+ },
+ {
+  "file": "season/d22-B5-healthy.jpg",
+  "label": "target_spot",
+  "confidence": 0.7905,
+  "verdict": "confident",
+  "leaf_fraction": 0.1675,
+  "top3": [
+   {
+    "label": "target_spot",
+    "confidence": 0.7905
+   },
+   {
+    "label": "healthy",
+    "confidence": 0.1699
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0319
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "B5",
+  "view": 1
+ },
+ {
+  "file": "season/d22-C1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.2277,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "C1",
+  "view": 1
+ },
+ {
+  "file": "season/d22-C2-healthy.jpg",
+  "label": "septoria_leaf_spot",
+  "confidence": 0.9004,
+  "verdict": "confident",
+  "leaf_fraction": 0.194,
+  "top3": [
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.9004
+   },
+   {
+    "label": "healthy",
+    "confidence": 0.0471
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.047
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "C2",
+  "view": 1
+ },
+ {
+  "file": "season/d22-C3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9969,
+  "verdict": "confident",
+  "leaf_fraction": 0.1147,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9969
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.003
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "C3",
+  "view": 1
+ },
+ {
+  "file": "season/d22-C4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9995,
+  "verdict": "confident",
+  "leaf_fraction": 0.1948,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9995
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0004
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "C4",
+  "view": 1
+ },
+ {
+  "file": "season/d22-C5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9991,
+  "verdict": "confident",
+  "leaf_fraction": 0.3083,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9991
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0006
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "C5",
+  "view": 1
+ },
+ {
+  "file": "season/d22-D1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9943,
+  "verdict": "confident",
+  "leaf_fraction": 0.2447,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9943
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0048
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0005
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "D1",
+  "view": 1
+ },
+ {
+  "file": "season/d22-D2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.2561,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "D2",
+  "view": 1
+ },
+ {
+  "file": "season/d22-D3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.2997,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "D3",
+  "view": 1
+ },
+ {
+  "file": "season/d22-D4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9923,
+  "verdict": "confident",
+  "leaf_fraction": 0.1399,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9923
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0074
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "D4",
+  "view": 1
+ },
+ {
+  "file": "season/d22-D5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0875,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 22,
+  "bed": "D5",
+  "view": 1
+ },
+ {
+  "file": "season/d18-A1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.5866,
+  "verdict": "uncertain",
+  "leaf_fraction": 0.2025,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.5866
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.412
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0006
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "A1",
+  "view": 1
+ },
+ {
+  "file": "season/d18-A2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9982,
+  "verdict": "confident",
+  "leaf_fraction": 0.1292,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9982
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0016
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "A2",
+  "view": 2
+ },
+ {
+  "file": "season/d18-A3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9978,
+  "verdict": "confident",
+  "leaf_fraction": 0.1787,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9978
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0021
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "A3",
+  "view": 2
+ },
+ {
+  "file": "season/d18-A4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9989,
+  "verdict": "confident",
+  "leaf_fraction": 0.155,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9989
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0006
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0004
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "A4",
+  "view": 2
+ },
+ {
+  "file": "season/d18-A5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9995,
+  "verdict": "confident",
+  "leaf_fraction": 0.1348,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9995
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0004
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "A5",
+  "view": 2
+ },
+ {
+  "file": "season/d18-B1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9909,
+  "verdict": "confident",
+  "leaf_fraction": 0.2404,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9909
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.005
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0041
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "B1",
+  "view": 2
+ },
+ {
+  "file": "season/d18-B2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9997,
+  "verdict": "confident",
+  "leaf_fraction": 0.1702,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9997
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "B2",
+  "view": 0
+ },
+ {
+  "file": "season/d18-B3-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9735,
+  "verdict": "confident",
+  "leaf_fraction": 0.3547,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9735
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0224
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0037
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "B3",
+  "view": 0
+ },
+ {
+  "file": "season/d18-B4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9902,
+  "verdict": "confident",
+  "leaf_fraction": 0.2874,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9902
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0097
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "B4",
+  "view": 2
+ },
+ {
+  "file": "season/d18-B5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9994,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0754,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9994
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0004
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "B5",
+  "view": 2
+ },
+ {
+  "file": "season/d18-C1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9971,
+  "verdict": "confident",
+  "leaf_fraction": 0.2506,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9971
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0028
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "C1",
+  "view": 2
+ },
+ {
+  "file": "season/d18-C2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.1262,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 1.0
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "C2",
+  "view": 0
+ },
+ {
+  "file": "season/d18-C3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9936,
+  "verdict": "confident",
+  "leaf_fraction": 0.1676,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9936
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0063
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "C3",
+  "view": 2
+ },
+ {
+  "file": "season/d18-C4-early_blight.jpg",
+  "label": "early_blight",
+  "confidence": 0.6893,
+  "verdict": "confident",
+  "leaf_fraction": 0.4634,
+  "top3": [
+   {
+    "label": "early_blight",
+    "confidence": 0.6893
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.1744
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.1336
+   }
+  ],
+  "truth": "early_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "C4",
+  "view": 0
+ },
+ {
+  "file": "season/d18-C5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.2276,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "C5",
+  "view": 2
+ },
+ {
+  "file": "season/d18-D1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9973,
+  "verdict": "confident",
+  "leaf_fraction": 0.1936,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9973
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0012
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0008
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "D1",
+  "view": 2
+ },
+ {
+  "file": "season/d18-D2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9997,
+  "verdict": "confident",
+  "leaf_fraction": 0.1144,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9997
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0003
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "D2",
+  "view": 2
+ },
+ {
+  "file": "season/d18-D3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9995,
+  "verdict": "confident",
+  "leaf_fraction": 0.1947,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9995
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0005
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "D3",
+  "view": 2
+ },
+ {
+  "file": "season/d18-D4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9897,
+  "verdict": "confident",
+  "leaf_fraction": 0.3093,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9897
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0087
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "D4",
+  "view": 2
+ },
+ {
+  "file": "season/d18-D5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.8725,
+  "verdict": "confident",
+  "leaf_fraction": 0.2449,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.8725
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0618
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0341
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 18,
+  "bed": "D5",
+  "view": 2
+ },
+ {
+  "file": "season/d14-A1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.2561,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "A1",
+  "view": 2
+ },
+ {
+  "file": "season/d14-A2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.5349,
+  "verdict": "uncertain",
+  "leaf_fraction": 0.25,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.5349
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.2714
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.1891
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "A2",
+  "view": 0
+ },
+ {
+  "file": "season/d14-A3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9911,
+  "verdict": "confident",
+  "leaf_fraction": 0.2999,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9911
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0088
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "A3",
+  "view": 2
+ },
+ {
+  "file": "season/d14-A4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9979,
+  "verdict": "confident",
+  "leaf_fraction": 0.1398,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9979
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0021
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "A4",
+  "view": 2
+ },
+ {
+  "file": "season/d14-A5-septoria_leaf_spot.jpg",
+  "label": "septoria_leaf_spot",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.3266,
+  "top3": [
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 1.0
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "septoria_leaf_spot",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "A5",
+  "view": 0
+ },
+ {
+  "file": "season/d14-B1-late_blight.jpg",
+  "label": "septoria_leaf_spot",
+  "confidence": 0.4697,
+  "verdict": "uncertain",
+  "leaf_fraction": 0.2232,
+  "top3": [
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.4697
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.3098
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.1541
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "B1",
+  "view": 0
+ },
+ {
+  "file": "season/d14-B2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.2501,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9999
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "yellow_leaf_curl_virus",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "B2",
+  "view": 0
+ },
+ {
+  "file": "season/d14-B3-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9609,
+  "verdict": "confident",
+  "leaf_fraction": 0.3737,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9609
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0255
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0127
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "B3",
+  "view": 0
+ },
+ {
+  "file": "season/d14-B4-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9682,
+  "verdict": "confident",
+  "leaf_fraction": 0.2539,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9682
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0143
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0108
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "B4",
+  "view": 0
+ },
+ {
+  "file": "season/d14-B5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0874,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "B5",
+  "view": 2
+ },
+ {
+  "file": "season/d14-C1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9321,
+  "verdict": "confident",
+  "leaf_fraction": 0.2031,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9321
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0677
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "C1",
+  "view": 2
+ },
+ {
+  "file": "season/d14-C2-late_blight.jpg",
+  "label": "septoria_leaf_spot",
+  "confidence": 0.9865,
+  "verdict": "confident",
+  "leaf_fraction": 0.3537,
+  "top3": [
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.9865
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0069
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0052
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "C2",
+  "view": 0
+ },
+ {
+  "file": "season/d14-C3-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9934,
+  "verdict": "confident",
+  "leaf_fraction": 0.2201,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9934
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0039
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0021
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "C3",
+  "view": 0
+ },
+ {
+  "file": "season/d14-C4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.1291,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "C4",
+  "view": 3
+ },
+ {
+  "file": "season/d14-C5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9217,
+  "verdict": "confident",
+  "leaf_fraction": 0.1787,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9217
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0611
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0141
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "C5",
+  "view": 3
+ },
+ {
+  "file": "season/d14-D1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.155,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "D1",
+  "view": 3
+ },
+ {
+  "file": "season/d14-D2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9781,
+  "verdict": "confident",
+  "leaf_fraction": 0.135,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9781
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0186
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0031
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "D2",
+  "view": 3
+ },
+ {
+  "file": "season/d14-D3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.7068,
+  "verdict": "confident",
+  "leaf_fraction": 0.24,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.7068
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.1961
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0832
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "D3",
+  "view": 3
+ },
+ {
+  "file": "season/d14-D4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "confident",
+  "leaf_fraction": 0.287,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "D4",
+  "view": 3
+ },
+ {
+  "file": "season/d14-D5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9991,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0755,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9991
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0006
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 14,
+  "bed": "D5",
+  "view": 3
+ },
+ {
+  "file": "season/d10-A1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "confident",
+  "leaf_fraction": 0.2503,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "A1",
+  "view": 3
+ },
+ {
+  "file": "season/d10-A2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.8172,
+  "verdict": "confident",
+  "leaf_fraction": 0.1313,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.8172
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.1821
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0004
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "A2",
+  "view": 0
+ },
+ {
+  "file": "season/d10-A3-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9255,
+  "verdict": "confident",
+  "leaf_fraction": 0.2622,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9255
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0613
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0057
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "A3",
+  "view": 0
+ },
+ {
+  "file": "season/d10-A4-healthy.jpg",
+  "label": "target_spot",
+  "confidence": 0.6609,
+  "verdict": "confident",
+  "leaf_fraction": 0.1675,
+  "top3": [
+   {
+    "label": "target_spot",
+    "confidence": 0.6609
+   },
+   {
+    "label": "healthy",
+    "confidence": 0.3339
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0032
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "A4",
+  "view": 3
+ },
+ {
+  "file": "season/d10-A5-septoria_leaf_spot.jpg",
+  "label": "mosaic_virus",
+  "confidence": 0.9898,
+  "verdict": "confident",
+  "leaf_fraction": 0.2401,
+  "top3": [
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.9898
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0099
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0003
+   }
+  ],
+  "truth": "septoria_leaf_spot",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "A5",
+  "view": 0
+ },
+ {
+  "file": "season/d10-B1-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9969,
+  "verdict": "confident",
+  "leaf_fraction": 0.1445,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9969
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0015
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.001
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "B1",
+  "view": 0
+ },
+ {
+  "file": "season/d10-B2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9986,
+  "verdict": "confident",
+  "leaf_fraction": 0.1992,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9986
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0005
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0004
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "B2",
+  "view": 0
+ },
+ {
+  "file": "season/d10-B3-late_blight.jpg",
+  "label": "mosaic_virus",
+  "confidence": 0.7603,
+  "verdict": "confident",
+  "leaf_fraction": 0.1685,
+  "top3": [
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.7603
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.2228
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0156
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "B3",
+  "view": 0
+ },
+ {
+  "file": "season/d10-B4-late_blight.jpg",
+  "label": "yellow_leaf_curl_virus",
+  "confidence": 0.9325,
+  "verdict": "confident",
+  "leaf_fraction": 0.3309,
+  "top3": [
+   {
+    "label": "yellow_leaf_curl_virus",
+    "confidence": 0.9325
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0253
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0239
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "B4",
+  "view": 0
+ },
+ {
+  "file": "season/d10-B5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9989,
+  "verdict": "confident",
+  "leaf_fraction": 0.2277,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9989
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0008
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0002
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "B5",
+  "view": 3
+ },
+ {
+  "file": "season/d10-C1-late_blight.jpg",
+  "label": "early_blight",
+  "confidence": 0.5795,
+  "verdict": "uncertain",
+  "leaf_fraction": 0.2583,
+  "top3": [
+   {
+    "label": "early_blight",
+    "confidence": 0.5795
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.4065
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0124
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "C1",
+  "view": 0
+ },
+ {
+  "file": "season/d10-C2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.2436,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 1.0
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "C2",
+  "view": 0
+ },
+ {
+  "file": "season/d10-C3-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9991,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.061,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9991
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0005
+   },
+   {
+    "label": "yellow_leaf_curl_virus",
+    "confidence": 0.0002
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "C3",
+  "view": 0
+ },
+ {
+  "file": "season/d10-C4-healthy.jpg",
+  "label": "septoria_leaf_spot",
+  "confidence": 0.9515,
+  "verdict": "confident",
+  "leaf_fraction": 0.194,
+  "top3": [
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.9515
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0239
+   },
+   {
+    "label": "healthy",
+    "confidence": 0.0226
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "C4",
+  "view": 3
+ },
+ {
+  "file": "season/d10-C5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9167,
+  "verdict": "confident",
+  "leaf_fraction": 0.1147,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9167
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0805
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0024
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "C5",
+  "view": 3
+ },
+ {
+  "file": "season/d10-D1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "confident",
+  "leaf_fraction": 0.1948,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "D1",
+  "view": 3
+ },
+ {
+  "file": "season/d10-D2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9836,
+  "verdict": "confident",
+  "leaf_fraction": 0.2145,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9836
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0136
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0019
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "D2",
+  "view": 1
+ },
+ {
+  "file": "season/d10-D3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9764,
+  "verdict": "confident",
+  "leaf_fraction": 0.3083,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9764
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0232
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "D3",
+  "view": 3
+ },
+ {
+  "file": "season/d10-D4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.8898,
+  "verdict": "confident",
+  "leaf_fraction": 0.2447,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.8898
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.1037
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0039
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "D4",
+  "view": 3
+ },
+ {
+  "file": "season/d10-D5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.2561,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 10,
+  "bed": "D5",
+  "view": 3
+ },
+ {
+  "file": "season/d06-A1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "confident",
+  "leaf_fraction": 0.2997,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "A1",
+  "view": 3
+ },
+ {
+  "file": "season/d06-A2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9997,
+  "verdict": "confident",
+  "leaf_fraction": 0.1399,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9997
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "A2",
+  "view": 3
+ },
+ {
+  "file": "season/d06-A3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0875,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "A3",
+  "view": 3
+ },
+ {
+  "file": "season/d06-A4-healthy.jpg",
+  "label": "target_spot",
+  "confidence": 0.7447,
+  "verdict": "confident",
+  "leaf_fraction": 0.2025,
+  "top3": [
+   {
+    "label": "target_spot",
+    "confidence": 0.7447
+   },
+   {
+    "label": "healthy",
+    "confidence": 0.2471
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0062
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "A4",
+  "view": 3
+ },
+ {
+  "file": "season/d06-A5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.1292,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "A5",
+  "view": 4
+ },
+ {
+  "file": "season/d06-B1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9803,
+  "verdict": "confident",
+  "leaf_fraction": 0.1787,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9803
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0196
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "B1",
+  "view": 4
+ },
+ {
+  "file": "season/d06-B2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.17,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 1.0
+   },
+   {
+    "label": "leaf_mold",
+    "confidence": 0.0
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "B2",
+  "view": 1
+ },
+ {
+  "file": "season/d06-B3-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.9143,
+  "verdict": "confident",
+  "leaf_fraction": 0.3551,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.9143
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0808
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0047
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "B3",
+  "view": 1
+ },
+ {
+  "file": "season/d06-B4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9997,
+  "verdict": "confident",
+  "leaf_fraction": 0.155,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9997
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "B4",
+  "view": 4
+ },
+ {
+  "file": "season/d06-B5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.5526,
+  "verdict": "uncertain",
+  "leaf_fraction": 0.1348,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.5526
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.4356
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0117
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "B5",
+  "view": 4
+ },
+ {
+  "file": "season/d06-C1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9811,
+  "verdict": "confident",
+  "leaf_fraction": 0.2404,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9811
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0146
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0034
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "C1",
+  "view": 4
+ },
+ {
+  "file": "season/d06-C2-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.999,
+  "verdict": "confident",
+  "leaf_fraction": 0.1264,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.999
+   },
+   {
+    "label": "early_blight",
+    "confidence": 0.0004
+   },
+   {
+    "label": "yellow_leaf_curl_virus",
+    "confidence": 0.0002
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "C2",
+  "view": 1
+ },
+ {
+  "file": "season/d06-C3-late_blight.jpg",
+  "label": "late_blight",
+  "confidence": 0.5026,
+  "verdict": "uncertain",
+  "leaf_fraction": 0.2501,
+  "top3": [
+   {
+    "label": "late_blight",
+    "confidence": 0.5026
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.4813
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0156
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "C3",
+  "view": 1
+ },
+ {
+  "file": "season/d06-C4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9979,
+  "verdict": "confident",
+  "leaf_fraction": 0.2874,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9979
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0016
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0004
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "C4",
+  "view": 4
+ },
+ {
+  "file": "season/d06-C5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0754,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "C5",
+  "view": 4
+ },
+ {
+  "file": "season/d06-D1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.5631,
+  "verdict": "uncertain",
+  "leaf_fraction": 0.2506,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.5631
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.3034
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.1332
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "D1",
+  "view": 4
+ },
+ {
+  "file": "season/d06-D2-healthy.jpg",
+  "label": "target_spot",
+  "confidence": 0.8179,
+  "verdict": "confident",
+  "leaf_fraction": 0.1676,
+  "top3": [
+   {
+    "label": "target_spot",
+    "confidence": 0.8179
+   },
+   {
+    "label": "healthy",
+    "confidence": 0.1769
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0036
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "D2",
+  "view": 4
+ },
+ {
+  "file": "season/d06-D3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.2276,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "D3",
+  "view": 4
+ },
+ {
+  "file": "season/d06-D4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9069,
+  "verdict": "confident",
+  "leaf_fraction": 0.1936,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9069
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0615
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0224
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "D4",
+  "view": 4
+ },
+ {
+  "file": "season/d06-D5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9997,
+  "verdict": "confident",
+  "leaf_fraction": 0.1144,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9997
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0003
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 6,
+  "bed": "D5",
+  "view": 4
+ },
+ {
+  "file": "season/d02-A1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "confident",
+  "leaf_fraction": 0.1947,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "A1",
+  "view": 4
+ },
+ {
+  "file": "season/d02-A2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9992,
+  "verdict": "confident",
+  "leaf_fraction": 0.3093,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9992
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0006
+   },
+   {
+    "label": "bacterial_spot",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "A2",
+  "view": 4
+ },
+ {
+  "file": "season/d02-A3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9862,
+  "verdict": "confident",
+  "leaf_fraction": 0.2449,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9862
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0099
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0034
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "A3",
+  "view": 4
+ },
+ {
+  "file": "season/d02-A4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 1.0,
+  "verdict": "confident",
+  "leaf_fraction": 0.2561,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 1.0
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "A4",
+  "view": 4
+ },
+ {
+  "file": "season/d02-A5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9885,
+  "verdict": "confident",
+  "leaf_fraction": 0.2999,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9885
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.011
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0004
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "A5",
+  "view": 4
+ },
+ {
+  "file": "season/d02-B1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9798,
+  "verdict": "confident",
+  "leaf_fraction": 0.1398,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9798
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0201
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "B1",
+  "view": 4
+ },
+ {
+  "file": "season/d02-B2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0874,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0002
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "B2",
+  "view": 4
+ },
+ {
+  "file": "season/d02-B3-healthy.jpg",
+  "label": "target_spot",
+  "confidence": 0.9834,
+  "verdict": "confident",
+  "leaf_fraction": 0.2031,
+  "top3": [
+   {
+    "label": "target_spot",
+    "confidence": 0.9834
+   },
+   {
+    "label": "healthy",
+    "confidence": 0.0159
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0006
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "B3",
+  "view": 4
+ },
+ {
+  "file": "season/d02-B4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9999,
+  "verdict": "confident",
+  "leaf_fraction": 0.1291,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9999
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "B4",
+  "view": 5
+ },
+ {
+  "file": "season/d02-B5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9868,
+  "verdict": "confident",
+  "leaf_fraction": 0.1787,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9868
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0068
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0062
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "B5",
+  "view": 5
+ },
+ {
+  "file": "season/d02-C1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9997,
+  "verdict": "confident",
+  "leaf_fraction": 0.155,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9997
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0001
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0001
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "C1",
+  "view": 5
+ },
+ {
+  "file": "season/d02-C2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.8402,
+  "verdict": "confident",
+  "leaf_fraction": 0.135,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.8402
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.1476
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0122
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "C2",
+  "view": 5
+ },
+ {
+  "file": "season/d02-C3-late_blight.jpg",
+  "label": "septoria_leaf_spot",
+  "confidence": 0.8875,
+  "verdict": "confident",
+  "leaf_fraction": 0.2231,
+  "top3": [
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.8875
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.1046
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0061
+   }
+  ],
+  "truth": "late_blight",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "C3",
+  "view": 1
+ },
+ {
+  "file": "season/d02-C4-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.994,
+  "verdict": "confident",
+  "leaf_fraction": 0.24,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.994
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0039
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0019
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "C4",
+  "view": 5
+ },
+ {
+  "file": "season/d02-C5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9998,
+  "verdict": "confident",
+  "leaf_fraction": 0.287,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9998
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0001
+   },
+   {
+    "label": "late_blight",
+    "confidence": 0.0
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "C5",
+  "view": 5
+ },
+ {
+  "file": "season/d02-D1-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9984,
+  "verdict": "no_leaf",
+  "leaf_fraction": 0.0755,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9984
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.001
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0004
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "D1",
+  "view": 5
+ },
+ {
+  "file": "season/d02-D2-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9963,
+  "verdict": "confident",
+  "leaf_fraction": 0.2503,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9963
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0026
+   },
+   {
+    "label": "spider_mites",
+    "confidence": 0.0011
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "D2",
+  "view": 5
+ },
+ {
+  "file": "season/d02-D3-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.6616,
+  "verdict": "confident",
+  "leaf_fraction": 0.1675,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.6616
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.3379
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0002
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "D3",
+  "view": 5
+ },
+ {
+  "file": "season/d02-D4-leaf_mold.jpg",
+  "label": "leaf_mold",
+  "confidence": 0.9676,
+  "verdict": "confident",
+  "leaf_fraction": 0.1845,
+  "top3": [
+   {
+    "label": "leaf_mold",
+    "confidence": 0.9676
+   },
+   {
+    "label": "mosaic_virus",
+    "confidence": 0.0305
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0016
+   }
+  ],
+  "truth": "leaf_mold",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "D4",
+  "view": 0
+ },
+ {
+  "file": "season/d02-D5-healthy.jpg",
+  "label": "healthy",
+  "confidence": 0.9945,
+  "verdict": "confident",
+  "leaf_fraction": 0.2277,
+  "top3": [
+   {
+    "label": "healthy",
+    "confidence": 0.9945
+   },
+   {
+    "label": "target_spot",
+    "confidence": 0.0028
+   },
+   {
+    "label": "septoria_leaf_spot",
+    "confidence": 0.0024
+   }
+  ],
+  "truth": "healthy",
+  "source": "PlantVillage dataset (lab photo) \u00b7 demo season",
+  "day": 2,
+  "bed": "D5",
+  "view": 5
  }
 ]

@@ -14,7 +14,7 @@ interface ReplayItem {
   source: string
 }
 
-/** A demo-season leaf (web/scripts/build_season.py): `day` days ago, in `bed`. Verdicts are the real model's. */
+/** A demo-season leaf (web/scripts/build_season.py): `day` days ago, in grid cell `bed` ("B3"). Verdicts are the real model's. */
 interface SeasonItem extends ReplayItem {
   day: number
   bed: string
@@ -22,13 +22,20 @@ interface SeasonItem extends ReplayItem {
 
 const CAPTURE_DELAY_MS = 1400
 const MODEL_VERSION = 'tomato-tm-v1'
+const SEASON_STRETCHES = 5
 
-/** When a demo-season leaf was "taken": `day` days before now, on the 7:30 patrol, six minutes apart per bed. */
+/**
+ * When a demo-season leaf was "taken": `day` days before now, on the 7:30 patrol. A grid cell ("B3") is one minute
+ * after the one before it, bed by bed (A1…A5, B1…); an old "bed-3" tag is six minutes per bed.
+ */
 export function seasonTime(item: { day: number; bed: string }, now: number): string {
   const d = new Date(now)
   d.setDate(d.getDate() - item.day)
-  const bed = Number(item.bed.replace(/\D/g, '')) || 1
-  d.setHours(7, 30 + (bed - 1) * 6, 0, 0)
+  const cell = item.bed.match(/^([A-Z])(\d+)$/)
+  const minute = cell
+    ? (cell[1].charCodeAt(0) - 65) * SEASON_STRETCHES + Number(cell[2]) - 1
+    : ((Number(item.bed.replace(/\D/g, '')) || 1) - 1) * 6
+  d.setHours(7, 30 + minute, 0, 0)
   return d.toISOString()
 }
 
