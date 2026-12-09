@@ -53,6 +53,8 @@ class Store(Protocol):
     def get_device(self, device_id: str) -> Device | None: ...
     def insert_capture(self, row: CaptureRow) -> None: ...
     def put_image(self, path: str, data: bytes) -> None: ...
+    def get_image(self, path: str) -> bytes | None: ...  # None once the photo is gone
+    def capture_taken_at(self, capture_id: str) -> datetime | None: ...
     def expired_photos(self, before: datetime, since: datetime, limit: int) -> list[tuple[str, str]]: ...
     def remove_images(self, paths: list[str]) -> None: ...
     def clear_image_paths(self, capture_ids: list[str]) -> None: ...
@@ -120,6 +122,14 @@ class MemoryStore:
     def put_image(self, path: str, data: bytes) -> None:
         self._check()
         self.images[path] = data
+
+    def get_image(self, path: str) -> bytes | None:
+        self._check()
+        return self.images.get(path)
+
+    def capture_taken_at(self, capture_id: str) -> datetime | None:
+        self._check()
+        return self.created.get(capture_id)
 
     def expired_photos(self, before: datetime, since: datetime, limit: int) -> list[tuple[str, str]]:
         self._check()

@@ -90,6 +90,10 @@ export interface DataSource {
   updateControls(deviceId: string, patch: ControlPatch): Promise<void>
   listCaptures(q: CaptureQuery): Promise<Capture[]>
   deleteCapture(c: Capture): Promise<void>
+  /** Entries Gemini never answered whose photo is still stored, oldest first; [] when this source can't ask (Replay). */
+  listAskable(): Promise<string[]>
+  /** Gemini reads one of those stored photos and its answer is saved on the entry. Throws ApiError when refused. */
+  askGemini(captureId: string): Promise<Pick<Capture, 'aiStatus' | 'ai' | 'aiModel'>>
   imageUrl(path: string): Promise<string>
   subscribe(s: Subscription): () => void
   getRegion(): Promise<Region | null>

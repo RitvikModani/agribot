@@ -202,12 +202,13 @@ export function Top3({ items }: { items: { label: LabelKey; confidence: number }
   )
 }
 
-export function TruthLine({ truth, predicted }: { truth: LabelKey; predicted: LabelKey }) {
+/** A demo leaf's known true label beside a model's call; `who` names the model when Gemini's answer is the headline. */
+export function TruthLine({ truth, predicted, who = 'model' }: { truth: LabelKey; predicted: LabelKey; who?: string }) {
   const hit = truth === predicted
   return (
     <p className={`flex items-center gap-1.5 text-[13px] font-semibold ${hit ? 'text-moss' : 'text-terracotta-ink'}`}>
       {hit ? <Check className="size-4" aria-hidden="true" /> : <X className="size-4" aria-hidden="true" />}
-      Ground truth: {LABEL_NAME[truth]} {hit ? '· model correct' : '· model wrong'}
+      Ground truth: {LABEL_NAME[truth]} · {who} {hit ? 'correct' : 'wrong'}
     </p>
   )
 }

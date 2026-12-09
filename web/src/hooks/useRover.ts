@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Capture, ControlPatch, DataSource, Rover } from '../data/types'
+import { mergeCapture } from '../lib/captureList'
 
 export function useNow(intervalMs = 1000): number {
   const [now, setNow] = useState(() => Date.now())
@@ -48,8 +49,9 @@ export function useRover(source: DataSource): RoverModel {
   useEffect(() => {
     void reload()
     return source.subscribe({
-      // New rows go on top; an UPDATE (whole-plant diagnosis arriving) replaces the row in place.
-      onCapture: (c) => setCaptures((prev) => (prev.some((p) => p.id === c.id) ? prev.map((p) => (p.id === c.id ? c : p)) : [c, ...prev])),
+      // New rows go on top; an UPDATE (whole-plant diagnosis arriving) replaces the row in place. An UPDATE to an
+      // older row that isn't loaded (Gemini answering an October photo) must not land on top as the "latest".
+      onCapture: (c) => setCaptures((prev) => mergeCapture(prev, c)),
       onDevice: (d) => setRover((r) => (r && r.device.id === d.id ? { ...r, device: d } : r)),
       onState: (s) => setRover((r) => (r && r.state.deviceId === s.deviceId ? { ...r, state: s } : r)),
       onResync: () => void reload(),

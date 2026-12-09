@@ -1,3 +1,4 @@
+import type { AiResult } from '../lib/diagnosis'
 import type { LabelKey } from '../lib/labels'
 import type { Verdict } from '../lib/status'
 import type { Capture, DataSource, Device, DeviceState, FieldInfo, ScanInfo, SeasonInfo, Subscription } from './types'
@@ -12,6 +13,16 @@ interface ReplayItem {
   top3: { label: LabelKey; confidence: number }[]
   truth: LabelKey | null
   source: string
+  /** Gemini's real answer about this photo, asked once ahead of time by api/scripts/demo_gemini.py. */
+  ai?: AiResult
+  ai_model?: string | null
+  ai_at?: string
+  ai_place?: string
+}
+
+/** A demo leaf shows Gemini's recorded answer the way a rover photo shows Gemini's; without one, the tomato model's. */
+export function replayDiagnosis(item: { ai?: AiResult; ai_model?: string | null }): Pick<Capture, 'aiStatus' | 'ai' | 'aiModel'> {
+  return item.ai ? { aiStatus: 'done', ai: item.ai, aiModel: item.ai_model ?? null } : { aiStatus: 'skipped', ai: null, aiModel: null }
 }
 
 /** A demo-season leaf (web/scripts/build_season.py): `day` days ago, in grid cell `bed` ("B3"). Verdicts are the real model's. */
@@ -89,9 +100,7 @@ export function createReplaySource(base: string): DataSource {
     top3: item.top3,
     modelVersion: MODEL_VERSION,
     plantTag,
-    aiStatus: 'skipped',
-    ai: null,
-    aiModel: null,
+    ...replayDiagnosis(item),
     truth: item.truth,
     source: item.source,
   })
@@ -180,6 +189,14 @@ export function createReplaySource(base: string): DataSource {
     async deleteCapture(c) {
       const i = captures.findIndex((x) => x.id === c.id)
       if (i >= 0) captures.splice(i, 1)
+    },
+
+    // The demo's photos carry Gemini's recorded answers (api/scripts/demo_gemini.py): nothing to ask here.
+    async listAskable() {
+      return []
+    },
+    async askGemini() {
+      throw new Error("Replay can't ask Gemini: its answers were recorded once, ahead of time.")
     },
 
     async imageUrl(path) {

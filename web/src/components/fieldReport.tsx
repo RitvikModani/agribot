@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import type { DemoInfo } from '../lib/demoGrade'
 import {
   CircleCheck,
   ClipboardList,
@@ -47,10 +48,15 @@ const dayLabel = (day: string, opts: Intl.DateTimeFormatOptions) => new Date(`${
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' })
 const pct = (x: number) => `${Math.round(x * 100)}%`
 
-/** In Replay: how many leaves with a known true answer the model got wrong, for the demo notice. */
-export interface DemoInfo {
-  wrong: number
-  graded: number
+
+/** Who gave the demo's verdicts, and how often they match each leaf's known true label: true however many Gemini answered. */
+function demoVerdicts(demo: DemoInfo): string {
+  const tomato = demo.graded ? `the tomato model gets ${demo.wrong} of ${demo.graded} leaves wrong here` : ''
+  const g = demo.gemini
+  if (!g) return `Every verdict is the real tomato model's, wrong calls included${tomato ? ` (${tomato})` : ''}.`
+  const who = g.answered >= demo.total ? "Every verdict is Gemini's real answer" : `${g.answered} of ${demo.total} verdicts are Gemini's real answers (the rest are the tomato model's)`
+  const score = g.graded ? ` Gemini calls healthy vs sick right on ${g.right} of ${g.graded} leaves${tomato ? `; ${tomato}` : ''}.` : ''
+  return `${who}, asked once ahead of time about these photos, with the tomato model's answer kept as the backup.${score}`
 }
 
 export function FieldReportSection({ report, forecast, demo = null }: { report: FieldReport; forecast: Forecast | null; demo?: DemoInfo | null }) {
@@ -75,8 +81,7 @@ export function FieldReportSection({ report, forecast, demo = null }: { report: 
             <p className="font-semibold">Demo season, not field data</p>
             <p>
               PlantVillage lab photos placed on a scripted four-week, 4 × 5 field grid: late blight appears in B2, spreads through beds B and C, is sprayed after the
-              day-10 patrol, and eases. Every verdict is the real tomato model's, wrong calls included
-              {demo.graded ? ` (it gets ${demo.wrong} of ${demo.graded} leaves wrong here)` : ''}. Turn Replay off to see the rover's real log.
+              day-10 patrol, and eases. {demoVerdicts(demo)} Turn Replay off to see the rover's real log.
             </p>
           </div>
         </div>

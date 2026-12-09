@@ -14,7 +14,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from typing import Callable, Literal
 
-from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -309,11 +309,8 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         except StoreError as exc:
             log.warning("wrong-crop mark for %s not saved: %s", row.id, exc)
 
-    @app.post("/v1/captures", status_code=201)
-    async def create_capture(request: Request, response: Response, background: BackgroundTasks,
-                             device: Device = Depends(require_device),
-                             x_capture_id: str | None = Header(default=None),
-                             x_trigger: str = Header(default="manual")) -> dict:
+    async def jpeg_body(request: Request) -> bytes:
+        """An uploaded photo: image/jpeg, at most max_upload_bytes."""
         content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
         if content_type != "image/jpeg":
             raise HTTPException(415, "send image/jpeg")
@@ -323,6 +320,83 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         body = await request.body()
         if len(body) > settings.max_upload_bytes:
             raise HTTPException(413, "image larger than 2 MB")
+        return body
+
+    def gemini() -> DiagnosisWriter:
+        if diagnosis is None:
+            raise HTTPException(503, "Gemini isn't set up on this server (GEMINI_API_KEY missing)")
+        return diagnosis
+
+    def gemini_pace(user: str) -> None:
+        """A person's asks share Gemini's pace with the rover's: 6 a minute, AI_DAILY_LIMIT a day."""
+        if not ai_limiter.allow(user, clock()):
+            raise HTTPException(429, "Gemini's pace is 6 a minute: try again in a few seconds", headers={"Retry-After": "10"})
+
+    @app.post("/v1/captures/{capture_id}/gemini")
+    def ask_gemini_again(capture_id: str, user: str = Depends(current_user)) -> dict:
+        """The Field Log's "Ask Gemini": Gemini reads a stored photo it never answered (taken before it was on, or
+        when it was busy, down or limited) and its answer goes on the row. The tomato model's result stays too."""
+        writer = gemini()
+        cid = valid_id(capture_id)
+        try:
+            row = store.get_capture(cid) if cid else None
+            if row is None or row.owner != user:
+                raise HTTPException(404, "no such capture")
+            if row.ai_status == "done":
+                raise HTTPException(409, "Gemini already answered this one")
+            photo = store.get_image(row.image_path) if row.image_path else None
+            if photo is None:
+                raise HTTPException(410, f"the photo is gone: photos are deleted {settings.photo_keep_days} days "
+                                         "after they're taken")
+            gemini_pace(user)
+            place = store.get_place(user) or "India"
+            taken = store.capture_taken_at(row.id) or clock()
+        except StoreError as exc:
+            log.warning("ask gemini %s: %s", capture_id, exc)
+            raise HTTPException(503, "store unavailable, try again") from exc
+        try:
+            ai = writer.diagnose(photo, place, taken.month)
+        except DiagnosisError as exc:
+            raise HTTPException(502, str(exc)) from exc
+        try:
+            store.set_diagnosis(row.id, "done", ai, settings.gemini_model)
+        except StoreError as exc:
+            log.warning("ask gemini %s: answer not saved: %s", row.id, exc)
+            raise HTTPException(503, "Gemini answered but it couldn't be saved: try again") from exc
+        log.info("ask gemini %s done", row.id)
+        return {"id": row.id, "ai_status": "done", "ai": ai, "ai_model": settings.gemini_model}
+
+    @app.post("/v1/diagnose")
+    async def diagnose_photo(request: Request, user: str = Depends(current_user),
+                             place: str | None = Query(default=None, min_length=1, max_length=80),
+                             month: int | None = Query(default=None, ge=1, le=12)) -> dict:
+        """Gemini's answer about one photo, saved nowhere: how the demo's recorded photos get Gemini's real answers
+        (api/scripts/demo_gemini.py). Same prompt, model and pace as a rover photo."""
+        writer = gemini()
+        body = await jpeg_body(request)
+        try:
+            await run_in_threadpool(decode, body, settings.min_side)
+        except InvalidImage as exc:
+            raise HTTPException(422, str(exc)) from exc
+        gemini_pace(user)
+        where = place.strip() if place else None
+        if not where:
+            try:
+                where = await run_in_threadpool(store.get_place, user) or "India"
+            except StoreError:
+                where = "India"
+        try:
+            ai = await run_in_threadpool(writer.diagnose, body, where, month or clock().month)
+        except DiagnosisError as exc:
+            raise HTTPException(502, str(exc)) from exc
+        return {"ai": ai, "ai_model": settings.gemini_model}
+
+    @app.post("/v1/captures", status_code=201)
+    async def create_capture(request: Request, response: Response, background: BackgroundTasks,
+                             device: Device = Depends(require_device),
+                             x_capture_id: str | None = Header(default=None),
+                             x_trigger: str = Header(default="manual")) -> dict:
+        body = await jpeg_body(request)
         try:
             capture_id = str(uuid.UUID(x_capture_id or ""))
         except ValueError as exc:
