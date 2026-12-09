@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Sprout } from 'lucide-react'
-import { source } from './data'
+import { canLeaveDemo, source } from './data'
+import { exitDemoUrl } from './lib/demo'
 import type { Session } from './data/types'
 import { useNow, useRover } from './hooks/useRover'
 import { useRegion } from './hooks/useRegion'
@@ -91,7 +92,7 @@ function Console({ session }: { session: Session }) {
 
   return (
     <div className="min-h-dvh pb-24 lg:pb-10">
-      {source.kind === 'replay' && <ReplayBanner />}
+      {source.kind === 'replay' && <ReplayBanner leaveHref={canLeaveDemo ? exitDemoUrl(window.location.href) : undefined} />}
       <Ticker items={ticker} />
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-4">
         <a href="#/live" onClick={() => go('live')} aria-label="AgriBot home">

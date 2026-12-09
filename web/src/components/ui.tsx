@@ -70,12 +70,21 @@ export function Ticker({ items }: { items: string[] }) {
   )
 }
 
-export function ReplayBanner() {
+/** leaveHref: shown as "Leave demo" when there's a real sign-in to go back to. */
+export function ReplayBanner({ leaveHref }: { leaveHref?: string }) {
   return (
-    <div className="hazard flex justify-center py-1.5">
+    <div className="hazard flex items-center justify-center gap-2 py-1.5">
       <span className="rounded-full bg-ochre px-3 font-mono text-[12px] font-bold uppercase tracking-[0.18em] text-soil">
         Replay<span className="hidden sm:inline"> · recorded samples</span> · not live
       </span>
+      {leaveHref && (
+        <a
+          href={leaveHref}
+          className="inline-flex min-h-6 items-center rounded-full bg-soil px-3 font-mono text-[12px] font-bold uppercase tracking-[0.18em] text-cream hover:bg-loam"
+        >
+          Leave demo
+        </a>
+      )}
     </div>
   )
 }
