@@ -10,6 +10,8 @@ import { Sprig } from '../components/verdeo'
 import { AiFindings, AiNote, BoxOverlay, FindingList } from '../components/aiView'
 import { FieldReportSection } from '../components/fieldReport'
 import { FieldPins } from '../components/pins'
+import { AskGeminiPanel, type GeminiAnswer } from '../components/askGeminiPanel'
+import { gradeDemo } from '../lib/demoGrade'
 import { diagnosisOf, headline, isTomato, reportFacts } from '../lib/diagnosis'
 import { analyseLog } from '../lib/fieldReport'
 import { missingPhoto, photoKeptUntil } from '../lib/photos'
@@ -54,14 +56,16 @@ export function FieldLog({ model, source, region }: { model: RoverModel; source:
   const [open, setOpen] = useState<Capture | null>(null)
   const [limit, setLimit] = useState(PAGE)
   const [rev, setRev] = useState(0)
-  const all = useWholeLog(source, model.captures, rev)
+  const logged = useWholeLog(source, model.captures, rev)
+  // Gemini's answers to "Ask Gemini", laid over the log as they land (the live list only carries recent rows).
+  const [answers, setAnswers] = useState<Map<string, GeminiAnswer>>(() => new Map())
+  const all = useMemo(
+    () => (answers.size ? logged.map((c) => (answers.has(c.id) ? { ...c, ...answers.get(c.id) } : c)) : logged),
+    [logged, answers],
+  )
   const report = useMemo(() => analyseLog(all), [all])
-  // Replay's leaves come with their true answer, so the demo notice can say how often the model is wrong.
-  const demo = useMemo(() => {
-    if (source.kind !== 'replay') return null
-    const graded = all.filter((c) => c.truth)
-    return { graded: graded.length, wrong: graded.filter((c) => c.label !== c.truth).length }
-  }, [all, source.kind])
+  // Replay's leaves come with their true answer, so the demo notice can say how often Gemini and the model are right.
+  const demo = useMemo(() => (source.kind === 'replay' ? gradeDemo(all) : null), [all, source.kind])
   const place = region.region?.placeName ?? null
 
   const counts = useMemo(() => {
@@ -115,6 +119,8 @@ export function FieldLog({ model, source, region }: { model: RoverModel; source:
             ))}
           </div>
         </div>
+
+        <AskGeminiPanel source={source} onAnswer={(id, a) => setAnswers((m) => new Map(m).set(id, a))} />
 
         {shown.length === 0 ? (
           <Panel className="flex items-center justify-between gap-4">
@@ -294,7 +300,7 @@ function Detail({
           {showModel && capture.verdict !== 'no_leaf' && <ConfidenceBlocks value={capture.confidence} />}
           {showModel && <LeafMeter value={capture.leafFraction} />}
           {showModel && capture.verdict !== 'no_leaf' && <Top3 items={capture.top3} />}
-          {capture.truth && <TruthLine truth={capture.truth} predicted={capture.label} />}
+          {capture.truth && <TruthLine truth={capture.truth} predicted={capture.label} who={ai ? 'tomato model' : 'model'} />}
           {showModel && <BackupRemedy capture={capture} />}
           {capture.source && <p className="font-mono text-[11px] uppercase tracking-wider text-bark">Source: {capture.source}</p>}
         </Panel>

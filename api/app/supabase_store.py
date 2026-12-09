@@ -65,6 +65,22 @@ class SupabaseStore:
         self._request("POST", f"/storage/v1/object/{BUCKET}/{path}", content=data,
                       headers={"Content-Type": "image/jpeg", "x-upsert": "true"})
 
+    def get_image(self, path: str) -> bytes | None:
+        try:
+            response = self._http.get(f"/storage/v1/object/{BUCKET}/{path}")
+        except httpx.HTTPError as exc:
+            raise StoreError(f"GET photo {path}: {exc}") from exc
+        if response.status_code in (400, 404):  # Storage says "not_found" with either
+            return None
+        if response.status_code >= 400:
+            raise StoreError(f"GET photo {path}: HTTP {response.status_code} {response.text[:200]}")
+        return response.content
+
+    def capture_taken_at(self, capture_id: str) -> datetime | None:
+        rows = self._request("GET", "/rest/v1/captures", params={
+            "select": "created_at", "id": f"eq.{capture_id}", "limit": "1"}).json()
+        return datetime.fromisoformat(rows[0]["created_at"].replace("Z", "+00:00")) if rows else None
+
     def expired_photos(self, before: datetime, since: datetime, limit: int) -> list[tuple[str, str]]:
         rows = self._request("GET", "/rest/v1/captures", params=[
             ("select", "id,image_path"), ("image_path", "not.is.null"),

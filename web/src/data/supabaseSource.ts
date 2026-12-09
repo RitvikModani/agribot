@@ -2,6 +2,9 @@ import { createClient, type RealtimeChannel } from '@supabase/supabase-js'
 import type { Capture, DataSource, Device, DeviceState, FieldInfo, ScanInfo, SeasonInfo, ShopResult } from './types'
 import { controlRow } from './controls'
 import { placeForPrompt, type GuideResult } from '../lib/guide'
+import { ApiError } from '../lib/askGemini'
+
+const WHOLE_LOG_ASKABLE = 500 // the Field Log's whole-log window
 
 type Row = Record<string, unknown>
 
@@ -98,7 +101,7 @@ export function createSupabaseSource(url: string, anonKey: string, apiUrl: strin
       body: JSON.stringify(payload),
     })
     const body = await res.json().catch(() => ({}))
-    if (!res.ok) throw new Error((body as { detail?: string }).detail ?? `Request failed (${res.status})`)
+    if (!res.ok) throw new ApiError((body as { detail?: string }).detail ?? `Request failed (${res.status})`, res.status)
     return body
   }
 
@@ -177,6 +180,27 @@ export function createSupabaseSource(url: string, anonKey: string, apiUrl: strin
       }
       const { error } = await sb.from('captures').delete().eq('id', c.id)
       fail(error)
+    },
+
+    async listAskable() {
+      const { data, error } = await sb
+        .from('captures')
+        .select('id')
+        .in('ai_status', ['skipped', 'failed'])
+        .not('image_path', 'is', null)
+        .order('created_at', { ascending: true })
+        .limit(WHOLE_LOG_ASKABLE)
+      fail(error)
+      return (data ?? []).map((r) => r.id as string)
+    },
+
+    async askGemini(captureId) {
+      const r = (await callApi(`/v1/captures/${encodeURIComponent(captureId)}/gemini`, {})) as {
+        ai_status: Capture['aiStatus']
+        ai: Capture['ai']
+        ai_model: string | null
+      }
+      return { aiStatus: r.ai_status, ai: r.ai, aiModel: r.ai_model }
     },
 
     async imageUrl(path) {
