@@ -43,7 +43,7 @@ def test_invalid_inputs_are_422(client):
     assert post(client, trigger="sometimes").status_code == 422
 
 
-def test_capture_keeps_the_verdict_not_the_image(client, store):
+def test_capture_keeps_the_verdict(client, store):
     capture_id = str(uuid.uuid4())
     r = post(client, capture_id=capture_id)
     assert r.status_code == 201
@@ -53,8 +53,7 @@ def test_capture_keeps_the_verdict_not_the_image(client, store):
     assert body["verdict"] == "confident" and 0.3 < body["leaf_fraction"] <= 1
     assert [t["label"] for t in body["top3"]][0] == "early_blight" and len(body["top3"]) == 3
     row = store.captures[capture_id]
-    assert row.image_path is None and row.model_version == "tomato-tm-v1" and row.owner == OWNER
-    assert not hasattr(store, "images")  # used for inference, then gone
+    assert row.model_version == "tomato-tm-v1" and row.owner == OWNER  # the photo: see test_photos.py
 
 
 def test_low_confidence_is_uncertain(client, classifier):

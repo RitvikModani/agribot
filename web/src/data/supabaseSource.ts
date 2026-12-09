@@ -171,7 +171,7 @@ export function createSupabaseSource(url: string, anonKey: string, apiUrl: strin
 
     async deleteCapture(c) {
       if (c.imagePath) {
-        // Only captures from before photos stopped being kept have one.
+        // A capture has its photo until the server deletes it, 15 days after it was taken.
         const { error: storageError } = await sb.storage.from('captures').remove([c.imagePath])
         fail(storageError)
       }

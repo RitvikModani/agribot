@@ -11,7 +11,7 @@ export interface Capture {
   id: string
   deviceId: string
   createdAt: string
-  /** The server reads each photo and throws it away: rover captures have none. Only replay's demo leaves do. */
+  /** The rover's photo, until the server deletes it 15 days after it was taken (then null; the diagnosis stays). */
   imagePath: string | null
   label: LabelKey
   confidence: number

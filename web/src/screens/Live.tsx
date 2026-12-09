@@ -13,6 +13,7 @@ import type { Region } from '../lib/weather'
 import { REMEDY, REMEDY_FOOTER } from '../lib/labels'
 import { captureSteps } from '../lib/steps'
 import { liveVideoUrl } from '../lib/camera'
+import { missingPhoto } from '../lib/photos'
 import { captureRequestStatus, isOnline, relativeTime, verdictView, type RequestStatus } from '../lib/status'
 import {
   ConfidenceBlocks,
@@ -83,7 +84,7 @@ export function Live({
             src={src}
             scanning={request === 'pending'}
             alt={latest ? `Latest capture, ${view?.headline}` : 'No capture yet'}
-            empty={latest && !latest.imagePath ? 'Photo read, then thrown away' : undefined}
+            empty={latest && !latest.imagePath ? missingPhoto(latest.createdAt).short : undefined}
           >
             <div className="absolute inset-x-0 top-0 flex justify-between p-3">
               <span className="rounded-full bg-card/90 px-2.5 py-1 font-mono text-[11px] text-moss">Cam 01</span>
