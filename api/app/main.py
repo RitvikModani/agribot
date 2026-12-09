@@ -12,15 +12,21 @@ import time
 import uuid
 from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from typing import Callable
+from typing import Callable, Literal
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .auth import DeviceAuth
 from .config import Settings
+from .fieldmap import plantvillage as pv
+from .fieldmap import repo
+from .fieldmap.build import build_session_map, gemini_names_another_crop, observe, publish
+from .fieldmap.repo import FieldStore, ResolutionRow, RowEnd, ScanSession, Season
+from .fieldmap.storage import MapStorage
 from .inference import Classifier, OnnxClassifier
 from .preprocess import InvalidImage, decode, leaf_fraction, to_tensor
 from .ratelimit import RateLimiter
@@ -48,6 +54,46 @@ class GuideRequest(BaseModel):
 
 
 GUIDE_CACHE_TTL = timedelta(days=30)
+
+
+class FieldRequest(BaseModel):
+    id: str | None = None  # set to change an existing field
+    name: str = Field(min_length=1, max_length=40)
+    length_m: float  # along the crop rows
+    width_m: float  # across them
+    cell_m: float = 2.0
+    rotation_deg: float = Field(0.0, ge=0, lt=360)  # compass bearing of the rows
+    origin_lat: float | None = Field(None, ge=-90, le=90)  # the corner where the first row starts
+    origin_lng: float | None = Field(None, ge=-180, le=180)
+    row_spacing_m: float = Field(1.0, gt=0, le=20)
+
+
+class SeasonRequest(BaseModel):
+    crop: str  # PlantVillage crop key, e.g. "Tomato"
+
+
+class SessionStartRequest(BaseModel):
+    season_id: str
+    device_id: str
+
+
+class RowEndRequest(BaseModel):
+    row_end: int | None = Field(None, ge=0)  # which row end (0 = end of the first row); empty = the next one
+
+
+class ResolveRequest(BaseModel):
+    session_id: str
+    row: int = Field(ge=0)
+    col: int = Field(ge=0)
+    status: Literal["healthy", "diseased"]
+    label: str | None = None  # the PlantVillage disease, when diseased
+
+
+def valid_id(value: str) -> str | None:
+    try:
+        return str(uuid.UUID(value))
+    except (ValueError, TypeError, AttributeError):
+        return None
 
 log = logging.getLogger("agribot")
 
@@ -80,8 +126,15 @@ def capture_view(row: CaptureRow) -> dict:
 def create_app(store: Store, classifier: Classifier, settings: Settings,
                clock: Callable[[], datetime] = utcnow, shops: ShopFinder | None = None,
                user_auth: UserAuth | None = None, guides: GuideWriter | None = None,
-               climate: ClimateSource | None = None, diagnosis: DiagnosisWriter | None = None) -> FastAPI:
+               climate: ClimateSource | None = None, diagnosis: DiagnosisWriter | None = None,
+               fields: FieldStore | None = None, maps: MapStorage | None = None) -> FastAPI:
     app = FastAPI(title="AgriBot API", docs_url=None, redoc_url=None, openapi_url=None)
+    rules = settings.unsure_rules
+
+    @app.exception_handler(StoreError)
+    async def store_down(request: Request, exc: StoreError) -> JSONResponse:
+        log.warning("%s %s: %s", request.method, request.url.path, exc)
+        return JSONResponse({"detail": "store unavailable, try again"}, status_code=503)
     # Browsers calling from the dashboard (Wake API, shops) need CORS; the camera doesn't care.
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.allowed_origins),
                        allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
@@ -103,6 +156,10 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         if user is None:
             raise HTTPException(401, "sign in first")
         return user
+
+    def current_user(authorization: str | None = Header(default=None)) -> str:
+        """As a dependency, so a missing sign-in is a 401 before the body is even checked."""
+        return signed_in_user(authorization)
     last_touch: dict[str, datetime] = {}
 
     @app.middleware("http")
@@ -164,17 +221,18 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             ai, status = {"reason": str(exc)}, "failed"
         return status, ai, (time.perf_counter() - started) * 1000
 
-    def analyse(device: Device, capture_id: str, trigger: str, body: bytes) -> tuple[CaptureRow, Future | None]:
+    def analyse(device: Device, capture_id: str, trigger: str,
+                body: bytes) -> tuple[CaptureRow, Future | None, str | None]:
+        """The photo is used here and by Gemini, in memory, and never stored: only what was learned is kept."""
         started = time.perf_counter()
-        img = decode(body, settings.min_side)  # reject a bad image before anything is stored
-        # Gemini makes the diagnosis, so it starts first: it no longer waits for the upload, the insert and the reply.
+        img = decode(body, settings.min_side)  # reject a bad image before anything is written
+        # Gemini makes the diagnosis, so it starts first: it doesn't wait for the insert and the reply.
         # The tomato model below still runs (~200 ms) as the instant backup for when Gemini is busy, down or limited.
         ai_job = (ai_pool.submit(ask_gemini, device.owner, body)
                   if diagnosis is not None and ai_limiter.allow(device.id, clock()) else None)
-        path = f"{device.owner}/{device.id}/{capture_id}.jpg"
-        # The upload (upsert) and the state read don't depend on the model, so they run while it does.
-        upload = io_pool.submit(store.put_image, path, body)
+        # The state and scan-session reads don't depend on the model, so they run while it does.
         state_read = io_pool.submit(store.get_state, device.id)
+        session_read = io_pool.submit(fields.open_session, device.id) if fields is not None else None
         ranked = classifier.predict(to_tensor(img))
         label, confidence = ranked[0]
         leaf = leaf_fraction(img)
@@ -186,9 +244,16 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         else:
             verdict = "confident"
         state = state_read.result()
-        upload.result()  # the row must not point at an image that isn't there yet
+        active = None
+        if session_read is not None:
+            try:
+                active = session_read.result()
+            except StoreError as exc:  # the map is best-effort; the capture itself still counts
+                log.warning("scan session read failed: %s", exc)
+        observation = (observe(active, capture_id, clock(), img, ranked, rules, no_leaf=verdict == "no_leaf")
+                       if active is not None else None)
         ai_status = "pending" if ai_job is not None else "skipped"
-        row = CaptureRow(id=capture_id, device_id=device.id, owner=device.owner, image_path=path,
+        row = CaptureRow(id=capture_id, device_id=device.id, owner=device.owner, image_path=None,
                          label=label, confidence=round(confidence, 4), verdict=verdict,
                          leaf_fraction=round(leaf, 4),
                          top3=[{"label": k, "confidence": round(p, 4)} for k, p in ranked[:3]],
@@ -196,20 +261,35 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         writes = [io_pool.submit(store.insert_capture, row)]
         if trigger == "manual":
             writes.append(io_pool.submit(store.clear_capture_request, device.id))
+        obs_write = io_pool.submit(fields.insert_observation, observation) if observation is not None else None
         for write in writes:
             write.result()
+        if obs_write is not None:
+            try:
+                obs_write.result()
+            except StoreError as exc:
+                log.warning("observation for %s not saved: %s", capture_id, exc)
         log.info("capture %s model %.0fms total %.0fms", capture_id, model_ms, (time.perf_counter() - started) * 1000)
-        return row, ai_job
+        return row, ai_job, (active.season.crop if observation is not None else None)
 
-    def run_diagnosis(row: CaptureRow, ai_job: Future) -> None:
-        """After the reply (so after the insert): save Gemini's answer on the row; the dashboard hears the UPDATE."""
+    def run_diagnosis(row: CaptureRow, ai_job: Future, crop: str | None = None) -> None:
+        """After the reply (so after the insert): save Gemini's answer on the row; the dashboard hears the UPDATE.
+        In a scan, a Gemini that names another plant than the season's crop turns that frame unsure (wrong crop)."""
         status, ai, gemini_ms = ai_job.result()
         try:
             store.set_diagnosis(row.id, status, ai, settings.gemini_model)
+            log.info("diagnosis %s %s in %.0fms", row.id, status, gemini_ms)
         except StoreError as exc:
             log.warning("diagnosis %s not saved: %s", row.id, exc)
+        if crop is None or fields is None or status != "done" or not gemini_names_another_crop(ai, crop):
             return
-        log.info("diagnosis %s %s in %.0fms", row.id, status, gemini_ms)
+        try:
+            session_id = fields.mark_wrong_crop(row.id)
+            session = fields.get_session(session_id) if session_id else None
+            if session is not None and session.finished_at is not None and maps is not None:
+                publish(fields, maps, session, rules, clock())  # the scan already ended: redo its map
+        except StoreError as exc:
+            log.warning("wrong-crop mark for %s not saved: %s", row.id, exc)
 
     @app.post("/v1/captures", status_code=201)
     async def create_capture(request: Request, response: Response, background: BackgroundTasks,
@@ -241,15 +321,142 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                     raise HTTPException(409, "capture id belongs to another device")
                 response.status_code = 200
                 return capture_view(existing)
-            row, ai_job = await run_in_threadpool(analyse, device, capture_id, trigger, body)
+            row, ai_job, crop = await run_in_threadpool(analyse, device, capture_id, trigger, body)
         except InvalidImage as exc:
             raise HTTPException(422, str(exc)) from exc
         except StoreError as exc:
             log.warning("capture %s failed: %s", capture_id, exc)
             raise HTTPException(503, "store unavailable, retry with the same X-Capture-Id") from exc
         if ai_job is not None:
-            background.add_task(run_diagnosis, row, ai_job)
+            background.add_task(run_diagnosis, row, ai_job, crop)
         return capture_view(row)
+
+    # ───────────────────────── field map: fields, crop seasons, scan sessions, pins ─────────────────────────
+
+    def field_maps() -> tuple[FieldStore, MapStorage]:
+        if fields is None or maps is None:
+            raise HTTPException(503, "field maps aren't set up on this server")
+        return fields, maps
+
+    def own_field(user: str, field_id: str) -> repo.Field:
+        fid = valid_id(field_id)
+        f = field_maps()[0].get_field(fid) if fid else None
+        if f is None or f.owner != user:
+            raise HTTPException(404, "no such field")
+        return f
+
+    def own_season(user: str, season_id: str) -> Season:
+        sid = valid_id(season_id)
+        s = field_maps()[0].get_season(sid) if sid else None
+        if s is None or s.owner != user:
+            raise HTTPException(404, "no such season")
+        return s
+
+    def own_session(user: str, session_id: str) -> ScanSession:
+        sid = valid_id(session_id)
+        s = field_maps()[0].get_session(sid) if sid else None
+        if s is None or s.owner != user:
+            raise HTTPException(404, "no such scan session")
+        return s
+
+    def session_view(s: ScanSession) -> dict:
+        return {"id": s.id, "seq": s.seq, "finished_at": iso(s.finished_at), "map_path": s.map_path,
+                "map_version": s.map_version, "bytes": s.map_bytes, "cells_scanned": s.cells_scanned,
+                "unsure": s.unsure_count}
+
+    @app.post("/v1/fields", status_code=201)
+    def save_field(req: FieldRequest, user: str = Depends(current_user)) -> dict:
+        """Create a field, or change one: size, rotation, anchor corner, cell size (default 2 m x 2 m)."""
+        store_, _ = field_maps()
+        field_id = own_field(user, req.id).id if req.id else str(uuid.uuid4())
+        f = repo.Field(id=field_id, owner=user, name=req.name.strip() or "Field", length_m=req.length_m,
+                       width_m=req.width_m, cell_m=req.cell_m, rotation_deg=req.rotation_deg,
+                       origin_lat=req.origin_lat, origin_lng=req.origin_lng, row_spacing_m=req.row_spacing_m)
+        try:
+            g = f.geometry()
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        store_.upsert_field(f)
+        return {"id": f.id, "rows": g.rows, "cols": g.cols}
+
+    @app.post("/v1/fields/{field_id}/seasons", status_code=201)
+    def start_season(field_id: str, req: SeasonRequest, user: str = Depends(current_user)) -> dict:
+        """A new crop on this field. The current season ends and becomes a read-only archive."""
+        store_, _ = field_maps()
+        f = own_field(user, field_id)
+        if req.crop not in pv.CROPS:
+            raise HTTPException(422, f"crop must be one of the PlantVillage crops: {', '.join(pv.CROPS)}")
+        now = clock()
+        archived = []
+        for old in store_.active_seasons(f.id):
+            store_.end_season(old.id, now)
+            archived.append(old.id)
+        season = Season(id=str(uuid.uuid4()), owner=user, field_id=f.id, crop=req.crop, started_at=now)
+        store_.insert_season(season)
+        return {"id": season.id, "crop": season.crop, "archived": archived}
+
+    @app.post("/v1/sessions/start", status_code=201)
+    def start_session(req: SessionStartRequest, user: str = Depends(current_user)) -> dict:
+        """The rover starts covering the field. Its open scan (if any) is finished and mapped first."""
+        store_, maps_ = field_maps()
+        season = own_season(user, req.season_id)
+        did = valid_id(req.device_id)
+        device = store.get_device(did) if did else None
+        if device is None or device.owner != user:
+            raise HTTPException(404, "no such device")
+        if device.revoked:
+            raise HTTPException(409, "that device is revoked")
+        if season.archived:
+            raise HTTPException(409, "that season is over: past crops are read-only")
+        now = clock()
+        still_open = store_.open_session(device.id)
+        if still_open is not None:
+            publish(store_, maps_, still_open.session, rules, now)
+        seq = len(store_.sessions_of_season(season.id))
+        s = ScanSession(id=str(uuid.uuid4()), owner=user, field_id=season.field_id, season_id=season.id,
+                        device_id=device.id, seq=seq, started_at=now, speed_mps=settings.rover_speed_mps)
+        store_.insert_session(s)
+        return {"id": s.id, "seq": seq, "speed_mps": s.speed_mps}
+
+    @app.post("/v1/sessions/{session_id}/row-end")
+    def row_end(session_id: str, req: RowEndRequest, user: str = Depends(current_user)) -> dict:
+        """The rover is at a row end now: snaps the position estimate to that row end."""
+        store_, _ = field_maps()
+        s = own_session(user, session_id)
+        if s.finished_at is not None:
+            raise HTTPException(409, "that scan is finished")
+        ends = (*s.row_ends, RowEnd(clock().timestamp(), req.row_end))
+        store_.update_session(s.id, row_ends=ends)
+        return {"row_ends": len(ends)}
+
+    @app.post("/v1/sessions/{session_id}/finish")
+    def finish_session(session_id: str, user: str = Depends(current_user)) -> dict:
+        """Build this scan's map file and upload it."""
+        store_, maps_ = field_maps()
+        s = own_session(user, session_id)
+        if s.finished_at is not None:
+            raise HTTPException(409, "that scan is already finished")
+        return session_view(publish(store_, maps_, s, rules, clock()))
+
+    @app.post("/v1/pins/resolve")
+    def resolve_pin(req: ResolveRequest, user: str = Depends(current_user)) -> dict:
+        """A person looked at an unsure cell: healthy, or diseased with which disease. The cell and map follow."""
+        store_, maps_ = field_maps()
+        s = own_session(user, req.session_id)
+        if s.finished_at is None:
+            raise HTTPException(409, "finish the scan first: pins come from its map")
+        season = store_.get_season(s.season_id)
+        if season is None or season.archived:
+            raise HTTPException(409, "that season is over: past crops are read-only")
+        label = req.label if req.status == "diseased" else None
+        if req.status == "diseased" and label not in pv.diseases_of(season.crop):
+            raise HTTPException(422, f"name one of the {pv.crop_display(season.crop).lower()} diseases")
+        now = clock()
+        current = build_session_map(store_, s, rules, now)
+        if not any((p.row, p.col) == (req.row, req.col) for p in current.pins):
+            raise HTTPException(404, "no unsure pin in that cell")
+        store_.insert_resolution(ResolutionRow(s.id, user, req.row, req.col, req.status, label, now.timestamp()))
+        return session_view(publish(store_, maps_, s, rules, now))
 
     @app.post("/v1/shops")
     def find_shops(req: ShopRequest, authorization: str | None = Header(default=None)) -> dict:
@@ -315,18 +522,27 @@ def build_app() -> FastAPI:
     """Uvicorn factory: real model, Supabase store (or memory when AGRIBOT_STORE=memory)."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     settings = Settings.from_env()
+    fields: FieldStore
+    maps: MapStorage
     if os.environ.get("AGRIBOT_STORE") == "memory":
+        from .fieldmap.repo import MemoryFieldStore
+        from .fieldmap.storage import LocalMapStorage
         store: Store = MemoryStore()
         dev_token = os.environ.get("AGRIBOT_DEV_TOKEN")
         if dev_token:
             store.add_device(dev_token, owner="00000000-0000-0000-0000-000000000000", name="dev")
+        fields, maps = MemoryFieldStore(), LocalMapStorage(settings.fieldmap_dir)
     else:
+        from .fieldmap.storage import SupabaseMapStorage
+        from .fieldmap.supabase_repo import SupabaseFieldStore
         from .supabase_store import SupabaseStore
         store = SupabaseStore(settings.supabase_url, settings.supabase_service_role_key)
+        fields = SupabaseFieldStore(settings.supabase_url, settings.supabase_service_role_key)
+        maps = SupabaseMapStorage(settings.supabase_url, settings.supabase_service_role_key)
     shops = GeminiShops(settings.gemini_api_key, settings.gemini_model) if settings.gemini_api_key and settings.maps_grounding else None
     user_auth = (SupabaseUserAuth(settings.supabase_url, settings.supabase_service_role_key)
                  if settings.supabase_url and settings.supabase_service_role_key else None)
     guides = GeminiGuides(settings.gemini_api_key, settings.gemini_model) if settings.gemini_api_key else None
     diagnosis = GeminiDiagnosis(settings.gemini_api_key, settings.gemini_model) if settings.gemini_api_key else None
     return create_app(store, OnnxClassifier(settings.model_path), settings, shops=shops, user_auth=user_auth,
-                      guides=guides, climate=OpenMeteoClimate(), diagnosis=diagnosis)
+                      guides=guides, climate=OpenMeteoClimate(), diagnosis=diagnosis, fields=fields, maps=maps)

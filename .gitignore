@@ -17,3 +17,6 @@ dist/
 # Local data
 *.log
 model/data/
+
+# Field maps written by a local API run (AGRIBOT_STORE=memory)
+fieldmaps-local/

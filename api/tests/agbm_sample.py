@@ -80,7 +80,7 @@ def write() -> None:
     FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
     data = encode(sample())
     GZ.write_bytes(data)
-    JSON.write_text(json.dumps(as_json(decode(data)), indent=1) + "\n", encoding="utf-8")
+    JSON.write_text(json.dumps(as_json(decode(data)), indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {GZ.name} ({len(data)} bytes) and {JSON.name}")
 
 

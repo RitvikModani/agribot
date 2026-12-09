@@ -8,9 +8,6 @@ import httpx
 
 from .store import CaptureRow, Device, DeviceState, StoreError
 
-BUCKET = "captures"
-
-
 def _parse_ts(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value.replace("Z", "+00:00")) if value else None
 
@@ -47,9 +44,13 @@ class SupabaseStore:
             "select": ",".join(CaptureRow.__dataclass_fields__), "id": f"eq.{capture_id}", "limit": "1"}).json()
         return CaptureRow(**rows[0]) if rows else None
 
-    def put_image(self, path: str, data: bytes) -> None:
-        self._request("POST", f"/storage/v1/object/{BUCKET}/{path}", content=data,
-                      headers={"Content-Type": "image/jpeg", "x-upsert": "true"})
+    def get_device(self, device_id: str) -> Device | None:
+        rows = self._request("GET", "/rest/v1/devices", params={
+            "select": "id,owner,name,revoked_at", "id": f"eq.{device_id}", "limit": "1"}).json()
+        if not rows:
+            return None
+        r = rows[0]
+        return Device(id=r["id"], owner=r["owner"], name=r["name"], revoked=r["revoked_at"] is not None)
 
     def insert_capture(self, row: CaptureRow) -> None:
         self._request("POST", "/rest/v1/captures", json=asdict(row),
