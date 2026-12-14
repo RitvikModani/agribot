@@ -21,6 +21,7 @@
 #include "esp_http_server.h"
 #include "img_converters.h"
 #include "ca_cert.h"
+#include "offline_queue.h"
 
 // AI-Thinker camera pins
 #define PWDN_GPIO_NUM 32
@@ -54,6 +55,14 @@ constexpr int SOFT_JPEG_QUALITY = 60;
 // A capture takes frames until two in a row differ by at most this much mean brightness (0-255), up to the max.
 constexpr int SETTLED_LUMA_STEP = 6;
 constexpr int MAX_SETTLE_FRAMES = 6;
+// Offline-first: frames that can't be sent wait in PSRAM (a VGA JPEG is 25-45 KB, so ~60 fit) and go when the
+// signal is back, oldest first, each saying how old it is. A patrol that was on keeps going this long without
+// the API, so a dead spot in the field still gets scanned.
+constexpr size_t BACKLOG_FRAMES = 64;
+constexpr size_t BACKLOG_BYTES = 2500u * 1024u;
+constexpr uint32_t OFFLINE_PATROL_MS = 15u * 60u * 1000u;
+constexpr uint32_t BACKLOG_MAX_AGE_MS = 24u * 3600u * 1000u;  // the API refuses older
+constexpr uint32_t DRAIN_GAP_MS = 300;
 
 Preferences prefs;
 WiFiClientSecure tls;
@@ -69,6 +78,12 @@ uint32_t wifiDownSinceMs = 0;
 bool resetFlagCleared = false;
 bool authRejected = false;
 bool cameraReady = false;
+void* psramAlloc(size_t n) { return ps_malloc(n); }
+OfflineQueue<BACKLOG_FRAMES> backlog(BACKLOG_BYTES, psramAlloc, free);
+uint32_t lastStateOkMs = 0;  // last good /v1/device/state
+bool patrolWasOn = false;
+long patrolIntervalS = 10;
+uint32_t lastDrainMs = 0;
 bool softJpeg = false;  // sensor has no JPEG encoder (e.g. GC2145): capture RGB565, encode on the ESP32
 // Camera settings last applied (dashboard → Rover → Camera). 0 / false are the sensor's own defaults.
 int appliedExposure = 0;
@@ -399,11 +414,12 @@ bool beginRequest(HTTPClient& http, const String& path) {
   return true;
 }
 
-int postJpeg(const uint8_t* buf, size_t len, const String& captureId, const char* trigger) {
+int postJpeg(const uint8_t* buf, size_t len, const String& captureId, const char* trigger, uint32_t ageMs = 0) {
   if (!beginRequest(http, "/v1/captures")) return -1;
   http.addHeader("Content-Type", "image/jpeg");
   http.addHeader("X-Capture-Id", captureId);
   http.addHeader("X-Trigger", trigger);
+  if (ageMs) http.addHeader("X-Capture-Age-Ms", String(ageMs));  // a frame from the offline backlog
   const bool reused = tls.connected();
   const uint32_t started = millis();
   int code = http.POST(const_cast<uint8_t*>(buf), len);  // sent straight from the frame buffer
@@ -460,7 +476,8 @@ void captureAndUploadNow(const char* trigger) {
   Serial.printf("[capture] %s %u bytes (%s), %d frames in %u ms, encode %u ms, luma %d, exposure %+d\n", id.c_str(),
                 jpegLen, trigger, frames, grabMs, (uint32_t)(millis() - lastCaptureMs), luma, appliedExposure);
   int code = -1;
-  for (int attempt = 0; attempt < UPLOAD_ATTEMPTS; ++attempt) {
+  // No signal: don't spend a minute on timeouts, keep the frame for later.
+  for (int attempt = 0; attempt < UPLOAD_ATTEMPTS && WiFi.status() == WL_CONNECTED; ++attempt) {
     code = postJpeg(jpeg, jpegLen, id, trigger);
     if (code == 200 || code == 201) break;
     if (code == 401 || code == 403) {
@@ -469,6 +486,13 @@ void captureAndUploadNow(const char* trigger) {
     }
     if (code >= 400 && code < 500 && code != 429) break;  // a retry won't fix a bad request
     delay(1000u << attempt);                               // 1 s, 2 s, 4 s
+  }
+  // Network trouble (no answer, busy, server error): keep it. A 4xx won't get better by waiting.
+  const bool keep = !authRejected && (code < 0 || code == 429 || code >= 500);
+  if (keep) {
+    const bool kept = backlog.push(jpeg, jpegLen, id.c_str(), trigger, lastCaptureMs);
+    Serial.printf("[backlog] %s %s: %u frames, %u KB, %u dropped\n", id.c_str(), kept ? "kept" : "NOT kept",
+                  (unsigned)backlog.size(), (unsigned)(backlog.bytes() / 1024), (unsigned)backlog.dropped());
   }
   if (fb) esp_camera_fb_return(fb);
   free(encoded);
@@ -506,6 +530,7 @@ void pollState() {
     return;
   }
   authRejected = false;
+  lastStateOkMs = millis();
   if (valueStart(body, "cam_exposure") >= 0) {  // older APIs don't send camera settings
     applyCameraSettings(jsonInt(body, "cam_exposure", 0), jsonBool(body, "cam_hmirror"), jsonBool(body, "cam_vflip"));
   }
@@ -519,9 +544,40 @@ void pollState() {
     else Serial.printf("[state] ignoring request %llds old\n", age);
     return;
   }
-  if (jsonBool(body, "patrol_on")) {
+  patrolWasOn = jsonBool(body, "patrol_on");
+  if (patrolWasOn) {
     const long interval = jsonInt(body, "patrol_interval_s", 10);
+    patrolIntervalS = interval;
     if (millis() - lastCaptureMs >= (uint32_t)interval * 1000u) captureAndUpload("patrol");
+  }
+}
+
+// Signal lost mid-patrol: keep photographing on the last interval for a while; the frames wait in the backlog.
+void offlinePatrol() {
+  const bool apiLost = WiFi.status() != WL_CONNECTED || millis() - lastStateOkMs > 3 * POLL_MS + HTTP_TIMEOUT_MS;
+  if (!apiLost || !patrolWasOn || authRejected || millis() - lastStateOkMs > OFFLINE_PATROL_MS) return;
+  if (millis() - lastCaptureMs >= (uint32_t)patrolIntervalS * 1000u) captureAndUpload("patrol");
+}
+
+// One backlog frame per call, oldest first, while the API answers.
+void drainBacklog() {
+  if (backlog.empty() || authRejected || WiFi.status() != WL_CONNECTED || millis() - lastDrainMs < DRAIN_GAP_MS) return;
+  lastDrainMs = millis();
+  const QueuedFrame* f = backlog.front();
+  const uint32_t age = OfflineQueue<BACKLOG_FRAMES>::ageMs(*f, millis());
+  if (age > BACKLOG_MAX_AGE_MS) {
+    backlog.pop();
+    return;
+  }
+  const int code = postJpeg(f->data, f->len, String(f->id), f->trigger, age ? age : 1);
+  if (code == 401 || code == 403) {
+    authRejected = true;
+    return;
+  }
+  // Sent, or refused for good (4xx other than 429): either way it leaves. Otherwise it waits for the next try.
+  if (code == 200 || code == 201 || (code >= 400 && code < 500 && code != 429)) {
+    backlog.pop();
+    Serial.printf("[backlog] sent one (%d), %u left\n", code, (unsigned)backlog.size());
   }
 }
 
@@ -533,7 +589,8 @@ void watchWifi() {
   if (wifiDownSinceMs == 0) {
     wifiDownSinceMs = millis();
     Serial.println("[wifi] lost — reconnecting");
-  } else if (millis() - wifiDownSinceMs > WIFI_REBOOT_MS) {
+  } else if (millis() - wifiDownSinceMs > WIFI_REBOOT_MS && backlog.empty() &&
+             !(patrolWasOn && millis() - lastStateOkMs <= OFFLINE_PATROL_MS)) {  // a reboot would lose them
     Serial.println("[wifi] down 60 s — rebooting");
     ESP.restart();
   }
@@ -731,5 +788,7 @@ void loop() {
     lastPollMs = millis();
     pollState();
   }
+  offlinePatrol();
+  drainBacklog();
   delay(20);
 }
