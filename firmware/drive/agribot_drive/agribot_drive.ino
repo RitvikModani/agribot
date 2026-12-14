@@ -5,9 +5,11 @@
     '1' forward  '2' backward  '3' right  '4' left  '0' stop
   New: motors stop the moment the HC-05 reports the phone disconnected
   (STATE pin → D7), and commands are only read when a byte has arrived.
+  If the sketch ever hangs, the watchdog resets the Uno within 1 s, and setup() starts with the motors off.
   See docs/wiring.md.
 */
 #include <SoftwareSerial.h>
+#include <avr/wdt.h>
 
 SoftwareSerial bt(10, 11);  // RX, TX (to HC-05 TX, RX)
 
@@ -45,18 +47,22 @@ void apply(char command) {
 }
 
 void setup() {
-  Serial.begin(9600);
-  bt.begin(9600);
-  pinMode(IN1, OUTPUT);
+  MCUSR = 0;  // a genuine Uno's Optiboot survives watchdog resets; some clone bootloaders don't (docs/firmware.md)
+  wdt_disable();
+  pinMode(IN1, OUTPUT);  // motors off before anything else
   pinMode(IN2, OUTPUT);
   pinMode(IN3, OUTPUT);
   pinMode(IN4, OUTPUT);
-  pinMode(BT_STATE_PIN, INPUT);
   stopMotors();
+  Serial.begin(9600);
+  bt.begin(9600);
+  pinMode(BT_STATE_PIN, INPUT);
   Serial.println(F("AgriBot drive: waiting for Bluetooth"));
+  wdt_enable(WDTO_1S);  // a hung loop must not leave the motors running
 }
 
 void loop() {
+  wdt_reset();
   const bool linked = digitalRead(BT_STATE_PIN) == HIGH;
   if (!linked) {
     if (moving) stopMotors();

@@ -64,7 +64,9 @@ What the camera does on its own when something goes wrong in the field. The seri
 - **Battery sags** (`[boot] started by BROWNOUT`): the board restarts and carries on. It no longer opens the setup portal even if two brownouts land within 3 s; only RST or the power switch counts as "press RST twice". Check the battery and the motor wiring: brownouts mean the camera shares a supply that dips when the motors start.
 - **Power lost mid-scan**: frames still waiting in the offline backlog are in PSRAM and are lost; frames already uploaded are safe. The field map shows the gap as unscanned cells, never as healthy.
 
-**Not compiled yet.** This revision (watchdog, camera recovery, boot cause) was checked with the host tests in `firmware/camera/tests` but not compiled for the ESP32, because no ESP32 toolchain was installed in the environment it was written in. Compile it in the Arduino IDE (esp32 core 2.0.14 or 3.x) and run the bench checklist below before it goes on a rover. There is no bench test that forces the watchdog yet.
+**Drive board (Uno):** a 1 s watchdog now resets the Uno if the sketch hangs, and setup() turns the motors off first. A few clone Unos with an old bootloader get stuck in a reset loop after a watchdog reset (the LED flashes fast and nothing responds). If yours does, burn the Optiboot bootloader (Tools → Burn Bootloader, board "Arduino Uno"), or remove the `wdt_enable` line.
+
+**Not compiled yet.** This revision of both sketches (watchdogs, camera recovery, boot cause) was checked with the host tests in `firmware/camera/tests` but not compiled for the boards, because no ESP32 or AVR toolchain was installed in the environment it was written in. Compile both in the Arduino IDE (camera: esp32 core 2.0.14 or 3.x) and run the bench checklist below before it goes on a rover. There is no bench test that forces the watchdog yet.
 
 ## Bench checklist (before the demo)
 
