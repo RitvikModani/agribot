@@ -142,15 +142,20 @@ def main() -> None:
     ap.add_argument("--cache", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--target-precision", type=float, default=0.9)
+    ap.add_argument("--name", default=NAME, help="file stem, e.g. agribot_multicrop_v2")
+    ap.add_argument("--version", default=VERSION, help="MODEL_VERSION string, e.g. multicrop-mnv3-v2")
     args = ap.parse_args()
+    name, version = args.name, args.version
     cache, out = pathlib.Path(args.cache), pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    fp32, int8 = out / f"{NAME}.fp32.onnx", out / f"{NAME}.onnx"
+    fp32, int8 = out / f"{name}.fp32.onnx", out / f"{name}.onnx"
 
     rows = list(csv.DictReader(open(cache / "manifest.csv")))
     val = [r for r in rows if r["split"] == "val"]
-    tests = {src: [r for r in rows if r["source"] == src and r["split"] in ("test", "lab_test")]
+    # Crop photos only, so v1 and v2 numbers compare; the Other class is scored on its own below.
+    tests = {src: [r for r in rows if r["source"] == src and r["split"] in ("test", "lab_test") and r["label"] != t.OTHER]
              for src in ("plantdoc", "chilli", "cotton", "groundnut", "plantvillage")}
+    other_tests = [r for r in rows if r["label"] == t.OTHER and r["split"] in ("test", "lab_test")]
 
     t0 = time.time()
     export(pathlib.Path(args.checkpoint), fp32)
@@ -165,14 +170,16 @@ def main() -> None:
     quantize(fp32, int8, calib)
     print("quantised", flush=True)
 
-    result: dict = {"version": VERSION, "labels": len(LABELS), "models": {}}
+    result: dict = {"version": version, "labels": len(LABELS), "models": {}}
     for tag, path in (("fp32", fp32), ("int8", int8)):
         zv = logits_of(path, xv)
         T = fit_temperature(zv, yv)
         pv = softmax(zv / T)
         # Lowest confidence threshold whose committed calls reach the target precision on field val.
         grid = np.round(np.arange(0.40, 0.99, 0.01), 2)
-        ok = [c for c in grid if (j := judge(pv, yv, c))["precision"] and j["precision"] >= args.target_precision]
+        crop_rows = np.array([LABELS[i] != t.OTHER for i in yv])
+        ok = [c for c in grid if (j := judge(pv[crop_rows], yv[crop_rows], c))["precision"]
+              and j["precision"] >= args.target_precision]
         thr = float(ok[0]) if ok else 0.9
         entry = {"temperature": T, "min_confidence": thr, "size_mb": round(path.stat().st_size / 1e6, 2),
                  "val": report(pv, yv, thr), "val_uncalibrated_ece": ece(softmax(zv), yv), "test": {}}
@@ -183,6 +190,9 @@ def main() -> None:
             if src == "plantdoc":  # the same tomato field photos the current model scored 24.6% on
                 m = np.array([r["label"].startswith("Tomato") for r in trs])
                 entry["test"]["plantdoc_tomato"] = report(softmax(logits_of(path, x[m]) / T), y[m], thr)
+        if other_tests and t.OTHER in LABELS:  # held-out photos of plants AgriBot does not grow
+            po = softmax(logits_of(path, tensors(cache, other_tests)) / T)
+            entry["test"]["other_plants_top1_is_other"] = float((po.argmax(1) == LABELS.index(t.OTHER)).mean())
         result["models"][tag] = entry
         print(tag, json.dumps(entry, indent=1), flush=True)
 
@@ -193,10 +203,10 @@ def main() -> None:
         fp32.rename(int8)
     chosen = q if keep_int8 else fp
     result["shipped"] = "int8" if keep_int8 else "fp32"
-    sidecar = {"version": VERSION, "labels": LABELS, "input": "0_255", "output": "logits",
+    sidecar = {"version": version, "labels": LABELS, "input": "0_255", "output": "logits",
                "temperature": round(chosen["temperature"], 4)}
-    (out / f"{NAME}.json").write_text(json.dumps(sidecar, indent=1) + "\n")
-    (out / f"{NAME}.eval.json").write_text(json.dumps(result, indent=1) + "\n")
+    (out / f"{name}.json").write_text(json.dumps(sidecar, indent=1) + "\n")
+    (out / f"{name}.eval.json").write_text(json.dumps(result, indent=1) + "\n")
     print("shipped", result["shipped"], "threshold", chosen["min_confidence"])
 
 

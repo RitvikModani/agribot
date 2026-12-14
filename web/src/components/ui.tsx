@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { BookOpen, Check, Map as MapIcon, Radio, ScanLine, Sprout, X, type LucideIcon } from 'lucide-react'
+import { BookOpen, Check, Map as MapIcon, Radio, ScanLine, Sprout, Volume2, X, type LucideIcon } from 'lucide-react'
 import type { DataSource } from '../data/types'
 import { LABEL_NAME, type LabelKey } from '../lib/labels'
+import { browserSpeech, speak } from '../lib/speak'
 import { clockTime, confidenceBlocks, pct, type Tone, type VerdictView } from '../lib/status'
 
 /** Solid tone surfaces (specimen labels, tags). */
@@ -139,11 +140,29 @@ export function VerdictStamp({ view, id, createdAt }: { view: VerdictView; id: s
           Specimen {id.slice(0, 4)} · {clockTime(createdAt).slice(0, 5)}
         </div>
         <div className="display text-[clamp(1.7rem,7.5vw,3.2rem)] font-semibold leading-[0.98]">{view.headline}</div>
-        <div lang="te" className="mt-1 text-[clamp(1rem,4.5vw,1.4rem)] font-semibold leading-snug">
-          {view.headlineTe}
+        <div className="mt-1 flex items-center gap-2">
+          <div lang="te" className="flex-1 text-[clamp(1rem,4.5vw,1.4rem)] font-semibold leading-snug">
+            {view.headlineTe}
+          </div>
+          <ReadAloud te={view.headlineTe} en={view.headline} />
         </div>
       </div>
     </div>
+  )
+}
+
+/** Speaker button: Telugu if the phone has a Telugu voice, else English. Hidden where the browser can't speak. */
+function ReadAloud({ te, en }: { te: string; en: string }) {
+  if (!browserSpeech()) return null
+  return (
+    <button
+      type="button"
+      onClick={() => speak(te, 'te') || speak(en, 'en')}
+      aria-label="Read aloud / చదివి వినిపించు"
+      className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-current"
+    >
+      <Volume2 className="h-6 w-6" aria-hidden />
+    </button>
   )
 }
 
