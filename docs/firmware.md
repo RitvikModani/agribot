@@ -55,6 +55,17 @@ echo | openssl s_client -connect agribot-api-vi4m.onrender.com:443 -servername a
 
 Then extract the new root from `C:\Program Files\Git\mingw64\etc\ssl\certs\ca-bundle.crt` (each certificate is preceded by `# <Name>`) into `ca_cert.h`.
 
+## Field safety (camera firmware)
+
+What the camera does on its own when something goes wrong in the field. The serial log says which one happened.
+
+- **Main loop stalls** (a hung upload, a stuck camera call): the watchdog restarts the board after 150 s. Serial shows `[boot] started by WATCHDOG`.
+- **No pictures**: two captures in a row with no frame restart the sensor; three restarts in a row without a picture reboot the board. A camera that failed at boot is retried every 60 s, so a reseated ribbon cable comes back without a reboot.
+- **Battery sags** (`[boot] started by BROWNOUT`): the board restarts and carries on. It no longer opens the setup portal even if two brownouts land within 3 s; only RST or the power switch counts as "press RST twice". Check the battery and the motor wiring: brownouts mean the camera shares a supply that dips when the motors start.
+- **Power lost mid-scan**: frames still waiting in the offline backlog are in PSRAM and are lost; frames already uploaded are safe. The field map shows the gap as unscanned cells, never as healthy.
+
+**Not compiled yet.** This revision (watchdog, camera recovery, boot cause) was checked with the host tests in `firmware/camera/tests` but not compiled for the ESP32, because no ESP32 toolchain was installed in the environment it was written in. Compile it in the Arduino IDE (esp32 core 2.0.14 or 3.x) and run the bench checklist below before it goes on a rover. There is no bench test that forces the watchdog yet.
+
 ## Bench checklist (before the demo)
 
 Run with Serial Monitor open and the dashboard on your phone.

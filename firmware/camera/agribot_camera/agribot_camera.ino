@@ -16,12 +16,14 @@
 #include <WiFiClientSecure.h>
 #include <WiFiManager.h>
 #include <esp_system.h>
+#include <esp_task_wdt.h>
 #include "driver/ledc.h"
 #include "esp_camera.h"
 #include "esp_http_server.h"
 #include "img_converters.h"
 #include "ca_cert.h"
 #include "offline_queue.h"
+#include "field_safety.h"
 
 // AI-Thinker camera pins
 #define PWDN_GPIO_NUM 32
@@ -46,6 +48,9 @@ constexpr uint32_t POLL_MS = 2000;
 constexpr uint32_t AUTH_BACKOFF_MS = 30000;
 constexpr uint32_t WIFI_REBOOT_MS = 60000;
 constexpr uint32_t DOUBLE_RESET_WINDOW_MS = 3000;
+// If loop() stops coming round for this long (a hung TLS read, a stuck camera call), the board restarts.
+// The longest honest wait is an upload: 3 tries x 20 s timeout, plus TLS handshakes of up to ~18 s each.
+constexpr uint32_t LOOP_WATCHDOG_S = 150;
 constexpr long STALE_REQUEST_S = 30;
 constexpr int UPLOAD_ATTEMPTS = 3;
 constexpr int HTTP_TIMEOUT_MS = 20000;
@@ -85,6 +90,8 @@ uint32_t wifiDownSinceMs = 0;
 bool resetFlagCleared = false;
 bool authRejected = false;
 bool cameraReady = false;
+CameraHealth cameraHealth;
+uint32_t lastCameraTryMs = 0;
 void* psramAlloc(size_t n) { return ps_malloc(n); }
 OfflineQueue<BACKLOG_FRAMES> backlog(BACKLOG_BYTES, psramAlloc, free);
 uint32_t lastStateOkMs = 0;  // last good /v1/device/state
@@ -200,6 +207,7 @@ void disarmDoubleReset() {
 void runPortal() {
   Serial.println("[setup] opening portal: join Wi-Fi \"AgriBot-Setup\" and open 192.168.4.1");
   disarmDoubleReset();
+  esp_task_wdt_delete(nullptr);  // the portal waits up to 5 minutes for a person (opened from serial "r" mid-run)
   WiFiManager wm;
   WiFiManagerParameter apiField("api", "API URL (https://<you>-agribot-api.hf.space)", apiBase.c_str(), 120);
   WiFiManagerParameter tokenField("token", "Device token (agb_…). Leave blank to keep the current one", "", 80);
@@ -413,6 +421,7 @@ int meanLuma(const camera_fb_t* fb) {
 // ───────────────────────────── network ─────────────────────────────
 
 bool beginRequest(HTTPClient& http, const String& path) {
+  esp_task_wdt_reset();  // each request may take its whole timeout; the watchdog allows for that per request
   http.setReuse(true);
   http.setConnectTimeout(HTTP_TIMEOUT_MS);
   http.setTimeout(HTTP_TIMEOUT_MS);
@@ -438,7 +447,16 @@ int postJpeg(const uint8_t* buf, size_t len, const String& captureId, const char
   return code;
 }
 
+// Called with cameraLock held. Restarting the sensor fixes most "no frame" runs (a hot sensor, a brief brownout).
+void restartCamera() {
+  Serial.println("[camera] restarting the sensor");
+  esp_camera_deinit();
+  cameraReady = startCamera();
+  lastCameraTryMs = millis();
+}
+
 void captureAndUploadNow(const char* trigger) {
+  if (!cameraReady && cameraRetryDue(millis(), lastCameraTryMs, false)) restartCamera();  // a reseated cable comes back
   if (!cameraReady) {
     Serial.println("[capture] camera not ready (see the [camera] line at boot)");
     blink(3);
@@ -459,9 +477,16 @@ void captureAndUploadNow(const char* trigger) {
     if (frames >= 2 && (softJpeg ? abs(luma - previous) <= SETTLED_LUMA_STEP : frames >= 3)) break;
   }
   cameraRun(false);  // quiet radio for the encode and upload
+  const CameraAction health = cameraHealth.onCapture(fb != nullptr);
   if (!fb) {
     Serial.println("[capture] no frame");
     blink(3);
+    if (health == CameraAction::RestartCamera) restartCamera();
+    if (health == CameraAction::Reboot) {
+      Serial.println("[camera] still no pictures after restarts: rebooting the board");
+      delay(100);
+      ESP.restart();
+    }
     return;
   }
   lastCaptureMs = millis();
@@ -777,18 +802,61 @@ void startLiveServers() {
   Serial.printf("[live] video at http://%s/ for devices on this hotspot\n", WiFi.localIP().toString().c_str());
 }
 
+BootCause bootCause() {
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:
+    case ESP_RST_EXT: return BootCause::PowerOnOrButton;  // the AI-Thinker RST button reads as power-on
+    case ESP_RST_BROWNOUT: return BootCause::Brownout;
+    case ESP_RST_PANIC: return BootCause::Crash;
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT: return BootCause::Watchdog;
+    case ESP_RST_SW: return BootCause::Software;
+    default: return BootCause::Other;
+  }
+}
+
+const char* bootCauseName(BootCause c) {
+  switch (c) {
+    case BootCause::PowerOnOrButton: return "power on or RST";
+    case BootCause::Brownout: return "BROWNOUT: the battery sagged, check it and the wiring";
+    case BootCause::Crash: return "CRASH";
+    case BootCause::Watchdog: return "WATCHDOG: loop stalled";
+    case BootCause::Software: return "restart";
+    default: return "other";
+  }
+}
+
+// Restart the board if loop() stalls. Arduino-ESP32 3.x (ESP-IDF 5) and 2.x (ESP-IDF 4) set this up differently.
+void startLoopWatchdog() {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && ESP_ARDUINO_VERSION_MAJOR >= 3
+  esp_task_wdt_config_t cfg = {};
+  cfg.timeout_ms = LOOP_WATCHDOG_S * 1000;
+  cfg.idle_core_mask = 0;  // watch loop() only: the live-video task may keep a core busy for a while
+  cfg.trigger_panic = true;
+  if (esp_task_wdt_reconfigure(&cfg) != ESP_OK) esp_task_wdt_init(&cfg);
+#else
+  esp_task_wdt_init(LOOP_WATCHDOG_S, true);  // reconfigures the watchdog the core already started
+#endif
+  esp_task_wdt_add(nullptr);
+  Serial.printf("[boot] watchdog on: restart if the main loop stalls for %u s\n", (unsigned)LOOP_WATCHDOG_S);
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(STATUS_LED, OUTPUT);
   led(false);
   Serial.println("\n[boot] AgriBot camera v2");
 
-  const bool doubleReset = doubleResetDetected();
+  const BootCause cause = bootCause();
+  Serial.printf("[boot] started by %s\n", bootCauseName(cause));
+  const bool doubleReset = opensPortalOnBoot(cause, doubleResetDetected());
   loadConfig();
   if (doubleReset || apiBase.isEmpty() || deviceToken.isEmpty()) runPortal();  // restarts
 
   cameraLock = xSemaphoreCreateMutex();
   cameraReady = startCamera();
+  lastCameraTryMs = millis();
   const size_t freePsram = ESP.getFreePsram();
   const size_t room = freePsram > BACKLOG_PSRAM_RESERVE ? freePsram - BACKLOG_PSRAM_RESERVE : 0;
   backlog.setMaxBytes(room < BACKLOG_BYTES ? room : BACKLOG_BYTES);
@@ -813,9 +881,11 @@ void setup() {
   Serial.printf("[wifi] %s %s\n", WiFi.status() == WL_CONNECTED ? "connected" : "not yet connected",
                 WiFi.localIP().toString().c_str());
   startLiveServers();
+  startLoopWatchdog();
 }
 
 void loop() {
+  esp_task_wdt_reset();
   closeResetWindowIfDue();
   handleSerial();
   watchWifi();
