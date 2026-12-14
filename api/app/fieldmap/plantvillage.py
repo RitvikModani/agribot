@@ -1,4 +1,5 @@
-"""The 38 PlantVillage classes ("Crop___Disease"). A season's crop decides which diseases its map and trends can show."""
+"""The 38 PlantVillage classes ("Crop___Disease") plus the Telangana crops PlantVillage lacks (chilli, cotton,
+groundnut). A season's crop decides which diseases its map and trends can show."""
 from __future__ import annotations
 
 LABELS: tuple[str, ...] = (
@@ -18,7 +19,16 @@ LABELS: tuple[str, ...] = (
     "Tomato___Septoria_leaf_spot", "Tomato___Spider_mites Two-spotted_spider_mite", "Tomato___Target_Spot",
     "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato___Tomato_mosaic_virus", "Tomato___healthy",
 )
-CROPS: tuple[str, ...] = tuple(dict.fromkeys(label.split("___")[0] for label in LABELS))
+# Not in PlantVillage; the multicrop model (model/multicrop) knows them. Chilli shares bacterial spot with bell pepper.
+EXTRA_LABELS: tuple[str, ...] = (
+    "Chilli___Bacterial_spot", "Chilli___Cercospora_leaf_spot", "Chilli___Leaf_curl_(mites_thrips)",
+    "Chilli___Nutrient_deficiency", "Chilli___Powdery_mildew", "Chilli___healthy",
+    "Cotton___Diseased", "Cotton___healthy",
+    "Groundnut___Alternaria_leaf_spot", "Groundnut___Leaf_spot_(early_and_late)", "Groundnut___Rosette",
+    "Groundnut___Rust", "Groundnut___healthy",
+)
+ALL_LABELS: tuple[str, ...] = LABELS + EXTRA_LABELS
+CROPS: tuple[str, ...] = tuple(dict.fromkeys(label.split("___")[0] for label in ALL_LABELS))
 
 # Our on-server model knows only tomato, with its own short keys (app/labels.py).
 _TOMATO_MODEL = {
@@ -28,9 +38,12 @@ _TOMATO_MODEL = {
     "spider_mites": "Tomato___Spider_mites Two-spotted_spider_mite", "target_spot": "Tomato___Target_Spot",
     "yellow_leaf_curl_virus": "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
 }
-# Plant names (Gemini's common or scientific name) -> crop. Checked in order; chilli is not a bell pepper.
+# Plant names (Gemini's common or scientific name) -> crop. Checked in order: chilli before bell pepper, and
+# pineapple before apple. "Capsicum annuum" alone stays bell pepper; Gemini names a chilli "chilli".
 _NAMES: tuple[tuple[tuple[str, ...], str | None], ...] = (
-    (("chilli", "chili", "pineapple"), None),
+    (("pineapple",), None),
+    (("chilli", "chili", "mirchi"), "Chilli"), (("cotton", "gossypium"), "Cotton"),
+    (("groundnut", "peanut", "arachis"), "Groundnut"),
     (("tomato", "lycopersicum"), "Tomato"), (("potato", "tuberosum"), "Potato"),
     (("bell pepper", "sweet pepper", "capsicum"), "Pepper,_bell"), (("maize", "corn"), "Corn_(maize)"),
     (("apple", "malus"), "Apple"), (("grape", "vitis"), "Grape"), (("cherry", "prunus avium"), "Cherry_(including_sour)"),
@@ -57,11 +70,16 @@ def diseases_of(crop: str) -> list[str]:
     """This crop's disease labels, in PlantVillage order (no "healthy")."""
     if crop not in CROPS:
         raise ValueError(f"not a PlantVillage crop: {crop}")
-    return [label for label in LABELS if crop_of(label) == crop and not is_healthy(label)]
+    return [label for label in ALL_LABELS if crop_of(label) == crop and not is_healthy(label)]
 
 
 def from_tomato_model(key: str) -> str:
     return _TOMATO_MODEL[key]
+
+
+def to_plantvillage(key: str) -> str:
+    """A capture's model label -> PlantVillage form. Tomato rows keep the short keys the dashboard knows."""
+    return key if "___" in key else _TOMATO_MODEL[key]
 
 
 def crop_from_name(name: str | None) -> str | None:

@@ -18,7 +18,7 @@ from .coverage import CoveragePath
 from .localizer import DeadReckoningLocalizer
 from .repo import ActiveSession, FieldStore, ObservationRow, ScanSession
 from .storage import MapStorage, map_path
-from .unsure import UnsureRules, frame_quality, judge_frame
+from .unsure import UnsureRules, condition_on_crop, frame_quality, judge_frame
 
 
 def localizer_for(active: ActiveSession) -> DeadReckoningLocalizer:
@@ -43,8 +43,11 @@ def observe(active: ActiveSession, capture_id: str, at: datetime, img: Image.Ima
     quality = frame_quality(img)
     if no_leaf and quality.brightness >= rules.min_brightness:
         return None
-    ranked = [(pv.from_tomato_model(k), p) for k, p in ranked_model]
-    result = judge_frame(ranked, quality, active.season.crop, rules)
+    ranked = [(pv.to_plantvillage(k), p) for k, p in ranked_model]
+    crop_p, within = condition_on_crop(ranked, active.season.crop)
+    # Within the crop when the model knows it; otherwise the raw ranking, which judge_frame calls wrong_crop.
+    result = (judge_frame(within, quality, active.season.crop, rules, crop_probability=crop_p) if within
+              else judge_frame(ranked, quality, active.season.crop, rules))
     return ObservationRow(active.session.id, active.session.owner, capture_id, at.timestamp(), round(pose.x, 3),
                           round(pose.y, 3), result.outcome, result.label, round(result.confidence, 4), result.reason)
 

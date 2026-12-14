@@ -29,7 +29,7 @@ from .fieldmap.repo import FieldStore, ResolutionRow, RowEnd, ScanSession, Seaso
 from .fieldmap.storage import MapStorage
 from .inference import Classifier, OnnxClassifier
 from .photos import PhotoSweeper, photo_path
-from .preprocess import InvalidImage, decode, leaf_fraction, to_tensor
+from .preprocess import InvalidImage, decode, decode_small, leaf_fraction, to_tensor
 from .ratelimit import RateLimiter
 from .climate import ClimateError, ClimateSource, OpenMeteoClimate
 from .diagnosis import DiagnosisError, DiagnosisWriter, GeminiDiagnosis
@@ -113,6 +113,19 @@ def hotspot_address(value: str | None) -> str | None:
     except ValueError:
         return None
     return str(ip) if any(ip in net for net in _HOTSPOT_NETS) else None
+
+
+MAX_CAPTURE_AGE = timedelta(hours=24)
+
+
+def capture_age(header: str | None) -> timedelta:
+    """X-Capture-Age-Ms: milliseconds between taking the photo and sending it. The rover has no clock of its own,
+    so a backlog it queued while offline says how old each frame is, and the map places it where it was taken."""
+    if header is None:
+        return timedelta(0)
+    if not header.isdigit() or int(header) > MAX_CAPTURE_AGE.total_seconds() * 1000:
+        raise HTTPException(422, "X-Capture-Age-Ms must be 0 to 86400000")
+    return timedelta(milliseconds=int(header))
 
 
 def iso(ts: datetime | None) -> str | None:
@@ -236,11 +249,14 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             ai, status = {"reason": str(exc)}, "failed"
         return status, ai, (time.perf_counter() - started) * 1000
 
-    def analyse(device: Device, capture_id: str, trigger: str,
-                body: bytes) -> tuple[CaptureRow, Future | None, str | None]:
-        """The photo is kept for PHOTO_KEEP_DAYS (the Field Log shows it), then deleted; what was learned stays."""
+    def analyse(device: Device, capture_id: str, trigger: str, body: bytes,
+                age: timedelta = timedelta(0)) -> tuple[CaptureRow, Future | None, str | None]:
+        """The photo is kept for PHOTO_KEEP_DAYS (the Field Log shows it), then deleted; what was learned stays.
+        `age`: how long before the upload the rover took it (a backlog sent after losing signal)."""
         started = time.perf_counter()
-        img = decode(body, settings.min_side)  # reject a bad image before anything is written
+        # Reject a bad image before anything is written. The JPEG decodes at reduced scale (VGA -> 320 x 240):
+        # everything below works at 224-320 px, and decoding every pixel was most of the request's CPU.
+        img = decode_small(body, settings.min_side)
         # Gemini makes the diagnosis, so it starts first: it doesn't wait for the upload, the insert and the reply.
         # The tomato model below still runs (~200 ms) as the instant backup for when Gemini is busy, down or limited.
         ai_job = (ai_pool.submit(ask_gemini, device.owner, body)
@@ -267,7 +283,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                 active = session_read.result()
             except StoreError as exc:  # the map is best-effort; the capture itself still counts
                 log.warning("scan session read failed: %s", exc)
-        observation = (observe(active, capture_id, clock(), img, ranked, rules, no_leaf=verdict == "no_leaf")
+        observation = (observe(active, capture_id, clock() - age, img, ranked, rules, no_leaf=verdict == "no_leaf")
                        if active is not None else None)
         upload.result()  # the row must not point at a photo that isn't there yet
         ai_status = "pending" if ai_job is not None else "skipped"
@@ -395,7 +411,8 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
     async def create_capture(request: Request, response: Response, background: BackgroundTasks,
                              device: Device = Depends(require_device),
                              x_capture_id: str | None = Header(default=None),
-                             x_trigger: str = Header(default="manual")) -> dict:
+                             x_trigger: str = Header(default="manual"),
+                             x_capture_age_ms: str | None = Header(default=None)) -> dict:
         body = await jpeg_body(request)
         try:
             capture_id = str(uuid.UUID(x_capture_id or ""))
@@ -404,6 +421,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         trigger = x_trigger.lower()
         if trigger not in ("manual", "patrol"):
             raise HTTPException(422, "X-Trigger must be manual or patrol")
+        age = capture_age(x_capture_age_ms)
         if not limiter.allow(device.id, clock()):
             raise HTTPException(429, "slow down")
         try:
@@ -413,7 +431,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                     raise HTTPException(409, "capture id belongs to another device")
                 response.status_code = 200
                 return capture_view(existing)
-            row, ai_job, crop = await run_in_threadpool(analyse, device, capture_id, trigger, body)
+            row, ai_job, crop = await run_in_threadpool(analyse, device, capture_id, trigger, body, age)
         except InvalidImage as exc:
             raise HTTPException(422, str(exc)) from exc
         except StoreError as exc:

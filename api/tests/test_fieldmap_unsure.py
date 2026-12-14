@@ -41,7 +41,8 @@ def test_plant_names_from_gemini_become_crops():
     assert pv.crop_from_name("Tomato plant") == "Tomato"
     assert pv.crop_from_name("Solanum lycopersicum (tomato)") == "Tomato"
     assert pv.crop_from_name("bell pepper") == "Pepper,_bell"
-    assert pv.crop_from_name("Chilli") is None
+    assert pv.crop_from_name("Chilli") == "Chilli"  # its own crop now (multicrop model), never bell pepper
+    assert pv.crop_from_name("Pineapple") is None  # not "apple"
 
 
 def test_display_names():

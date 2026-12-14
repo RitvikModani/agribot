@@ -1,0 +1,150 @@
+"""The multicrop model path: sidecar spec, calibrated probabilities, crop-aware unsure, fast decode."""
+from __future__ import annotations
+
+import io
+import json
+import pathlib
+import shutil
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from app.fieldmap import plantvillage as pv
+from app.fieldmap.unsure import FrameQuality, UnsureRules, condition_on_crop, judge_frame
+from app.inference import ModelSpec, OnnxClassifier, storage_key
+from app.preprocess import InvalidImage, decode_small, to_tensor
+
+FIX = pathlib.Path(__file__).parent / "fixtures"
+TINY = FIX / "tiny_multicrop.onnx"
+GOOD = FrameQuality(sharpness=500.0, brightness=120.0)
+
+
+def tensor(value: float) -> np.ndarray:
+    return np.full((1, 224, 224, 3), value, dtype=np.float32)  # in the [-1, 1] the API's to_tensor makes
+
+
+# ── model spec ──
+
+def test_spec_defaults_to_the_tomato_teachable_machine_model_without_a_sidecar(tmp_path):
+    spec = ModelSpec.for_model(tmp_path / "agribot_tomato_v1.onnx")
+    assert spec.input == "minus1_1" and spec.output == "probs" and len(spec.labels) == 10
+
+
+def test_spec_reads_the_sidecar_next_to_the_model():
+    spec = ModelSpec.for_model(TINY)
+    assert spec.labels[2] == "Chilli___healthy" and spec.input == "0_255" and spec.output == "logits"
+
+
+def test_spec_rejects_a_sidecar_with_an_unknown_input_scale(tmp_path):
+    shutil.copy(TINY, tmp_path / "m.onnx")
+    (tmp_path / "m.json").write_text(json.dumps({"labels": ["Tomato___healthy"], "input": "0_1"}))
+    with pytest.raises(ValueError):
+        ModelSpec.for_model(tmp_path / "m.onnx")
+
+
+# ── classifier ──
+
+def test_multicrop_classifier_rescales_input_and_softmaxes_logits():
+    clf = OnnxClassifier(TINY)
+    white = clf.predict(tensor(1.0))
+    black = clf.predict(tensor(-1.0))
+    assert white[0][0] == "Chilli___healthy"
+    assert black[0][0] == "healthy"  # tomato labels keep the short keys the dashboard knows
+    assert sum(p for _, p in white) == pytest.approx(1.0, abs=1e-5)
+    assert [p for _, p in white] == sorted((p for _, p in white), reverse=True)
+
+
+def test_temperature_above_one_softens_confidence(tmp_path):
+    shutil.copy(TINY, tmp_path / "m.onnx")
+    spec = json.loads((FIX / "tiny_multicrop.json").read_text())
+    (tmp_path / "m.json").write_text(json.dumps({**spec, "temperature": 3.0}))
+    sharp = OnnxClassifier(TINY).predict(tensor(-1.0))[0][1]
+    soft = OnnxClassifier(tmp_path / "m.onnx").predict(tensor(-1.0))[0][1]
+    assert soft < sharp
+
+
+def test_predict_batch_matches_single_predictions():
+    clf = OnnxClassifier(TINY)
+    batch = clf.predict_batch(np.concatenate([tensor(1.0), tensor(-1.0)]))
+    assert batch[0][0][0] == clf.predict(tensor(1.0))[0][0]
+    assert batch[1][0][0] == clf.predict(tensor(-1.0))[0][0]
+
+
+def test_storage_key_shortens_tomato_and_keeps_other_crops_whole():
+    assert storage_key("Tomato___Early_blight") == "early_blight"
+    assert storage_key("Chilli___Powdery_mildew") == "Chilli___Powdery_mildew"
+
+
+def test_to_plantvillage_takes_both_key_styles():
+    assert pv.to_plantvillage("early_blight") == "Tomato___Early_blight"
+    assert pv.to_plantvillage("Groundnut___Rust") == "Groundnut___Rust"
+
+
+def test_new_telangana_crops_have_disease_lists():
+    assert "Chilli___Leaf_curl_(mites_thrips)" in pv.diseases_of("Chilli")
+    assert pv.diseases_of("Cotton") == ["Cotton___Diseased"]
+    assert len(pv.diseases_of("Groundnut")) == 4
+    assert pv.crop_from_name("Capsicum annuum (chilli)") == "Chilli"
+    assert pv.crop_from_name("Gossypium hirsutum") == "Cotton"
+    assert pv.crop_from_name("groundnut") == "Groundnut"
+
+
+# ── crop-aware unsure ──
+
+RANKED = [("Chilli___healthy", 0.50), ("Tomato___Early_blight", 0.30), ("Tomato___healthy", 0.20)]
+
+
+def test_condition_on_crop_renormalises_within_the_season_crop():
+    crop_p, within = condition_on_crop(RANKED, "Tomato")
+    assert crop_p == pytest.approx(0.5)
+    assert within[0] == ("Tomato___Early_blight", pytest.approx(0.6))
+    assert [k for k, _ in within] == ["Tomato___Early_blight", "Tomato___healthy"]
+
+
+def test_low_crop_probability_is_wrong_crop_even_when_within_crop_is_confident():
+    rules = UnsureRules(min_crop_probability=0.6)
+    crop_p, within = condition_on_crop(RANKED, "Tomato")
+    assert judge_frame(within, GOOD, "Tomato", rules, crop_probability=crop_p).reason == "wrong_crop"
+
+
+def test_enough_crop_probability_lets_the_within_crop_answer_stand():
+    rules = UnsureRules(min_crop_probability=0.4, min_confidence=0.55, min_margin=0.1)
+    crop_p, within = condition_on_crop(RANKED, "Tomato")
+    result = judge_frame(within, GOOD, "Tomato", rules, crop_probability=crop_p)
+    assert result.outcome == "diseased" and result.label == "Tomato___Early_blight"
+
+
+# ── fast decode ──
+
+def jpeg(size=(640, 480), orientation: int | None = None) -> bytes:
+    img = Image.new("RGB", size, (60, 140, 50))
+    img.paste((200, 30, 30), (0, 0, size[0] // 4, size[1] // 4))  # red top-left corner shows orientation
+    buf = io.BytesIO()
+    exif = Image.Exif()
+    if orientation:
+        exif[0x0112] = orientation
+    img.save(buf, "JPEG", quality=85, exif=exif.tobytes())
+    return buf.getvalue()
+
+
+def test_decode_small_shrinks_vga_but_keeps_enough_pixels_for_model_and_quality():
+    img = decode_small(jpeg((640, 480)), min_side=96)
+    assert img.size == (320, 240)
+    assert to_tensor(img).shape == (1, 224, 224, 3)
+
+
+def test_decode_small_leaves_small_frames_alone():
+    assert decode_small(jpeg((400, 300)), min_side=96).size == (400, 300)
+
+
+def test_decode_small_checks_min_side_on_the_real_size():
+    with pytest.raises(InvalidImage):
+        decode_small(jpeg((90, 80)), min_side=96)
+    with pytest.raises(InvalidImage):
+        decode_small(b"not a jpeg", min_side=96)
+
+
+def test_decode_small_still_applies_exif_rotation():
+    img = decode_small(jpeg((640, 480), orientation=6), min_side=96)  # 6 = rotate 90 clockwise to display
+    assert img.size == (240, 320)
