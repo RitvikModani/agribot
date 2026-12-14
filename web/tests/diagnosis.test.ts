@@ -88,7 +88,7 @@ describe('reportFacts', () => {
       title: 'Early Blight', plant: null, status: 'Diseased', by: 'Backup tomato model · 90%', summary: null, source: 'model',
     })
     expect(reportFacts(capture({ verdict: 'no_leaf', leafFraction: 0.07 }))).toMatchObject({
-      title: 'No leaf in frame', status: 'No leaf', by: 'Backup tomato model', summary: 'Aim at a single tomato leaf, about 20 cm away.',
+      title: 'No leaf in frame', status: 'No leaf', by: 'Backup tomato model', summary: 'Aim at a single leaf, about 20 cm away.',
     })
     expect(reportFacts(capture({ verdict: 'uncertain', confidence: 0.55 }))).toMatchObject({
       status: 'Unsure',
