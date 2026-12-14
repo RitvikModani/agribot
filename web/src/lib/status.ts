@@ -38,7 +38,7 @@ export interface VerdictView {
 export function verdictView(c: { verdict: Verdict; label: LabelKey; confidence: number }): VerdictView {
   const name = LABEL_NAME[c.label]
   if (c.verdict === 'no_leaf') {
-    return { tone: 'none', headline: 'No leaf in frame', detail: 'Aim at a single tomato leaf, about 20 cm away.', showRemedy: false }
+    return { tone: 'none', headline: 'No leaf in frame', detail: 'Aim at a single leaf, about 20 cm away.', showRemedy: false }
   }
   if (c.verdict === 'uncertain') {
     // No disease name: on an unsure photo, or a crop whose names aren't proven yet (docs/SAFETY.md), a name
