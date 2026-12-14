@@ -355,3 +355,13 @@ def test_a_bad_capture_age_is_refused(fm, age):
     ready(fm)
     fm.clock.advance(4)
     assert capture_aged(fm, age).status_code == 422
+
+
+def test_capture_age_refuses_non_ascii_digits_with_422_not_500():
+    from fastapi import HTTPException
+
+    from app.main import capture_age
+    with pytest.raises(HTTPException) as err:
+        capture_age("²")  # str.isdigit() says yes, int() says no
+    assert err.value.status_code == 422
+    assert capture_age("1500").total_seconds() == 1.5

@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, Sprout, Trash2, X } from 'lucide-react'
 import type { Capture, DataSource } from '../data/types'
 import type { RoverModel } from '../hooks/useRover'
 import type { RegionModel } from '../hooks/useRegion'
-import { LABEL_NAME, REMEDY, REMEDY_FOOTER } from '../lib/labels'
+import { isHealthy, LABEL_NAME, REMEDY, REMEDY_FOOTER } from '../lib/labels'
 import { verdictView, type Tone } from '../lib/status'
 import { ConfidenceBlocks, Label, LeafMeter, Panel, ScanFrame, Top3, TruthLine, VerdictStamp, toneBlock, toneText, useImageUrl } from '../components/ui'
 import { Sprig } from '../components/verdeo'
@@ -225,11 +225,11 @@ function Entry({ capture, source, onOpen }: { capture: Capture; source: DataSour
   )
 }
 
-/** The tomato model's treatment: the answer when Gemini had none, a second opinion on tomatoes otherwise. */
+/** Our own model's treatment: the answer when Gemini had none, a second opinion otherwise. */
 function BackupRemedy({ capture }: { capture: Capture }) {
   const view = verdictView(capture)
   if (!view.showRemedy) return null
-  const healthy = capture.label === 'healthy'
+  const healthy = isHealthy(capture.label)
   return (
     <div className={`rounded-2xl p-3 ${healthy ? 'bg-sprout/20' : 'bg-terracotta/10'}`}>
       <Label className={healthy ? 'text-moss' : 'text-terracotta-ink'}>{healthy ? 'Care' : `Treatment · ${LABEL_NAME[capture.label]}`}</Label>

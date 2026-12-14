@@ -63,6 +63,13 @@ constexpr size_t BACKLOG_BYTES = 2500u * 1024u;
 constexpr uint32_t OFFLINE_PATROL_MS = 15u * 60u * 1000u;
 constexpr uint32_t BACKLOG_MAX_AGE_MS = 24u * 3600u * 1000u;  // the API refuses older
 constexpr uint32_t DRAIN_GAP_MS = 300;
+// After a failed backlog upload (429, 5xx, dropped connection) wait 4 s, 8 s, 16 s ... up to a minute, and give a
+// frame up after 8 tries so one the server keeps refusing doesn't hold back the rest for a day.
+constexpr uint8_t DRAIN_MAX_TRIES = 8;
+constexpr uint32_t DRAIN_BACKOFF_MAX_MS = 60000;
+// PSRAM also holds the camera's frame buffers (an HD RGB565 buffer on a GC2145 is 1.8 MB), the live view and
+// the software JPEG encoder. The backlog takes only what is left after this much.
+constexpr size_t BACKLOG_PSRAM_RESERVE = 768u * 1024u;
 
 Preferences prefs;
 WiFiClientSecure tls;
@@ -84,6 +91,7 @@ uint32_t lastStateOkMs = 0;  // last good /v1/device/state
 bool patrolWasOn = false;
 long patrolIntervalS = 10;
 uint32_t lastDrainMs = 0;
+uint32_t drainWaitMs = DRAIN_GAP_MS;
 bool softJpeg = false;  // sensor has no JPEG encoder (e.g. GC2145): capture RGB565, encode on the ESP32
 // Camera settings last applied (dashboard → Rover → Camera). 0 / false are the sensor's own defaults.
 int appliedExposure = 0;
@@ -561,7 +569,10 @@ void offlinePatrol() {
 
 // One backlog frame per call, oldest first, while the API answers.
 void drainBacklog() {
-  if (backlog.empty() || authRejected || WiFi.status() != WL_CONNECTED || millis() - lastDrainMs < DRAIN_GAP_MS) return;
+  if (backlog.empty() || authRejected || WiFi.status() != WL_CONNECTED || millis() - lastDrainMs < drainWaitMs) return;
+  // Only while check-ins are getting through: an unreachable API would block every try for the HTTP timeout,
+  // and the patrol and check-ins with it.
+  if (millis() - lastStateOkMs > 3 * POLL_MS) return;
   lastDrainMs = millis();
   const QueuedFrame* f = backlog.front();
   const uint32_t age = OfflineQueue<BACKLOG_FRAMES>::ageMs(*f, millis());
@@ -574,11 +585,25 @@ void drainBacklog() {
     authRejected = true;
     return;
   }
-  // Sent, or refused for good (4xx other than 429): either way it leaves. Otherwise it waits for the next try.
+  // Sent, or refused for good (4xx other than 429): either way it leaves.
   if (code == 200 || code == 201 || (code >= 400 && code < 500 && code != 429)) {
     backlog.pop();
+    drainWaitMs = DRAIN_GAP_MS;
     Serial.printf("[backlog] sent one (%d), %u left\n", code, (unsigned)backlog.size());
+    return;
   }
+  const uint8_t tries = backlog.failFront();
+  if (tries >= DRAIN_MAX_TRIES) {
+    backlog.pop();
+    drainWaitMs = DRAIN_GAP_MS;
+    Serial.printf("[backlog] gave up on one after %u tries (%d), %u left\n", (unsigned)tries, code,
+                  (unsigned)backlog.size());
+    return;
+  }
+  const uint32_t wait = 2000u << tries;
+  drainWaitMs = wait < DRAIN_BACKOFF_MAX_MS ? wait : DRAIN_BACKOFF_MAX_MS;
+  Serial.printf("[backlog] upload failed (%d), try %u, next in %u s\n", code, (unsigned)tries,
+                (unsigned)(drainWaitMs / 1000));
 }
 
 void watchWifi() {
@@ -589,10 +614,16 @@ void watchWifi() {
   if (wifiDownSinceMs == 0) {
     wifiDownSinceMs = millis();
     Serial.println("[wifi] lost — reconnecting");
-  } else if (millis() - wifiDownSinceMs > WIFI_REBOOT_MS && backlog.empty() &&
-             !(patrolWasOn && millis() - lastStateOkMs <= OFFLINE_PATROL_MS)) {  // a reboot would lose them
-    Serial.println("[wifi] down 60 s — rebooting");
-    ESP.restart();
+  } else {
+    const uint32_t down = millis() - wifiDownSinceMs;
+    // A reboot wipes PSRAM, so held frames and an offline patrol wait it out; after that a stuck Wi-Fi stack is
+    // worse than losing them.
+    const bool holding = !backlog.empty() || (patrolWasOn && millis() - lastStateOkMs <= OFFLINE_PATROL_MS);
+    if (down > WIFI_REBOOT_MS && (!holding || down > OFFLINE_PATROL_MS + WIFI_REBOOT_MS)) {
+      Serial.printf("[wifi] down %u s — rebooting (%u held frames lost)\n", (unsigned)(down / 1000),
+                    (unsigned)backlog.size());
+      ESP.restart();
+    }
   }
 }
 
@@ -758,6 +789,11 @@ void setup() {
 
   cameraLock = xSemaphoreCreateMutex();
   cameraReady = startCamera();
+  const size_t freePsram = ESP.getFreePsram();
+  const size_t room = freePsram > BACKLOG_PSRAM_RESERVE ? freePsram - BACKLOG_PSRAM_RESERVE : 0;
+  backlog.setMaxBytes(room < BACKLOG_BYTES ? room : BACKLOG_BYTES);
+  Serial.printf("[backlog] room for %u KB (%u KB PSRAM free after the camera)\n",
+                (unsigned)(backlog.maxBytes() / 1024), (unsigned)(freePsram / 1024));
   closeResetWindowIfDue();
   tls.setCACert(API_ROOT_CAS);
 

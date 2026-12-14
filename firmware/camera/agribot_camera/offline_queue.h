@@ -15,6 +15,7 @@ struct QueuedFrame {
   uint32_t takenMs = 0;
   char id[37] = {0};       // UUID text
   char trigger[8] = {0};   // "manual" or "patrol"
+  uint8_t tries = 0;       // failed uploads so far
 };
 
 template <size_t N>
@@ -26,11 +27,16 @@ class OfflineQueue {
   OfflineQueue(size_t maxBytes, Alloc alloc, Release release) : maxBytes_(maxBytes), alloc_(alloc), release_(release) {}
   ~OfflineQueue() { clear(); }
 
-  // Copies the JPEG. False when it can't be kept (bigger than the whole budget, or out of memory).
+  // Copies the JPEG. False when it can't be kept (bigger than the whole budget, or out of memory even with the
+  // queue emptied).
   bool push(const uint8_t* jpeg, size_t len, const char* id, const char* trigger, uint32_t takenMs) {
     if (len == 0 || len > maxBytes_) return false;
     while (count_ > 0 && (count_ == N || bytes_ + len > maxBytes_)) dropOldest();
     uint8_t* copy = static_cast<uint8_t*>(alloc_(len));
+    while (!copy && count_ > 0) {  // PSRAM is shared with the camera: make room from the oldest frames
+      dropOldest();
+      copy = static_cast<uint8_t*>(alloc_(len));
+    }
     if (!copy) return false;
     memcpy(copy, jpeg, len);
     QueuedFrame& f = slots_[(head_ + count_) % N];
@@ -47,6 +53,22 @@ class OfflineQueue {
   }
 
   const QueuedFrame* front() const { return count_ ? &slots_[head_] : nullptr; }
+
+  // The front frame failed to upload again; returns how many times it has now.
+  uint8_t failFront() {
+    if (!count_) return 0;
+    QueuedFrame& f = slots_[head_];
+    if (f.tries < 255) ++f.tries;
+    return f.tries;
+  }
+
+  // Change the byte budget (to what PSRAM really has free once the camera has its buffers); drops the oldest
+  // frames until the rest fit.
+  void setMaxBytes(size_t maxBytes) {
+    maxBytes_ = maxBytes;
+    while (count_ > 0 && bytes_ > maxBytes_) dropOldest();
+  }
+  size_t maxBytes() const { return maxBytes_; }
 
   void pop() {
     if (!count_) return;

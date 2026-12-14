@@ -6,9 +6,9 @@
 #include "../agribot_camera/offline_queue.h"
 
 static int live = 0;  // allocations not yet released
-static bool failNext = false;
+static int failAllocs = 0;  // the next N allocations fail, like a PSRAM the camera has filled
 static void* testAlloc(size_t n) {
-  if (failNext) { failNext = false; return nullptr; }
+  if (failAllocs > 0) { --failAllocs; return nullptr; }
   ++live;
   return malloc(n);
 }
@@ -40,12 +40,30 @@ int main() {
     assert(strcmp(q.front()->id, "id4") == 0);
     q.pop();
 
-    // Too big for the budget, or out of memory: refused, queue unchanged.
+    // Too big for the budget: refused, queue unchanged.
     assert(!q.push(buf, 1001, "huge", "patrol", 6000));
-    failNext = true;
-    assert(!q.push(buf, 50, "oom", "patrol", 6000));
     assert(q.size() == 1);
+    // Out of memory: the oldest frame makes room for the newest.
+    failAllocs = 1;
+    assert(q.push(buf, 50, "oom", "patrol", 6000));
+    assert(q.size() == 1 && q.dropped() == 4 && strcmp(q.front()->id, "oom") == 0);
+    // Out of memory with nothing left to drop: refused.
+    q.pop();
+    failAllocs = 1;
+    assert(!q.push(buf, 50, "oom2", "patrol", 6000) && q.empty());
     assert(!q.push(buf, 0, "empty", "patrol", 6000));
+
+    // Failed uploads are counted on the front frame.
+    assert(q.push(buf, 10, "retry", "patrol", 6000));
+    assert(q.failFront() == 1 && q.failFront() == 2 && q.front()->tries == 2);
+
+    // A smaller budget (what PSRAM really has free) drops the oldest frames until the rest fit.
+    assert(q.push(buf, 400, "a", "patrol", 6000) && q.push(buf, 400, "b", "patrol", 6000));
+    assert(q.size() == 3 && q.bytes() == 810);
+    q.setMaxBytes(500);
+    assert(q.size() == 1 && q.bytes() == 400 && strcmp(q.front()->id, "b") == 0 && q.maxBytes() == 500);
+    assert(!q.push(buf, 501, "over", "patrol", 6000));
+    q.setMaxBytes(1000);
 
     q.pop();
     assert(q.empty() && q.bytes() == 0);

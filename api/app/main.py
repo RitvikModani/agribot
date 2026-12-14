@@ -123,7 +123,8 @@ def capture_age(header: str | None) -> timedelta:
     so a backlog it queued while offline says how old each frame is, and the map places it where it was taken."""
     if header is None:
         return timedelta(0)
-    if not header.isdigit() or int(header) > MAX_CAPTURE_AGE.total_seconds() * 1000:
+    # ASCII digits only: str.isdigit() also accepts "²", which int() then refuses with a 500.
+    if not (header.isascii() and header.isdigit()) or int(header) > MAX_CAPTURE_AGE.total_seconds() * 1000:
         raise HTTPException(422, "X-Capture-Age-Ms must be 0 to 86400000")
     return timedelta(milliseconds=int(header))
 

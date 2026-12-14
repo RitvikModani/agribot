@@ -10,7 +10,7 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
 | Its confidence was the raw model output | Confidence is calibrated on held-out field photos, so "70% sure" means roughly 70% |
 | A chilli leaf in a tomato field got a tomato answer | The model is told the season's crop. It judges only that crop's diseases, and pins any frame it thinks is another crop as "wrong crop" |
 | Every frame was decoded at full size | The JPEG is decoded at reduced scale (VGA becomes 320 × 240) before anything else ([bench_pipeline.py](../api/scripts/bench_pipeline.py)) |
-| No signal meant no scan, and frames were lost | The camera keeps scanning for up to 15 minutes and holds up to 64 frames (2.5 MB) in PSRAM. It uploads them when signal returns, and the server places each frame where the rover was when it took it |
+| No signal meant no scan, and frames were lost | The camera keeps scanning for up to 15 minutes and holds up to 64 frames (2.5 MB, less on boards whose camera needs more PSRAM; the boot log says how much) in PSRAM. It uploads them when signal returns, and the server places each frame where the rover was when it took it |
 
 ## The day before
 
@@ -23,6 +23,7 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
 3. Pack spares: a second ESP32-CAM already flashed, jumper wires, tape and a spare HC-05.
 
 **Person B (phone and dashboard)**
+0. Once only, before the new API goes live: in Supabase's SQL Editor, run `supabase/migrations/0007_multicrop.sql` (after 0006). Without it the database refuses every chilli, cotton or groundnut answer and the new crops in Field setup.
 1. Wake the API by opening `/healthz`. It should show `"model_version": "multicrop-mnv3-v1"`.
 2. In the dashboard's Field setup, pick **this season's crop**. The crop decides which diseases the model looks for. If it's wrong, every frame gets pinned as "wrong crop".
 3. Get the farmer's written permission, in Telugu, for photos and their location. Say on it that the photos also go to Google (Gemini) for a second opinion.
@@ -34,7 +35,7 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
   - Grey "unsure" pins mark the plants a person has to look at.
   - Walk to each pin and look at the leaf, top and underside (thrips hide underneath).
   - Resolve the pin in the app.
-- **Losing signal is fine.** The camera keeps taking frames and holds the ones it can't send. When the hotspot is back, it sends one held frame every 0.3 s. Don't power off the camera until the backlog is empty: PSRAM is wiped when the power goes.
+- **Losing signal is fine.** The camera keeps taking frames and holds the ones it can't send. When the hotspot is back and the API answers, it sends one held frame every 0.3 s. If an upload fails it waits 4 s, then 8 s, up to a minute, and drops a frame after 8 failed tries so one bad frame can't hold back the rest. After 16 minutes with no Wi-Fi it reboots anyway and the held frames are lost. Don't power off the camera until the backlog is empty: PSRAM is wiped when the power goes.
 - If the rover stops (flat battery, stuck wheel), Person B notes the row and the time. The map lines its position up again at the next row end.
 
 ## Settings (API environment variables)

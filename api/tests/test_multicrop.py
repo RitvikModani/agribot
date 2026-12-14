@@ -191,3 +191,16 @@ def test_shipped_model_ranks_a_real_tomato_photo():
     assert ranked[0][0] == "late_blight"  # tomato is stored under the short key the dashboard already knows
     total, within = condition_on_crop([(pv.to_plantvillage(k), p) for k, p in ranked], "Tomato")
     assert total > 0.5 and within[0][0] == "Tomato___Late_blight"  # the field map's view of the same frame
+
+
+def test_database_accepts_every_label_and_crop_the_api_can_store():
+    """supabase/migrations/0007_multicrop.sql must allow what the API writes, or inserts fail with 503."""
+    import re
+    sql = (REPO / "supabase" / "migrations" / "0007_multicrop.sql").read_text()
+    pattern = re.search(r"label ~ '([^']+)'", sql).group(1)
+    tomato_keys = set(re.findall(r"'([a-z_]+)'", sql.split("or (char_length")[0].split("check (")[1]))
+    for label in ModelSpec.for_model(SHIPPED).labels + pv.ALL_LABELS:
+        key = storage_key(label)
+        assert key in tomato_keys or (len(key) <= 80 and re.fullmatch(pattern, key)), key
+    crops = set(re.findall(r"'([^']+)'", sql.split("seasons_crop_check check")[1]))
+    assert set(pv.CROPS) <= crops

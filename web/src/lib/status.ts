@@ -1,4 +1,4 @@
-import { LABEL_NAME, type LabelKey } from './labels'
+import { isHealthy, LABEL_NAME, type LabelKey } from './labels'
 
 // Check-ins are recorded every 5 s at best and pause while a photo uploads, so 10 s flapped to "offline".
 export const ONLINE_WINDOW_MS = 30_000
@@ -42,7 +42,7 @@ export function verdictView(c: { verdict: Verdict; label: LabelKey; confidence: 
   if (c.verdict === 'uncertain') {
     return { tone: 'uncertain', headline: 'Uncertain — retake', detail: `Best guess ${name} at ${pct(c.confidence)}. Too low to act on.`, showRemedy: false }
   }
-  if (c.label === 'healthy') {
+  if (isHealthy(c.label)) {
     return { tone: 'healthy', headline: 'Healthy', detail: `${pct(c.confidence)} confidence`, showRemedy: true }
   }
   return { tone: 'disease', headline: name, detail: `${pct(c.confidence)} confidence`, showRemedy: true }

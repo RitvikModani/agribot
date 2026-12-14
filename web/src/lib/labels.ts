@@ -26,6 +26,11 @@ function withFallback<T>(table: Record<LabelKey, T>, fallback: (label: string) =
 }
 
 /** "Chilli___Powdery_mildew" -> "Chilli: Powdery mildew". */
+/** Tomato stores 'healthy'; every other crop stores 'Crop___healthy'. */
+export function isHealthy(label: string): boolean {
+  return label === 'healthy' || label.endsWith('___healthy')
+}
+
 export function otherCropName(label: string): string {
   const [crop] = label.split('___')
   return label.includes('___') ? `${cropName(crop)}: ${diseaseName(label)}` : label
