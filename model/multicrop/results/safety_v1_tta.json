@@ -1,0 +1,538 @@
+{
+ "model": "agribot_multicrop_v1.onnx",
+ "tta": true,
+ "thresholds": 0.6,
+ "field_photos": 723,
+ "by_crop": {
+  "Chilli": {
+   "n": 90,
+   "healthy": 18,
+   "diseased": 72,
+   "sent_to_person": 20,
+   "false_alarm": 2,
+   "missed_disease": 0,
+   "wrong_disease": 6,
+   "right": 62,
+   "committed": 70,
+   "false_alarm_rate": 0.1111111111111111,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.08333333333333333,
+   "sent_to_person_rate": 0.2222222222222222,
+   "precision_when_committed": 0.8857142857142857
+  },
+  "Corn_(maize)": {
+   "n": 26,
+   "healthy": 0,
+   "diseased": 26,
+   "sent_to_person": 6,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 10,
+   "right": 10,
+   "committed": 20,
+   "false_alarm_rate": null,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.38461538461538464,
+   "sent_to_person_rate": 0.23076923076923078,
+   "precision_when_committed": 0.5
+  },
+  "Potato": {
+   "n": 16,
+   "healthy": 0,
+   "diseased": 16,
+   "sent_to_person": 4,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 6,
+   "right": 6,
+   "committed": 12,
+   "false_alarm_rate": null,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.375,
+   "sent_to_person_rate": 0.25,
+   "precision_when_committed": 0.5
+  },
+  "Soybean": {
+   "n": 8,
+   "healthy": 8,
+   "diseased": 0,
+   "sent_to_person": 3,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 5,
+   "committed": 5,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": null,
+   "wrong_disease_rate": null,
+   "sent_to_person_rate": 0.375,
+   "precision_when_committed": 1.0
+  },
+  "Tomato": {
+   "n": 69,
+   "healthy": 8,
+   "diseased": 61,
+   "sent_to_person": 38,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 7,
+   "right": 24,
+   "committed": 31,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.11475409836065574,
+   "sent_to_person_rate": 0.5507246376811594,
+   "precision_when_committed": 0.7741935483870968
+  },
+  "Cotton": {
+   "n": 342,
+   "healthy": 178,
+   "diseased": 164,
+   "sent_to_person": 3,
+   "false_alarm": 1,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 338,
+   "committed": 339,
+   "false_alarm_rate": 0.0056179775280898875,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 0.008771929824561403,
+   "precision_when_committed": 0.9970501474926253
+  },
+  "Groundnut": {
+   "n": 172,
+   "healthy": 60,
+   "diseased": 112,
+   "sent_to_person": 1,
+   "false_alarm": 0,
+   "missed_disease": 2,
+   "wrong_disease": 2,
+   "right": 167,
+   "committed": 171,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.017857142857142856,
+   "wrong_disease_rate": 0.017857142857142856,
+   "sent_to_person_rate": 0.005813953488372093,
+   "precision_when_committed": 0.9766081871345029
+  }
+ },
+ "by_label": {
+  "Chilli___healthy": {
+   "n": 18,
+   "right": 8,
+   "sent_to_person": 8,
+   "wrong": {
+    "Chilli___Cercospora_leaf_spot": 1,
+    "Chilli___Leaf_curl_(mites_thrips)": 1
+   }
+  },
+  "Chilli___Bacterial_spot": {
+   "n": 9,
+   "right": 3,
+   "sent_to_person": 5,
+   "wrong": {
+    "Chilli___Cercospora_leaf_spot": 1
+   }
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+   "n": 4,
+   "right": 0,
+   "sent_to_person": 1,
+   "wrong": {
+    "Corn_(maize)___Northern_Leaf_Blight": 3
+   }
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+   "n": 12,
+   "right": 3,
+   "sent_to_person": 4,
+   "wrong": {
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": 5
+   }
+  },
+  "Corn_(maize)___Common_rust_": {
+   "n": 10,
+   "right": 7,
+   "sent_to_person": 1,
+   "wrong": {
+    "Corn_(maize)___Northern_Leaf_Blight": 1,
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": 1
+   }
+  },
+  "Potato___Early_blight": {
+   "n": 8,
+   "right": 3,
+   "sent_to_person": 1,
+   "wrong": {
+    "Potato___Late_blight": 4
+   }
+  },
+  "Potato___Late_blight": {
+   "n": 8,
+   "right": 3,
+   "sent_to_person": 3,
+   "wrong": {
+    "Potato___Early_blight": 2
+   }
+  },
+  "Soybean___healthy": {
+   "n": 8,
+   "right": 5,
+   "sent_to_person": 3,
+   "wrong": {}
+  },
+  "Tomato___Early_blight": {
+   "n": 9,
+   "right": 5,
+   "sent_to_person": 4,
+   "wrong": {}
+  },
+  "Tomato___Septoria_leaf_spot": {
+   "n": 11,
+   "right": 5,
+   "sent_to_person": 4,
+   "wrong": {
+    "Tomato___Bacterial_spot": 1,
+    "Tomato___Early_blight": 1
+   }
+  },
+  "Tomato___healthy": {
+   "n": 8,
+   "right": 2,
+   "sent_to_person": 6,
+   "wrong": {}
+  },
+  "Tomato___Bacterial_spot": {
+   "n": 9,
+   "right": 1,
+   "sent_to_person": 4,
+   "wrong": {
+    "Tomato___Septoria_leaf_spot": 3,
+    "Tomato___Late_blight": 1
+   }
+  },
+  "Tomato___Late_blight": {
+   "n": 10,
+   "right": 7,
+   "sent_to_person": 2,
+   "wrong": {
+    "Tomato___Early_blight": 1
+   }
+  },
+  "Tomato___Tomato_mosaic_virus": {
+   "n": 10,
+   "right": 1,
+   "sent_to_person": 9,
+   "wrong": {}
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+   "n": 6,
+   "right": 2,
+   "sent_to_person": 4,
+   "wrong": {}
+  },
+  "Tomato___Leaf_Mold": {
+   "n": 6,
+   "right": 1,
+   "sent_to_person": 5,
+   "wrong": {}
+  },
+  "Chilli___Cercospora_leaf_spot": {
+   "n": 19,
+   "right": 16,
+   "sent_to_person": 2,
+   "wrong": {
+    "Chilli___Leaf_curl_(mites_thrips)": 1
+   }
+  },
+  "Chilli___Leaf_curl_(mites_thrips)": {
+   "n": 16,
+   "right": 12,
+   "sent_to_person": 2,
+   "wrong": {
+    "Chilli___Cercospora_leaf_spot": 1,
+    "Chilli___Nutrient_deficiency": 1
+   }
+  },
+  "Chilli___Nutrient_deficiency": {
+   "n": 11,
+   "right": 7,
+   "sent_to_person": 2,
+   "wrong": {
+    "Chilli___Leaf_curl_(mites_thrips)": 1,
+    "Chilli___Cercospora_leaf_spot": 1
+   }
+  },
+  "Chilli___Powdery_mildew": {
+   "n": 17,
+   "right": 16,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Cotton___Diseased": {
+   "n": 164,
+   "right": 163,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Cotton___healthy": {
+   "n": 178,
+   "right": 175,
+   "sent_to_person": 2,
+   "wrong": {
+    "Cotton___Diseased": 1
+   }
+  },
+  "Groundnut___Alternaria_leaf_spot": {
+   "n": 45,
+   "right": 43,
+   "sent_to_person": 0,
+   "wrong": {
+    "Groundnut___Leaf_spot_(early_and_late)": 2
+   }
+  },
+  "Groundnut___healthy": {
+   "n": 60,
+   "right": 60,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Groundnut___Leaf_spot_(early_and_late)": {
+   "n": 45,
+   "right": 44,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Groundnut___Rosette": {
+   "n": 10,
+   "right": 8,
+   "sent_to_person": 0,
+   "wrong": {
+    "Groundnut___healthy": 2
+   }
+  },
+  "Groundnut___Rust": {
+   "n": 12,
+   "right": 12,
+   "sent_to_person": 0,
+   "wrong": {}
+  }
+ },
+ "worst_mistakes": [
+  {
+   "true": "Potato___Late_blight",
+   "said": "Potato___Early_blight",
+   "confidence": 0.989,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Chilli___Bacterial_spot",
+   "said": "Chilli___Cercospora_leaf_spot",
+   "confidence": 0.978,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+   "said": "Corn_(maize)___Northern_Leaf_Blight",
+   "confidence": 0.951,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Chilli___healthy",
+   "said": "Chilli___Leaf_curl_(mites_thrips)",
+   "confidence": 0.95,
+   "kind": "false_alarm",
+   "source": "chilli"
+  },
+  {
+   "true": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+   "said": "Corn_(maize)___Northern_Leaf_Blight",
+   "confidence": 0.944,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Chilli___Leaf_curl_(mites_thrips)",
+   "said": "Chilli___Cercospora_leaf_spot",
+   "confidence": 0.913,
+   "kind": "wrong_disease",
+   "source": "chilli"
+  },
+  {
+   "true": "Potato___Early_blight",
+   "said": "Potato___Late_blight",
+   "confidence": 0.901,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Corn_(maize)___Northern_Leaf_Blight",
+   "said": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+   "confidence": 0.851,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Potato___Early_blight",
+   "said": "Potato___Late_blight",
+   "confidence": 0.844,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Cotton___healthy",
+   "said": "Cotton___Diseased",
+   "confidence": 0.844,
+   "kind": "false_alarm",
+   "source": "cotton"
+  },
+  {
+   "true": "Groundnut___Alternaria_leaf_spot",
+   "said": "Groundnut___Leaf_spot_(early_and_late)",
+   "confidence": 0.844,
+   "kind": "wrong_disease",
+   "source": "groundnut"
+  },
+  {
+   "true": "Chilli___Leaf_curl_(mites_thrips)",
+   "said": "Chilli___Nutrient_deficiency",
+   "confidence": 0.829,
+   "kind": "wrong_disease",
+   "source": "chilli"
+  },
+  {
+   "true": "Groundnut___Alternaria_leaf_spot",
+   "said": "Groundnut___Leaf_spot_(early_and_late)",
+   "confidence": 0.821,
+   "kind": "wrong_disease",
+   "source": "groundnut"
+  },
+  {
+   "true": "Potato___Early_blight",
+   "said": "Potato___Late_blight",
+   "confidence": 0.8,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Tomato___Septoria_leaf_spot",
+   "said": "Tomato___Early_blight",
+   "confidence": 0.789,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Corn_(maize)___Northern_Leaf_Blight",
+   "said": "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot",
+   "confidence": 0.773,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Tomato___Late_blight",
+   "said": "Tomato___Early_blight",
+   "confidence": 0.773,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Chilli___Nutrient_deficiency",
+   "said": "Chilli___Leaf_curl_(mites_thrips)",
+   "confidence": 0.747,
+   "kind": "wrong_disease",
+   "source": "chilli"
+  },
+  {
+   "true": "Tomato___Bacterial_spot",
+   "said": "Tomato___Septoria_leaf_spot",
+   "confidence": 0.736,
+   "kind": "wrong_disease",
+   "source": "plantdoc"
+  },
+  {
+   "true": "Chilli___Nutrient_deficiency",
+   "said": "Chilli___Cercospora_leaf_spot",
+   "confidence": 0.732,
+   "kind": "wrong_disease",
+   "source": "chilli"
+  }
+ ],
+ "other_plants": {
+  "Chilli": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 6,
+   "sent_to_person": 68,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Tomato": {
+   "n": 74,
+   "given_a_disease_name": 10,
+   "called_healthy_crop": 9,
+   "sent_to_person": 55,
+   "given_a_disease_name_rate": 0.13513513513513514
+  },
+  "Corn_(maize)": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Groundnut": {
+   "n": 74,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 0,
+   "sent_to_person": 73,
+   "given_a_disease_name_rate": 0.013513513513513514
+  },
+  "Cotton": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 3,
+   "sent_to_person": 71,
+   "given_a_disease_name_rate": 0.0
+  }
+ },
+ "unseen_plants": {
+  "Chilli": {
+   "n": 332,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 2,
+   "sent_to_person": 329,
+   "given_a_disease_name_rate": 0.0030120481927710845
+  },
+  "Tomato": {
+   "n": 332,
+   "given_a_disease_name": 3,
+   "called_healthy_crop": 139,
+   "sent_to_person": 190,
+   "given_a_disease_name_rate": 0.009036144578313253
+  },
+  "Corn_(maize)": {
+   "n": 332,
+   "given_a_disease_name": 2,
+   "called_healthy_crop": 0,
+   "sent_to_person": 330,
+   "given_a_disease_name_rate": 0.006024096385542169
+  },
+  "Groundnut": {
+   "n": 332,
+   "given_a_disease_name": 6,
+   "called_healthy_crop": 0,
+   "sent_to_person": 326,
+   "given_a_disease_name_rate": 0.018072289156626505
+  },
+  "Cotton": {
+   "n": 332,
+   "given_a_disease_name": 2,
+   "called_healthy_crop": 2,
+   "sent_to_person": 328,
+   "given_a_disease_name_rate": 0.006024096385542169
+  }
+ }
+}

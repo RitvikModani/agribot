@@ -52,14 +52,39 @@ given another disease's name. Rates are out of the photos of that kind; "sent to
   Switched off for farmers.
 - Chilli: 2 of 18 healthy leaves (11%) were called diseased, one at 96% (leaf curl). It passes the bar only just.
   Treat chilli names as "probably", and keep the person-checks-every-flag rule in the pilot.
-- Other plants (weeds, border crops): standing in with field photos of plants AgriBot doesn't know, 1 in 100 got a
-  chilli or groundnut disease name, 0 in 100 a cotton one. The "not a crop AgriBot knows" class (model v2) is there
-  to push this lower.
+- Other plants (weeds, border crops): on 332 photos of plants no model version was ever trained on (blueberry,
+  raspberry, strawberry, PlantDoc), v1 gave a groundnut disease name to 7 (2.1%), a cotton or maize one to 2 each, a
+  chilli one to 1. See "Model v2 was trained and not shipped" below.
 
 **Same-source caveat.** The cotton, groundnut and chilli test photos come from the same collections as the training
 photos (different images, same cameras, fields and people). Real field photos from a rover will be harder. So the
 gate is provisional: it must be re-measured on pilot photos taken by the rover, checked by a person, before it is
 trusted. Until then, a person checks every flag (DEPLOYMENT-CHECKLIST.md).
+
+### Model v2 was trained and not shipped
+
+v2 (`multicrop-mnv3-v2`) adds a "not a crop AgriBot knows" class, trained on apple, cherry, grape, orange, peach and
+squash photos, plus blur, shadow, glare and colour-cast augmentation. Same test photos, same rules, threshold 0.6:
+
+| | v1 (shipped) | v2 |
+|---|---|---|
+| Chilli committed answers right (Wilson low) | 60 of 68 (0.785) | 58 of 69 (**0.737**, below the bar) |
+| Chilli healthy leaves called diseased | 2 of 18 | 3 of 18 |
+| Cotton diseased leaves called healthy | 1 of 164 | **4 of 164** |
+| Groundnut wrong or missed disease | 2 of 112 | 2 of 112 |
+| Unseen plants given a groundnut disease name | 7 of 332 | 3 of 332 |
+| Unseen plants given any chilli or cotton name | 3 of 332 | 0 of 332 |
+| Held-out unknown plants recognised as unknown | n/a | 98% |
+
+v2 is clearly better at saying "that is not a crop I know", and worse where it matters most: it would lose chilli
+disease names under the bar, and it misses more cotton disease (a miss means the farmer does nothing). The rule was
+to ship v2 only if it was at least as safe as v1 on every crop that names diseases. It isn't, so v1 stays. The
+differences are a few photos each, so neither model is proven better on chilli; the bar decides. Flip
+test-time augmentation (averaging with a mirrored photo) was also measured on both and changed no decision.
+
+Next try: keep v1 for the diagnosis and use v2 only as a weed filter (if v2 says "not a crop", the photo goes to a
+person). That costs a second model per photo and needs its own measurement before it ships. Numbers:
+`model/multicrop/results/`.
 
 ## 3. Unsure means unsure
 

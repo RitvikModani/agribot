@@ -75,3 +75,10 @@ Preprocessing got 2.8x faster. That paid for most of a model that is 5x bigger a
 - 300 to 500 chilli field photos labelled by the KVK. More architecture won't help as much (see [DATA.md](DATA.md)).
 - A red gram image set. There are no red gram labels yet.
 - Splitting chilli leaf curl into thrips (leaves curl upward) and mites (leaves curl downward), because farmers spray differently for each.
+
+## v2 (Other class) was trained and not shipped
+
+`multicrop-mnv3-v2` recognises 98% of held-out unknown plants as unknown and cuts disease names on never-seen plants
+by more than half, but its chilli precision falls below the naming bar (Wilson low 0.737) and it misses 4 of 164
+diseased cotton leaves against v1's 1. v1 stays. Full comparison: `docs/SAFETY.md`; raw numbers:
+`model/multicrop/results/` (`safety_eval.py` with and without `--tta`, and `finalize.py --name agribot_multicrop_v2`).
