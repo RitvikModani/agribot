@@ -14,7 +14,7 @@ import { REMEDY } from '../lib/labels'
 import { captureSteps } from '../lib/steps'
 import { liveVideoUrl } from '../lib/camera'
 import { missingPhoto } from '../lib/photos'
-import { captureRequestStatus, isOnline, relativeTime, verdictView, type RequestStatus } from '../lib/status'
+import { captureRequestStatus, isOnline, relativeTime, teluguHeadline, verdictView, type RequestStatus } from '../lib/status'
 import {
   ConfidenceBlocks,
   Label,
@@ -67,7 +67,7 @@ export function Live({
   const request = captureRequestStatus(rover.state.captureRequestedAt, now)
   // The stamp shows Gemini's headline, "Reading the plant…" while it works, and the backup tomato check only if Gemini can't answer.
   const lead = latest ? headline(latest, now) : null
-  const view = latest && lead ? { ...verdictView(latest), tone: lead.tone, headline: lead.text } : null
+  const view = latest && lead ? { ...verdictView(latest), tone: lead.tone, headline: lead.text, headlineTe: teluguHeadline(lead.tone, (latest.label as string) === 'Other___unknown_plant' && lead.tone === 'uncertain') } : null
   const revoked = rover.device.revokedAt !== null
   const hour = new Date(now).getHours()
   const partOfDay = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'

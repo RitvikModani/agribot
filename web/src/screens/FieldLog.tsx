@@ -4,7 +4,7 @@ import type { Capture, DataSource } from '../data/types'
 import type { RoverModel } from '../hooks/useRover'
 import type { RegionModel } from '../hooks/useRegion'
 import { isHealthy, LABEL_NAME, REMEDY, REMEDY_FOOTER } from '../lib/labels'
-import { verdictView, type Tone } from '../lib/status'
+import { teluguHeadline, verdictView, type Tone } from '../lib/status'
 import { ConfidenceBlocks, Label, LeafMeter, Panel, ScanFrame, Top3, TruthLine, VerdictStamp, toneBlock, toneText, useImageUrl } from '../components/ui'
 import { Sprig } from '../components/verdeo'
 import { AiFindings, AiNote, BoxOverlay, FindingList } from '../components/aiView'
@@ -283,7 +283,7 @@ function Detail({
         <ScanFrame src={src} alt={lead.text} scanning={false} empty={capture.imagePath ? undefined : missingPhoto(capture.createdAt).long}>
           {capture.imagePath && <BoxOverlay capture={capture} />}
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <VerdictStamp view={{ ...view, tone: lead.tone, headline: lead.text }} id={capture.id} createdAt={capture.createdAt} />
+            <VerdictStamp view={{ ...view, tone: lead.tone, headline: lead.text, headlineTe: teluguHeadline(lead.tone, (capture.label as string) === 'Other___unknown_plant' && lead.tone === 'uncertain') }} id={capture.id} createdAt={capture.createdAt} />
           </div>
         </ScanFrame>
         <Panel className="space-y-5">

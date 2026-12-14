@@ -139,6 +139,9 @@ export function VerdictStamp({ view, id, createdAt }: { view: VerdictView; id: s
           Specimen {id.slice(0, 4)} · {clockTime(createdAt).slice(0, 5)}
         </div>
         <div className="display text-[clamp(1.7rem,7.5vw,3.2rem)] font-semibold leading-[0.98]">{view.headline}</div>
+        <div lang="te" className="mt-1 text-[clamp(1rem,4.5vw,1.4rem)] font-semibold leading-snug">
+          {view.headlineTe}
+        </div>
       </div>
     </div>
   )

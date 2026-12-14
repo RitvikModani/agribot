@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LABELS, LABEL_NAME, REMEDY } from '../src/lib/labels'
-import { captureRequestStatus, confidenceBlocks, isOnline, relativeTime, verdictView } from '../src/lib/status'
+import { captureRequestStatus, confidenceBlocks, isOnline, relativeTime, teluguHeadline, verdictView } from '../src/lib/status'
 
 const NOW = Date.parse('2026-11-01T09:00:00Z')
 const ago = (s: number) => new Date(NOW - s * 1000).toISOString()
@@ -49,6 +49,25 @@ describe('verdictView', () => {
     expect(verdictView({ verdict: 'confident', label: 'healthy', confidence: 0.99 }).tone).toBe('healthy')
     const d = verdictView({ verdict: 'confident', label: 'target_spot', confidence: 0.9 })
     expect(d).toMatchObject({ tone: 'disease', headline: 'Target Spot', showRemedy: true })
+  })
+})
+
+describe('verdictView in Telugu', () => {
+  const te = (verdict: 'confident' | 'uncertain' | 'no_leaf', label: string) =>
+    verdictView({ verdict, label: label as never, confidence: 0.9 }).headlineTe
+
+  it('gives every verdict a Telugu line, and every disease one sends the farmer to the KVK', () => {
+    expect(te('confident', 'healthy')).toBe('ఆరోగ్యంగా కనిపిస్తోంది')
+    expect(te('confident', 'early_blight')).toBe('జబ్బు ఉండవచ్చు: ఆకును KVKకి చూపించండి')
+    expect(te('uncertain', 'early_blight')).toBe('ఖచ్చితంగా తెలియదు: ఆకును KVKకి చూపించండి')
+    expect(te('uncertain', 'Other___unknown_plant')).toBe('ఈ మొక్క అగ్రిబాట్‌కు తెలియదు')
+    expect(te('no_leaf', 'healthy')).toBe('ఫోటోలో ఆకు లేదు')
+  })
+
+  it('follows the tone a screen settles on, so the AI view and the Telugu line agree', () => {
+    expect(teluguHeadline('disease')).toBe(te('confident', 'early_blight'))
+    expect(teluguHeadline('healthy')).toBe(te('confident', 'healthy'))
+    expect(teluguHeadline('uncertain')).toBe(te('uncertain', 'early_blight'))
   })
 })
 

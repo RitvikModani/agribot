@@ -31,32 +31,49 @@ export function confidenceBlocks(confidence: number, total = 10): number {
 export interface VerdictView {
   tone: Tone
   headline: string
+  /** The same verdict in Telugu, shown under the headline. Never a disease name: those aren't checked in Telugu yet. */
+  headlineTe: string
   detail: string
   showRemedy: boolean
+}
+
+const TE = {
+  none: 'ఫోటోలో ఆకు లేదు',
+  other: 'ఈ మొక్క అగ్రిబాట్‌కు తెలియదు',
+  uncertain: 'ఖచ్చితంగా తెలియదు: ఆకును KVKకి చూపించండి',
+  healthy: 'ఆరోగ్యంగా కనిపిస్తోంది',
+  disease: 'జబ్బు ఉండవచ్చు: ఆకును KVKకి చూపించండి',
+} as const
+
+/** The Telugu line for a tone. Screens that let the AI's view set the tone use this so the two never disagree. */
+export function teluguHeadline(tone: Tone, notACrop = false): string {
+  if (notACrop) return TE.other
+  return tone === 'none' ? TE.none : TE[tone]
 }
 
 export function verdictView(c: { verdict: Verdict; label: LabelKey; confidence: number }): VerdictView {
   const name = LABEL_NAME[c.label]
   if (c.verdict === 'no_leaf') {
-    return { tone: 'none', headline: 'No leaf in frame', detail: 'Aim at a single leaf, about 20 cm away.', showRemedy: false }
+    return { tone: 'none', headline: 'No leaf in frame', headlineTe: TE.none, detail: 'Aim at a single leaf, about 20 cm away.', showRemedy: false }
   }
   if (c.verdict === 'uncertain') {
     // No disease name: on an unsure photo, or a crop whose names aren't proven yet (docs/SAFETY.md), a name
     // would be acted on. A person who looks at the photo decides.
     if ((c.label as string) === 'Other___unknown_plant') {
-      return { tone: 'uncertain', headline: 'Not a crop AgriBot knows', detail: 'Retake on a leaf of the crop from about 20 cm.', showRemedy: false }
+      return { tone: 'uncertain', headline: 'Not a crop AgriBot knows', headlineTe: TE.other, detail: 'Retake on a leaf of the crop from about 20 cm.', showRemedy: false }
     }
     return {
       tone: 'uncertain',
       headline: 'Not sure: get it checked',
+      headlineTe: TE.uncertain,
       detail: `AgriBot is not sure enough to name this (${pct(c.confidence)}). Retake from about 20 cm, or ${KVK_LINE.en.charAt(0).toLowerCase()}${KVK_LINE.en.slice(1)}`,
       showRemedy: false,
     }
   }
   if (isHealthy(c.label)) {
-    return { tone: 'healthy', headline: 'Healthy', detail: `${pct(c.confidence)} confidence`, showRemedy: true }
+    return { tone: 'healthy', headline: 'Healthy', headlineTe: TE.healthy, detail: `${pct(c.confidence)} confidence`, showRemedy: true }
   }
-  return { tone: 'disease', headline: name, detail: `${pct(c.confidence)} confidence`, showRemedy: true }
+  return { tone: 'disease', headline: name, headlineTe: TE.disease, detail: `${pct(c.confidence)} confidence`, showRemedy: true }
 }
 
 export function relativeTime(iso: string | null, now: number): string {
