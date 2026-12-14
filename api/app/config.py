@@ -20,8 +20,8 @@ def _utc(value: str) -> datetime:
 class Settings:
     supabase_url: str = ""
     supabase_service_role_key: str = ""
-    model_path: str = "model/agribot_tomato_v1.onnx"
-    model_version: str = "tomato-tm-v1"
+    model_path: str = "model/agribot_multicrop_v1.onnx"  # rollback: model/agribot_tomato_v1.onnx
+    model_version: str = "multicrop-mnv3-v1"  # rollback: tomato-tm-v1
     low_confidence: float = 0.6
     min_leaf_fraction: float = 0.10
     max_upload_bytes: int = 2 * 1024 * 1024

@@ -1,6 +1,7 @@
 """The multicrop model path: sidecar spec, calibrated probabilities, crop-aware unsure, fast decode."""
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import pathlib
@@ -10,6 +11,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from app.config import Settings
 from app.fieldmap import plantvillage as pv
 from app.fieldmap.unsure import FrameQuality, UnsureRules, condition_on_crop, judge_frame
 from app.inference import ModelSpec, OnnxClassifier, storage_key
@@ -148,3 +150,44 @@ def test_decode_small_checks_min_side_on_the_real_size():
 def test_decode_small_still_applies_exif_rotation():
     img = decode_small(jpeg((640, 480), orientation=6), min_side=96)  # 6 = rotate 90 clockwise to display
     assert img.size == (240, 320)
+
+
+# The shipped multicrop model ------------------------------------------------------------------------------------
+
+API_DIR = pathlib.Path(__file__).resolve().parents[1]
+REPO = API_DIR.parent
+SHIPPED = API_DIR / "model" / "agribot_multicrop_v1.onnx"
+
+
+def test_api_multicrop_model_is_the_finalized_model():
+    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
+    for name in ("agribot_multicrop_v1.onnx", "agribot_multicrop_v1.json"):
+        assert digest(API_DIR / "model" / name) == digest(REPO / "model" / name)
+
+
+def test_default_settings_load_the_multicrop_model():
+    assert Settings().model_path == "model/agribot_multicrop_v1.onnx"
+    assert (API_DIR / Settings().model_path).exists()
+    spec = ModelSpec.for_model(SHIPPED)
+    assert spec.version == Settings().model_version == "multicrop-mnv3-v1"
+    assert spec.input == "0_255" and spec.output == "logits" and spec.temperature > 0
+
+
+def test_every_shipped_label_is_a_known_crop_and_disease():
+    spec = ModelSpec.for_model(SHIPPED)
+    assert len(spec.labels) == 31
+    for label in spec.labels:
+        assert pv.crop_of(label) is not None, label
+        assert label in pv.ALL_LABELS, label
+    assert {pv.crop_of(label) for label in spec.labels} == {
+        "Chilli", "Corn_(maize)", "Cotton", "Groundnut", "Potato", "Soybean", "Tomato"}
+
+
+def test_shipped_model_ranks_a_real_tomato_photo():
+    fixture = next(p for p in (REPO / "model" / "fixtures" / "late_blight").iterdir() if p.suffix.lower() == ".jpg")
+    ranked = OnnxClassifier(SHIPPED, threads=1).predict(to_tensor(decode_small(fixture.read_bytes(), 96)))
+    probs = [p for _, p in ranked]
+    assert len(ranked) == 31 and probs == sorted(probs, reverse=True) and abs(sum(probs) - 1) < 1e-4
+    assert ranked[0][0] == "late_blight"  # tomato is stored under the short key the dashboard already knows
+    total, within = condition_on_crop([(pv.to_plantvillage(k), p) for k, p in ranked], "Tomato")
+    assert total > 0.5 and within[0][0] == "Tomato___Late_blight"  # the field map's view of the same frame
