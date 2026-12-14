@@ -19,33 +19,33 @@ describe('captureSteps', () => {
     expect(states(captureSteps('idle', reading, Date.parse(taken) + 5_000))).toEqual(['done', 'active', 'todo', 'todo'])
     expect(states(captureSteps('idle', reading, Date.parse(taken) + 61_000))).toEqual(['done', 'done', 'active', 'active'])
   })
-  it('opens Treat and Buy for a confident disease', () => {
+  it('opens Treat and Ask KVK for a confident disease', () => {
     expect(states(captureSteps('idle', sick))).toEqual(['done', 'done', 'active', 'active'])
   })
-  it('mutes Treat and Buy for a healthy leaf', () => {
+  it('mutes Treat and Ask KVK for a healthy leaf', () => {
     const s = captureSteps('idle', { verdict: 'confident', label: 'healthy', confidence: 0.95 })
     expect(states(s)).toEqual(['done', 'done', 'muted', 'muted'])
     expect(s[2].note).toBe('Nothing to treat')
   })
-  it('asks for a retake when unsure or when there is no leaf', () => {
-    for (const verdict of ['uncertain', 'no_leaf'] as const) {
-      const s = captureSteps('idle', { verdict, label: 'late_blight', confidence: 0.4 })
-      expect(states(s)).toEqual(['done', 'done', 'muted', 'muted'])
-      expect(s[3].note).toBe('Retake')
-    }
+  it('asks for a retake when there is no leaf', () => {
+    const s = captureSteps('idle', { verdict: 'no_leaf', label: 'late_blight', confidence: 0.4 })
+    expect(states(s)).toEqual(['done', 'done', 'muted', 'muted'])
+    expect(s[3].note).toBe('Retake')
+  })
+  it('sends an unsure photo to a person, not to treatment', () => {
+    const s = captureSteps('idle', { verdict: 'uncertain', label: 'late_blight', confidence: 0.4 })
+    expect(states(s)).toEqual(['done', 'done', 'muted', 'active'])
+    expect(s[2].note).toBe('Not sure yet')
   })
   it('follows the whole-plant diagnosis once Gemini is done', () => {
     const base = { verdict: 'confident' as const, label: 'healthy' as const, confidence: 0.9, aiStatus: 'done' as const }
     const dx = { plant_present: true, common_name: 'Chilli', scientific_name: '', health: 'diseased' as const, summary: '' }
-    const curl = { problem: 'Leaf curl', kind: 'disease' as const, severity: 'severe' as const, box_2d: null, advice: 'Spray.', active_ingredient: 'imidacloprid' }
+    const curl = { problem: 'Leaf curl', kind: 'disease' as const, severity: 'severe' as const, box_2d: null, advice: 'Remove curled leaves.' }
     expect(states(captureSteps('idle', { ...base, ai: { ...dx, findings: [curl] } }))).toEqual(['done', 'done', 'active', 'active'])
-    const noShop = captureSteps('idle', { ...base, ai: { ...dx, findings: [{ ...curl, active_ingredient: '' }] } })
-    expect(states(noShop)).toEqual(['done', 'done', 'active', 'muted'])
-    expect(noShop[3].note).toBe('Nothing to buy')
     expect(captureSteps('idle', { ...base, ai: { ...dx, health: 'healthy', findings: [] } })[2].note).toBe('Nothing to treat')
     expect(captureSteps('idle', { ...base, ai: { ...dx, plant_present: false, findings: [] } })[2].note).toBe('Retake')
   })
   it('numbers the steps 01 to 04', () => {
-    expect(captureSteps('idle').map((s) => `${s.n} ${s.label}`)).toEqual(['01 Capture', '02 Diagnose', '03 Treat', '04 Buy'])
+    expect(captureSteps('idle').map((s) => `${s.n} ${s.label}`)).toEqual(['01 Capture', '02 Diagnose', '03 Treat', '04 Ask KVK'])
   })
 })

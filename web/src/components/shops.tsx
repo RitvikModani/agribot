@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { ExternalLink, MapPinned, Phone, Store } from 'lucide-react'
+import { ExternalLink, Landmark, MapPinned, Phone } from 'lucide-react'
 import type { DataSource, ShopResult } from '../data/types'
-import { ACTIVE_INGREDIENTS, mapsSearchUrl, type LabelKey } from '../lib/labels'
+import { kvkSearchUrl } from '../lib/advice'
+import { REMEDY_FOOTER, REMEDY_FOOTER_TE, type LabelKey } from '../lib/labels'
 import type { Region } from '../lib/weather'
 import { Label } from './ui'
 
 type State = { kind: 'idle' } | { kind: 'loading' } | { kind: 'done'; result: ShopResult } | { kind: 'unavailable' } | { kind: 'error'; message: string }
 
-/** "Where to buy" for a disease's remedy: real Maps places via the API, plus a plain Maps search that always works. */
-export function WhereToBuy({ label, region, source }: { label: LabelKey; region: Region | null | undefined; source: DataSource }) {
+/**
+ * "Get it checked": the nearest KVK and agriculture offices. AgriBot never names a chemical or a dose,
+ * so the next step for a disease is a person who can look at the leaf, not a shop.
+ */
+export function FindKvk({ label, region, source }: { label: LabelKey; region: Region | null | undefined; source: DataSource }) {
   const [state, setState] = useState<State>({ kind: 'idle' })
-  const ingredients = ACTIVE_INGREDIENTS[label]
-  if (!ingredients.length) return null
 
   async function search(r: Region) {
     setState({ kind: 'loading' })
@@ -19,18 +21,19 @@ export function WhereToBuy({ label, region, source }: { label: LabelKey; region:
       const result = await source.findShops(label, r)
       setState(result ? { kind: 'done', result } : { kind: 'unavailable' })
     } catch (e) {
-      setState({ kind: 'error', message: e instanceof Error ? e.message : 'Shop search failed.' })
+      setState({ kind: 'error', message: e instanceof Error ? e.message : 'Search failed.' })
     }
   }
 
   return (
     <div className="mt-3 space-y-3 rounded-2xl bg-card p-3 ring-1 ring-line">
-      <Label icon={Store}>Where to buy</Label>
-      <p className="text-[14px] text-bark">
-        Look for <span className="font-semibold text-soil">{ingredients.join(', ')}</span>.
+      <Label icon={Landmark}>Get it checked</Label>
+      <p className="text-[15px] font-semibold text-soil">{REMEDY_FOOTER}</p>
+      <p className="text-[15px] text-soil" lang="te">
+        {REMEDY_FOOTER_TE}
       </p>
       {!region ? (
-        <p className="text-[14px] text-bark">Set your region on the Rover screen to find shops near you.</p>
+        <p className="text-[14px] text-bark">Set your region on the Rover screen to find the nearest KVK.</p>
       ) : (
         <>
           {state.kind !== 'done' && (
@@ -38,49 +41,49 @@ export function WhereToBuy({ label, region, source }: { label: LabelKey; region:
               type="button"
               onClick={() => void search(region)}
               disabled={state.kind === 'loading'}
-              className="clay flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-moss font-semibold text-cream disabled:cursor-wait"
+              className="clay flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-moss font-semibold text-cream disabled:cursor-wait"
             >
-              <MapPinned className="size-4" aria-hidden="true" />
-              {state.kind === 'loading' ? 'Asking Google Maps…' : `Find shops near ${region.placeName}`}
+              <MapPinned className="size-5" aria-hidden="true" />
+              {state.kind === 'loading' ? 'Asking Google Maps…' : `Find a KVK near ${region.placeName}`}
             </button>
           )}
-          {state.kind === 'done' && <ShopList result={state.result} />}
-          {state.kind === 'unavailable' && <p className="text-[13px] text-bark">In-app shop names aren't switched on here. The Google Maps search below finds them.</p>}
+          {state.kind === 'done' && <OfficeList result={state.result} />}
+          {state.kind === 'unavailable' && <p className="text-[13px] text-bark">In-app office names aren't switched on here. The Google Maps search below finds them.</p>}
           {state.kind === 'error' && (
             <p className="text-[13px] font-semibold text-terracotta-ink" role="alert">
               {state.message}
             </p>
           )}
           <a
-            href={mapsSearchUrl(label, region.placeName)}
+            href={kvkSearchUrl(region.placeName)}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 text-[14px] font-semibold text-moss underline-offset-4 hover:underline"
+            className="flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-moss underline-offset-4 hover:underline"
           >
-            <ExternalLink className="size-4" aria-hidden="true" /> Search Google Maps for {ingredients[0]} near {region.placeName}
+            <ExternalLink className="size-4" aria-hidden="true" /> Search Google Maps for a KVK near {region.placeName}
           </a>
         </>
       )}
       <p className="flex items-center gap-1.5 text-[12px] italic text-bark">
-        <Phone className="size-3.5" aria-hidden="true" /> No map knows a shop's stock. Call ahead before you go.
+        <Phone className="size-3.5" aria-hidden="true" /> Call ahead to check the office is open.
       </p>
     </div>
   )
 }
 
-function ShopList({ result }: { result: ShopResult }) {
+function OfficeList({ result }: { result: ShopResult }) {
   if (!result.shops.length) {
-    return <p className="text-[14px] text-bark">Google Maps found no agri-input shops nearby. Try the search link below or ask at the nearest agri office.</p>
+    return <p className="text-[14px] text-bark">Google Maps found no offices nearby. Try the search link below.</p>
   }
   return (
     <div className="space-y-2">
       {result.summary && <p className="text-[14px] leading-relaxed">{result.summary}</p>}
       {/* Google requires Maps sources right after the generated text, named as given, linked, and untranslated. */}
-      <ul className="space-y-1.5" aria-label="Shops from Google Maps">
+      <ul className="space-y-1.5" aria-label="Offices from Google Maps">
         {result.shops.map((s) => (
           <li key={s.url}>
-            <a href={s.url} target="_blank" rel="noreferrer" translate="no" className="flex items-center gap-2 rounded-lg bg-inset px-3 py-2 font-semibold hover:ring-1 hover:ring-moss">
-              <Store className="size-4 shrink-0 text-moss" aria-hidden="true" />
+            <a href={s.url} target="_blank" rel="noreferrer" translate="no" className="flex min-h-11 items-center gap-2 rounded-lg bg-inset px-3 py-2 font-semibold hover:ring-1 hover:ring-moss">
+              <Landmark className="size-4 shrink-0 text-moss" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{s.name}</span>
               <ExternalLink className="size-3.5 shrink-0 text-bark" aria-hidden="true" />
             </a>

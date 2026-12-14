@@ -6,7 +6,7 @@ import { analyseLog, problemKey } from '../src/lib/fieldReport'
 const NOW = Date.parse('2026-12-06T12:00:00Z')
 const at = (daysAgo: number) => new Date(NOW - daysAgo * 86_400_000).toISOString()
 const finding = (problem: string, severity: Finding['severity'], over: Partial<Finding> = {}): Finding => ({
-  problem, kind: 'disease', severity, box_2d: null, advice: `Treat ${problem}.`, active_ingredient: 'mancozeb', ...over,
+  problem, kind: 'disease', severity, box_2d: null, advice: `Treat ${problem}.`, ...over,
 })
 const dx = (over: Partial<Diagnosis> = {}): Diagnosis => ({
   plant_present: true, common_name: 'Tomato', scientific_name: 'Solanum lycopersicum', health: 'diseased', summary: '', findings: [], ...over,
@@ -37,7 +37,7 @@ describe('analyseLog', () => {
         ai(dx({ findings: [finding('Late blight', 'severe'), finding('Late Blight (Phytophthora)', 'mild')] }), { plantTag: 'row-1' }),
         ai(dx({ findings: [finding('Late blight', 'moderate', { advice: 'Milder advice.' })] }), { plantTag: 'row-2' }),
         ai(dx({ health: 'healthy' }), { plantTag: 'row-2' }),
-        ai(dx({ common_name: 'Chilli', findings: [finding('Aphids', 'mild', { kind: 'pest', active_ingredient: 'neem oil' })] })),
+        ai(dx({ common_name: 'Chilli', findings: [finding('Aphids', 'mild', { kind: 'pest' })] })),
         cap({ label: 'early_blight', aiStatus: 'failed', plantTag: 'row-1' }), // backup model call
         cap({ verdict: 'no_leaf', label: 'late_blight', leafFraction: 0.07 }), // never counted as a problem
       ],
@@ -59,22 +59,22 @@ describe('analyseLog', () => {
     expect(r.problems[0]).toMatchObject({ advice: 'Treat Late blight.', tags: ['row-1', 'row-2'], crops: ['Tomato'] })
     expect(r.severe).toBe(1)
     expect(r.tags.map((t) => [t.tag, t.diseased, t.total])).toEqual([['row-1', 2, 2], ['row-2', 1, 2]])
-    expect(r.ingredients.map((i) => i.name)).toEqual(['Mancozeb', 'Neem oil'])
+    expect('ingredients' in r).toBe(false) // no shopping list: what to use is the KVK's call
   })
 
-  it('writes a plan from the log: act today, treat, buy, check, frame closer', () => {
+  it('writes a plan from the log: act today, treat, get it checked, check, frame closer', () => {
     const r = analyseLog(
       [
         ai(dx({ findings: [finding('Late blight', 'severe')] }), { plantTag: 'row-1' }),
-        ai(dx({ findings: [finding('Leaf mold', 'mild', { active_ingredient: 'copper fungicide' })] }), { plantTag: 'row-3' }),
+        ai(dx({ findings: [finding('Leaf mold', 'mild')] }), { plantTag: 'row-3' }),
         cap({ verdict: 'no_leaf' }),
         cap({ verdict: 'no_leaf' }),
       ],
       NOW,
     )
-    expect(r.plan.map((p) => p.kind)).toEqual(['urgent', 'treat', 'buy', 'check', 'check', 'retake'])
+    expect(r.plan.map((p) => p.kind)).toEqual(['urgent', 'treat', 'ask', 'check', 'check', 'retake'])
     expect(r.plan[0]).toMatchObject({ title: 'Act today: late blight', detail: 'Rated severe on row-1. Treat Late blight.' })
-    expect(r.plan[2].detail).toBe('Mancozeb (for late blight) · Copper fungicide (for leaf mold)')
+    expect(r.plan[2]).toMatchObject({ title: 'Get it checked', detail: 'Show leaves with late blight and leaf mold to your KVK or agriculture officer before you use any treatment.' })
     expect(r.plan[5].detail).toMatch(/^2 of 4 photos had no leaf/)
   })
 
@@ -126,9 +126,16 @@ describe('analyseLog', () => {
     expect(r.plan.find((p) => p.kind === 'trend')?.detail).toMatch(/^No readable specimen was diseased in the last 7 days, against 100% the week before/)
   })
 
-  it('keeps each shopping-list line short', () => {
+  it('keeps the get-it-checked line short', () => {
     const r = analyseLog([ai(dx({ findings: ['Rust', 'Blight', 'Mildew'].map((x) => finding(x, 'mild')) }))], NOW)
-    expect(r.plan.find((p) => p.kind === 'buy')?.detail).toBe('Mancozeb (for rust, blight and 1 more)')
+    expect(r.plan.find((p) => p.kind === 'ask')?.detail).toBe('Show leaves with rust, blight and 1 more to your KVK or agriculture officer before you use any treatment.')
+  })
+
+  it('never passes on a chemical from an older Gemini answer', () => {
+    const old = { ...finding('Late blight', 'severe', { advice: 'Spray mancozeb 2.5 g/l.' }), active_ingredient: 'mancozeb' } as Finding
+    const r = analyseLog([ai(dx({ findings: [old] }))], NOW)
+    expect(JSON.stringify(r)).not.toMatch(/mancozeb/i)
+    expect(r.plan[0].detail).toMatch(/KVK/)
   })
 
   it('leaves pending photos out of the verdict counts', () => {

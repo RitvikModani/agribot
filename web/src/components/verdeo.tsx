@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Camera, Microscope, SprayCan, Store } from 'lucide-react'
+import { Camera, Landmark, Microscope, SprayCan } from 'lucide-react'
 import type { Step, StepState } from '../lib/steps'
 
 /** A moss section with wave edges. At most one per screen. */
@@ -17,7 +17,7 @@ export function WaveBand({ children, id, className = '' }: { children: ReactNode
   )
 }
 
-const STEP_ICON = { Capture: Camera, Diagnose: Microscope, Treat: SprayCan, Buy: Store } as const
+const STEP_ICON = { Capture: Camera, Diagnose: Microscope, Treat: SprayCan, 'Ask KVK': Landmark } as const
 const STEP_RING: Record<StepState, string> = {
   done: 'bg-moss text-cream ring-1 ring-moss',
   active: 'bg-card text-moss ring-2 ring-moss',
@@ -26,8 +26,8 @@ const STEP_RING: Record<StepState, string> = {
 }
 const STEP_SR: Record<StepState, string> = { done: 'done', active: 'now', todo: 'not yet', muted: 'not needed' }
 
-/** Capture → Diagnose → Treat → Buy for the latest capture. Treat and Buy jump to their sections when open. */
-export function CaptureSteps({ steps, onStep }: { steps: Step[]; onStep: (label: 'Treat' | 'Buy') => void }) {
+/** Capture → Diagnose → Treat → Ask KVK for the latest capture. Treat and Ask KVK jump to their sections when open. */
+export function CaptureSteps({ steps, onStep }: { steps: Step[]; onStep: (label: 'Treat' | 'Ask KVK') => void }) {
   return (
     <ol className="grid grid-cols-4 gap-1 text-center" aria-label="Latest capture progress">
       {steps.map((s) => {
@@ -43,11 +43,11 @@ export function CaptureSteps({ steps, onStep }: { steps: Step[]; onStep: (label:
             <span className="sr-only">, {STEP_SR[s.state]}</span>
           </>
         )
-        const open = s.state === 'active' && (s.label === 'Treat' || s.label === 'Buy')
+        const open = s.state === 'active' && (s.label === 'Treat' || s.label === 'Ask KVK')
         return (
           <li key={s.n}>
             {open ? (
-              <button type="button" onClick={() => onStep(s.label as 'Treat' | 'Buy')} className="min-h-11 w-full cursor-pointer rounded-2xl py-1 hover:bg-inset">
+              <button type="button" onClick={() => onStep(s.label as 'Treat' | 'Ask KVK')} className="min-h-11 w-full cursor-pointer rounded-2xl py-1 hover:bg-inset">
                 {body}
               </button>
             ) : (

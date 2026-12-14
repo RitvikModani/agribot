@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { AgbmError, decodeAgbm, parseAgbm } from '../src/lib/agbm'
+import { AgbmError, decodeAgbm, parseAgbm, REASONS } from '../src/lib/agbm'
+import { REASON_TEXT } from '../src/lib/fieldGrid'
 
 // Written by the Python encoder (api/tests/agbm_sample.py); the Python tests check it still matches.
 const gz = new Uint8Array(readFileSync(new URL('./fixtures/agbm-sample.agbm.gz', import.meta.url)))
@@ -59,5 +60,17 @@ describe('.agbm v2 decoder', () => {
     noAnchor[5] = 0
     const map = await decodeAgbm(new Uint8Array(gzipSync(noAnchor)))
     expect([map.originLat, map.originLng]).toEqual([null, null])
+  })
+})
+
+describe('unsure reasons', () => {
+  it('matches the server list, in the same order, so stored numbers decode right', () => {
+    expect([...REASONS]).toEqual([
+      'low_confidence', 'close_call', 'wrong_crop', 'blurry', 'dark', 'too_few_frames', 'split_votes', 'crop_not_validated',
+    ])
+  })
+
+  it('explains a disease the app is not yet allowed to name', () => {
+    expect(REASON_TEXT.crop_not_validated).toBe('Disease not yet proven on this crop')
   })
 })

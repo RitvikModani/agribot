@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACTIVE_INGREDIENTS, LABELS, LABEL_NAME, REMEDY, mapsSearchUrl } from '../src/lib/labels'
+import { LABELS, LABEL_NAME, REMEDY } from '../src/lib/labels'
 import { captureRequestStatus, confidenceBlocks, isOnline, relativeTime, verdictView } from '../src/lib/status'
 
 const NOW = Date.parse('2026-11-01T09:00:00Z')
@@ -31,11 +31,18 @@ describe('verdictView', () => {
     expect(v.detail).not.toContain('Late Blight')
   })
 
-  it('withholds the remedy when uncertain but names the best guess', () => {
+  it('sends an unsure photo to a person without naming a disease', () => {
     const v = verdictView({ verdict: 'uncertain', label: 'early_blight', confidence: 0.41 })
     expect(v.tone).toBe('uncertain')
     expect(v.showRemedy).toBe(false)
-    expect(v.detail).toContain('Early Blight at 41%')
+    expect(v.headline).toBe('Not sure: get it checked')
+    expect(v.detail).not.toContain('Early Blight') // a name the model hasn't earned would be acted on
+    expect(v.detail).toContain('KVK')
+  })
+
+  it('says plainly when the plant is not a crop it knows', () => {
+    const v = verdictView({ verdict: 'uncertain', label: 'Other___unknown_plant' as never, confidence: 0.8 })
+    expect(v.headline).toBe('Not a crop AgriBot knows')
   })
 
   it('treats healthy and disease differently', () => {
@@ -63,26 +70,13 @@ describe('relativeTime', () => {
   })
 })
 
-describe('remedy shopping', () => {
-  it('names active ingredients for every disease and none for healthy', () => {
-    for (const key of LABELS) expect(ACTIVE_INGREDIENTS[key].length > 0).toBe(key !== 'healthy')
-    expect(ACTIVE_INGREDIENTS.late_blight).toContain('mancozeb')
-  })
-
-  it('builds a Google Maps search for the first ingredient near the place', () => {
-    const url = new URL(mapsSearchUrl('late_blight', 'Warangal'))
-    expect(url.origin + url.pathname).toBe('https://www.google.com/maps/search/')
-    expect(url.searchParams.get('api')).toBe('1')
-    expect(url.searchParams.get('query')).toBe('mancozeb pesticide shop near Warangal')
-  })
-})
-
 describe('labels', () => {
   it('has a name and a remedy for every model label', () => {
     expect(LABELS).toHaveLength(10)
     for (const key of LABELS) {
       expect(LABEL_NAME[key]).toBeTruthy()
       expect(REMEDY[key].length).toBeGreaterThan(20)
+      expect(REMEDY[key]).not.toMatch(/mancozeb|chlorothalonil|copper|neem|fungicide|miticide/i)
     }
   })
 })

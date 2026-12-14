@@ -164,7 +164,6 @@ export interface ScanInfo {
 export interface ShopResult {
   shops: { name: string; url: string }[]
   summary: string
-  ingredients: string[]
   cached: boolean
 }
 

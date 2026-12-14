@@ -1,6 +1,7 @@
-import { ExternalLink, Leaf, MapPinned, Sparkles, SprayCan } from 'lucide-react'
+import { Leaf, Sparkles } from 'lucide-react'
 import type { Capture } from '../data/types'
-import { boxStyle, diagnosisOf, headline, ingredientMapsUrl, type Finding, type Severity } from '../lib/diagnosis'
+import { safeAdvice } from '../lib/advice'
+import { AI_NOTE, boxStyle, diagnosisOf, headline, type Finding, type Severity } from '../lib/diagnosis'
 import { Label } from './ui'
 
 const SEVERITY_PILL: Record<Severity, string> = {
@@ -14,8 +15,8 @@ export function SeverityPill({ severity }: { severity: Severity | null }) {
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${SEVERITY_PILL[severity]}`}>{severity}</span>
 }
 
-/** Gemini's problems, numbered to match the boxes on the photo. With a place, each ingredient links to nearby shops. */
-export function FindingList({ findings, place, compact = false }: { findings: Finding[]; place: string | null; compact?: boolean }) {
+/** Gemini's problems, numbered to match the boxes on the photo. Advice is non-chemical; anything naming a chemical is replaced by the KVK line. */
+export function FindingList({ findings, compact = false }: { findings: Finding[]; place?: string | null; compact?: boolean }) {
   return (
     <ol className={compact ? 'space-y-1.5' : 'space-y-2'} aria-label="Problems found">
       {findings.map((f, i) => (
@@ -27,22 +28,7 @@ export function FindingList({ findings, place, compact = false }: { findings: Fi
               <SeverityPill severity={f.severity} />
               <span className="text-[12px] capitalize text-bark">{f.kind}</span>
             </div>
-            {f.advice && <p className={`mt-1 leading-relaxed ${compact ? 'text-[13.5px]' : 'text-[14px]'}`}>{f.advice}</p>}
-            {f.active_ingredient && place ? (
-              <a
-                href={ingredientMapsUrl(f.active_ingredient, place)}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-moss underline-offset-4 hover:underline"
-              >
-                <MapPinned className="size-4" aria-hidden="true" /> Find {f.active_ingredient} near {place}
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-              </a>
-            ) : f.active_ingredient ? (
-              <span className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-moss">
-                <SprayCan className="size-4" aria-hidden="true" /> Treat with {f.active_ingredient}
-              </span>
-            ) : null}
+            {f.advice && <p className={`mt-1 leading-relaxed ${compact ? 'text-[13.5px]' : 'text-[14px]'}`}>{safeAdvice(f.advice)}</p>}
           </div>
         </li>
       ))}
@@ -83,7 +69,7 @@ export function AiFindings({ capture, place }: { capture: Capture; place: string
       </Label>
       {d.findings.length > 0 && <FindingList findings={d.findings} place={place} />}
       <p className="text-[12px] italic text-bark">
-        Written by Google Gemini from this photo. Check with your local agriculture office (KVK) before you spray.
+        Written by Google Gemini from this photo. {AI_NOTE}
       </p>
     </div>
   )

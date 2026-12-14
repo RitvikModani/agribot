@@ -1,4 +1,5 @@
 import type { Capture } from '../data/types'
+import { KVK_LINE, safeAdvice } from './advice'
 import { verdictView, type Tone } from './status'
 
 /** Whole-plant diagnosis from Gemini vision, saved on the capture row by the API (see api/app/diagnosis.py). */
@@ -12,7 +13,6 @@ export interface Finding {
   /** [ymin, xmin, ymax, xmax] on 0-1000, or null when Gemini gave no usable box. */
   box_2d: number[] | null
   advice: string
-  active_ingredient: string
 }
 
 export interface Diagnosis {
@@ -53,6 +53,8 @@ export function aiPending(c: { aiStatus?: AiStatus; createdAt?: string }, now = 
 }
 
 const BACKUP = 'Showing the backup tomato check.'
+/** Gemini is not a validated source for any crop (docs/SAFETY.md): what it names is an opinion until a person checks. */
+export const AI_NOTE = `AI opinion, not checked by a person. ${KVK_LINE.en}`
 
 /** Gemini is the diagnosis; the tomato model only speaks when Gemini can't. */
 export function headline(c: Capture, now = Date.now()): Headline {
@@ -63,7 +65,7 @@ export function headline(c: Capture, now = Date.now()): Headline {
     if (d.health === 'healthy') return { text: `${crop} · Healthy`, crop, tone: 'healthy', source: 'ai', note: null }
     if (d.health === 'unclear') return { text: `${crop} · Unclear, retake`, crop, tone: 'uncertain', source: 'ai', note: null }
     const worst = worstFinding(d)
-    return { text: `${crop} · ${worst?.problem || 'Needs attention'}`, crop, tone: 'disease', source: 'ai', note: null }
+    return { text: `${crop} · ${worst?.problem || 'Needs attention'}`, crop, tone: 'disease', source: 'ai', note: AI_NOTE }
   }
   if (aiPending(c, now)) {
     return { text: 'Reading the plant…', crop: null, tone: 'none', source: 'pending', note: 'Google Gemini is checking the crop, its problems and what to do.' }
@@ -117,8 +119,8 @@ export function reportFacts(c: Capture, now = Date.now()): ReportFacts {
       scientific: d.plant_present && d.scientific_name ? d.scientific_name : null,
       status,
       by: `Google Gemini${c.aiModel ? ` · ${c.aiModel}` : ''}`,
-      summary: d.summary || null,
-      findings: d.findings,
+      summary: d.summary ? safeAdvice(d.summary) : null,
+      findings: d.findings.map(({ problem, kind, severity, box_2d, advice }) => ({ problem, kind, severity, box_2d, advice: safeAdvice(advice) })),
       tone: lead.tone,
       source: 'ai',
     }
@@ -153,7 +155,3 @@ export function isTomato(c: { aiStatus?: AiStatus; ai?: AiResult }): boolean {
   return /tomato/i.test(diagnosisOf(c)?.common_name ?? '')
 }
 
-export function ingredientMapsUrl(ingredient: string, place: string): string {
-  const q = new URLSearchParams({ api: '1', query: `${ingredient} pesticide shop near ${place}` })
-  return `https://www.google.com/maps/search/?${q}`
-}

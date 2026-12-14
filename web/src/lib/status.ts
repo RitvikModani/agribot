@@ -1,3 +1,4 @@
+import { KVK_LINE } from './advice'
 import { isHealthy, LABEL_NAME, type LabelKey } from './labels'
 
 // Check-ins are recorded every 5 s at best and pause while a photo uploads, so 10 s flapped to "offline".
@@ -40,7 +41,17 @@ export function verdictView(c: { verdict: Verdict; label: LabelKey; confidence: 
     return { tone: 'none', headline: 'No leaf in frame', detail: 'Aim at a single tomato leaf, about 20 cm away.', showRemedy: false }
   }
   if (c.verdict === 'uncertain') {
-    return { tone: 'uncertain', headline: 'Uncertain — retake', detail: `Best guess ${name} at ${pct(c.confidence)}. Too low to act on.`, showRemedy: false }
+    // No disease name: on an unsure photo, or a crop whose names aren't proven yet (docs/SAFETY.md), a name
+    // would be acted on. A person who looks at the photo decides.
+    if ((c.label as string) === 'Other___unknown_plant') {
+      return { tone: 'uncertain', headline: 'Not a crop AgriBot knows', detail: 'Retake on a leaf of the crop from about 20 cm.', showRemedy: false }
+    }
+    return {
+      tone: 'uncertain',
+      headline: 'Not sure: get it checked',
+      detail: `AgriBot is not sure enough to name this (${pct(c.confidence)}). Retake from about 20 cm, or ${KVK_LINE.en.charAt(0).toLowerCase()}${KVK_LINE.en.slice(1)}`,
+      showRemedy: false,
+    }
   }
   if (isHealthy(c.label)) {
     return { tone: 'healthy', headline: 'Healthy', detail: `${pct(c.confidence)} confidence`, showRemedy: true }
