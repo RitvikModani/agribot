@@ -238,3 +238,20 @@ def test_the_api_passes_its_naming_crops_to_the_map():
     from app.config import Settings
     from app.main import map_rules
     assert map_rules(Settings(disease_naming_crops=("Chilli",))).named_crops == ("Chilli",)
+
+
+def test_the_database_accepts_every_unsure_reason():
+    """The newest migration's observations_reason_check must list every reason, or the DB refuses unsure frames."""
+    import re
+    from pathlib import Path
+
+    migrations = sorted((Path(__file__).resolve().parents[2] / "supabase" / "migrations").glob("*.sql"))
+    latest = None
+    for path in migrations:
+        for m in re.finditer(r"observations_reason_check\s+check\s*\(\s*reason\s+in\s*\((.*?)\)\s*\)", path.read_text(), re.S | re.I):
+            latest = set(re.findall(r"'([a-z_]+)'", m.group(1)))
+    if latest is None:  # 0006 declares it inline, unnamed
+        text = (migrations[0].parent / "0006_field_map.sql").read_text()
+        latest = set(re.findall(r"'([a-z_]+)'", re.search(r"reason\s+text check \(reason in \((.*?)\)\)", text, re.S).group(1)))
+    from app.fieldmap.unsure import REASONS
+    assert set(REASONS) <= latest, f"missing from the database: {set(REASONS) - latest}"

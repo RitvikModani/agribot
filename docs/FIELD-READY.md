@@ -23,7 +23,7 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
 3. Pack spares: a second ESP32-CAM already flashed, jumper wires, tape and a spare HC-05.
 
 **Person B (phone and dashboard)**
-0. Once only, before the new API goes live: in Supabase's SQL Editor, run `supabase/migrations/0007_multicrop.sql` (after 0006). Without it the database refuses every chilli, cotton or groundnut answer and the new crops in Field setup.
+0. Once only, before the new API goes live: in Supabase's SQL Editor, run `supabase/migrations/0007_multicrop.sql` and then `0008_safety_gate.sql` (after 0006). Without 0007 the database refuses every chilli, cotton or groundnut answer and the new crops in Field setup; without 0008 it refuses the field map's "not yet proven on this crop" pins. `bash supabase/tests/migrations/run.sh` applies every migration to a throwaway local Postgres and checks the rows the API writes.
 1. Wake the API by opening `/healthz`. It should show `"model_version": "multicrop-mnv3-v1"`.
 2. In the dashboard's Field setup, pick **this season's crop**. The crop decides which diseases the model looks for. If it's wrong, every frame gets pinned as "wrong crop".
 3. Get the farmer's written permission, in Telugu, for photos and their location. Say on it that the photos also go to Google (Gemini) for a second opinion.
