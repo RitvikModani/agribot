@@ -218,3 +218,23 @@ def test_season_trend_counts_cells_per_disease_per_session():
     assert t1.affected[diseases.index(LB)] == 1 and sum(t1.affected) == 1
     assert (t2.scanned, t2.diseased) == (3, 3)
     assert (t2.affected[diseases.index(LB)], t2.affected[diseases.index(EB)]) == (2, 1)
+
+
+def test_a_disease_on_a_crop_not_yet_proven_is_unsure_on_the_map():
+    gated = UnsureRules(named_crops=("Chilli",))
+    r = judge_frame([(LB, 0.85), (EB, 0.1)], GOOD, "Tomato", gated)
+    assert r.outcome == "unsure" and r.reason == "crop_not_validated" and r.label == LB
+    assert judge_frame([(OK, 0.9), (LB, 0.05)], GOOD, "Tomato", gated).outcome == "healthy"
+
+
+def test_the_new_reason_is_appended_so_old_maps_still_decode():
+    from app.fieldmap.unsure import REASONS
+    assert REASONS[:7] == ("low_confidence", "close_call", "wrong_crop", "blurry", "dark", "too_few_frames",
+                           "split_votes")
+    assert REASONS[7] == "crop_not_validated"
+
+
+def test_the_api_passes_its_naming_crops_to_the_map():
+    from app.config import Settings
+    from app.main import map_rules
+    assert map_rules(Settings(disease_naming_crops=("Chilli",))).named_crops == ("Chilli",)

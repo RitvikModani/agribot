@@ -52,7 +52,8 @@ def leaf(dark=False) -> bytes:
 
 def make(store, classifier, clock, diagnosis=None):
     fields, maps = MemoryFieldStore(), MemoryMapStorage()
-    app = create_app(store, classifier, Settings(rover_speed_mps=0.5), clock, user_auth=FakeUserAuth(),
+    # These tests are about the map itself; test_safety.py covers which crops may be named.
+    app = create_app(store, classifier, Settings(rover_speed_mps=0.5, disease_naming_crops=("Tomato",)), clock, user_auth=FakeUserAuth(),
                      fields=fields, maps=maps, diagnosis=diagnosis)
     return SimpleNamespace(client=TestClient(app), fields=fields, maps=maps, store=store, clock=clock,
                            classifier=classifier, device=store.device_id(TOKEN))

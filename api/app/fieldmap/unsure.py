@@ -16,7 +16,7 @@ from . import plantvillage as pv
 
 # Stored by number in the .agbm file, so only ever append.
 REASONS: tuple[str, ...] = ("low_confidence", "close_call", "wrong_crop", "blurry", "dark", "too_few_frames",
-                            "split_votes")
+                            "split_votes", "crop_not_validated")
 QUALITY_WIDTH = 320  # frames are measured at one size, so the blur threshold means the same for every camera mode
 
 
@@ -28,6 +28,8 @@ class UnsureRules:
     min_brightness: float = 40.0  # mean luma, 0-255
     min_votes: int = 2  # confident frames a cell needs before it is called healthy or diseased
     min_crop_probability: float = 0.5  # the model's total probability on the season's crop (multicrop model)
+    # Crops whose disease names may be shown; None = all. The API sets it from DISEASE_NAMING_CROPS.
+    named_crops: tuple[str, ...] | None = None
 
     @classmethod
     def from_env(cls) -> UnsureRules:
@@ -102,4 +104,6 @@ def judge_frame(ranked: list[tuple[str, float]], quality: FrameQuality, season_c
         return unsure("low_confidence")
     if p - runner_up < rules.min_margin:
         return unsure("close_call")
+    if rules.named_crops is not None and not pv.is_healthy(label) and season_crop not in rules.named_crops:
+        return unsure("crop_not_validated")
     return FrameResult("healthy" if pv.is_healthy(label) else "diseased", label, p, None)

@@ -156,3 +156,50 @@ def test_diagnose_http_error_is_safe():
     with pytest.raises(DiagnosisError, match="HTTP 429") as caught:
         client(limited).diagnose(b"x", "Kazipet", 10)
     assert "test-key" not in str(caught.value)
+
+
+# ── Gemini never tells a farmer what to spray (docs/SAFETY.md). It isn't a registered source, and a wrong or
+# banned chemical, or a wrong dose, hurts the person spraying as well as the crop.
+
+def test_prompt_forbids_chemicals_and_doses():
+    prompt = build_diagnosis_prompt("Warangal, Telangana, India", 10).lower()
+    assert "active ingredient" not in prompt.replace("do not name any active ingredient", "")
+    assert "do not name any" in prompt and "dose" in prompt
+
+
+def test_schema_no_longer_asks_for_an_ingredient():
+    finding = DIAGNOSIS_SCHEMA["properties"]["findings"]["items"]
+    assert "active_ingredient" not in finding["properties"]
+
+
+def test_parse_drops_the_ingredient_gemini_sends_anyway():
+    out = parse_diagnosis(interaction(RESULT))
+    assert "active_ingredient" not in out["findings"][0]
+
+
+@pytest.mark.parametrize("advice", [
+    "Spray imidacloprid 0.3 ml per litre.",
+    "Apply mancozeb at 2.5 g/l every 10 days.",
+    "Use a copper fungicide.",
+    "Treat with neem oil.",
+    "Spray dicofol to control mites.",
+    "Apply Carbendazim 50% WP.",
+    "Use any systemic insecticide.",
+    "Apply 2 ml/L of a miticide.",
+])
+def test_chemical_advice_is_replaced_with_a_kvk_line(advice):
+    from app.diagnosis import SAFE_ADVICE
+    out = parse_diagnosis(interaction({**RESULT, "findings": [{**FINDING, "advice": advice}]}))
+    assert out["findings"][0]["advice"] == SAFE_ADVICE
+    assert "KVK" in SAFE_ADVICE
+
+
+def test_non_chemical_advice_is_kept():
+    out = parse_diagnosis(interaction(RESULT))
+    assert out["findings"][0]["advice"] == "Remove curled leaves and control whitefly."
+
+
+def test_chemicals_in_the_summary_are_removed_too():
+    from app.diagnosis import SAFE_ADVICE
+    out = parse_diagnosis(interaction({**RESULT, "summary": "Blight; spray chlorothalonil now."}))
+    assert out["summary"] == SAFE_ADVICE
