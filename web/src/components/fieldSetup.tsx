@@ -4,10 +4,10 @@ import type { FieldDraft, FieldInfo, ScanInfo, SeasonInfo } from '../data/types'
 import { cellCode, cropName } from '../lib/fieldGrid'
 import { Label, Panel } from './ui'
 
-/** The 14 PlantVillage crops (api/app/fieldmap/plantvillage.py CROPS): disease lists exist for these only. */
+/** The 17 crops of api/app/fieldmap/plantvillage.py CROPS (14 PlantVillage + chilli, cotton, groundnut). */
 export const CROPS = [
   'Apple', 'Blueberry', 'Cherry_(including_sour)', 'Corn_(maize)', 'Grape', 'Orange', 'Peach', 'Pepper,_bell', 'Potato',
-  'Raspberry', 'Soybean', 'Squash', 'Strawberry', 'Tomato',
+  'Raspberry', 'Soybean', 'Squash', 'Strawberry', 'Tomato', 'Chilli', 'Cotton', 'Groundnut',
 ] as const
 
 const DEFAULT_FIELD: FieldDraft = { name: 'My field', lengthM: 20, widthM: 10, cellM: 2, rotationDeg: 0, originLat: null, originLng: null, rowSpacingM: 1 }
