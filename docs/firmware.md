@@ -80,3 +80,7 @@ Run with Serial Monitor open and the dashboard on your phone.
 - [ ] Turn the hotspot off for 20 s → dashboard shows offline → hotspot on → back online without touching the board
 - [ ] Dashboard → Device → **Revoke** → within 60 s the LED shows 2 slow blinks → **New token** → portal → paste → works again
 - [ ] 20 captures in a row succeed (spec acceptance test)
+- [ ] Boot prints `[boot] started by power on or RST` and `[boot] watchdog on`
+- [ ] Brownout: run the motors at full speed from the same battery for 2 minutes; no `started by BROWNOUT` line, and if one appears the board carries on scanning instead of opening the AgriBot-Setup portal
+- [ ] Camera unplug: power off, lift the camera ribbon latch, power on → `[camera] init failed`; power off, reseat it, power on → camera ready. With the board running, press Capture twice with the ribbon loose → `[camera] restarting the sensor`
+- [ ] Drive board: with Bluetooth connected and driving forward, pull the HC-05 STATE wire → motors stop at once

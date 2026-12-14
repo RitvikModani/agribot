@@ -1,0 +1,120 @@
+# AgriBot safety rules
+
+AgriBot's answer can lead a farmer to spray, or not to spray. A wrong spray costs money, can poison the person
+spraying, and can leave residue on food. A missed disease can cost the crop. These rules decide what the app is
+allowed to say. Change them only with a named agriculture officer's sign-off (see DEPLOYMENT-CHECKLIST.md).
+
+## 1. No chemical names or doses, anywhere a farmer reads
+
+- The app never names a pesticide, fungicide, insecticide, product or dose. Every disease screen shows only
+  non-chemical steps taken from an official source (TNAU Agritech, NIPHM, ICAR; `web/src/lib/advice.ts`, each entry
+  with its source link), then: "Show this leaf to your KVK or agriculture officer before you use any treatment."
+  The same line is shown in Telugu.
+- The old "Buy" step and its shop finder are gone. "Ask KVK" finds the nearest Krishi Vigyan Kendra and government
+  agriculture offices instead.
+- Gemini (the optional second opinion) is told not to name chemicals, and its `active_ingredient` field is gone.
+  Because a prompt is not a guarantee, any advice or summary it returns that mentions a chemical, a formulation code
+  (EC, WP, SC...), a dose or a percentage is replaced with the KVK line, on the server (`api/app/diagnosis.py`) and
+  again in the browser (`safeAdvice`).
+- Why not show the official doses with a warning? The sources disagree with each other and with the current banned
+  list (see the appendix: phorate, carbofuran, monocrotophos and others still appear in older pages). A KVK officer
+  knows the local label, the resistance pattern and the waiting period before harvest. The app does not.
+
+## 2. Disease names only for crops where the model has earned it
+
+The model only names a disease when the photo's crop is on `DISEASE_NAMING_CROPS` (default `Chilli,Cotton,Groundnut`).
+On every other crop a disease answer becomes "Not sure: get it checked" (reason `crop_not_validated`), and on the
+field map the spot is pinned for a person to look at. "Healthy" is still shown on any crop.
+
+**The bar:** on at least 50 test photos of that crop where the model committed to an answer, the lower end of the
+95% Wilson interval for "the answer was right" must be at least 0.75. In plain words: even on a bad-luck reading
+of the test, at least 3 in 4 committed answers are right.
+
+Numbers for the shipped model (`agribot_multicrop_v1`, threshold 0.6, crop known from the season):
+
+| Crop | Test photos | Committed | Right | Wilson low | Sent to a person | False alarm | Missed disease | Wrong disease | Names diseases? |
+|---|---|---|---|---|---|---|---|---|---|
+| Cotton | 342 | 337 | 335 | 0.98 | 1.5% | 0.6% | 0.6% | 0% | yes |
+| Groundnut | 172 | 170 | 168 | 0.96 | 1.2% | 0% | 0% | 1.8% | yes |
+| Chilli | 90 | 68 | 60 | 0.78 | 24% | **11%** | 0% | 8.3% | yes, just |
+| Tomato | 69 | 33 | 24 | 0.56 | 52% | 12.5% | 0% | 13% | **no** |
+| Maize | 26 | 21 | 10 | 0.28 | 19% | n/a | 0% | **42%** | **no** |
+| Potato | 16 | 12 | 6 | 0.25 | 25% | n/a | 0% | **38%** | **no** |
+
+False alarm: healthy leaf called diseased. Missed disease: diseased leaf called healthy. Wrong disease: diseased leaf
+given another disease's name. Rates are out of the photos of that kind; "sent to a person" means the model was unsure.
+
+**Worst cases, said plainly:**
+
+- Maize and potato: when the model commits to a disease name it is wrong about half the time, and it is often very
+  sure (potato late blight called early blight at 99%). These names are switched off.
+- Tomato: wrong disease on 13% of diseased photos; 8 of 100 photos of other plants got a tomato disease name.
+  Switched off for farmers.
+- Chilli: 2 of 18 healthy leaves (11%) were called diseased, one at 96% (leaf curl). It passes the bar only just.
+  Treat chilli names as "probably", and keep the person-checks-every-flag rule in the pilot.
+- Other plants (weeds, border crops): standing in with field photos of plants AgriBot doesn't know, 1 in 100 got a
+  chilli or groundnut disease name, 0 in 100 a cotton one. The "not a crop AgriBot knows" class (model v2) is there
+  to push this lower.
+
+**Same-source caveat.** The cotton, groundnut and chilli test photos come from the same collections as the training
+photos (different images, same cameras, fields and people). Real field photos from a rover will be harder. So the
+gate is provisional: it must be re-measured on pilot photos taken by the rover, checked by a person, before it is
+trusted. Until then, a person checks every flag (DEPLOYMENT-CHECKLIST.md).
+
+## 3. Unsure means unsure
+
+- Below the confidence threshold (0.6), or when the top two answers are within 0.15, or when the model doesn't
+  believe the photo is the season's crop, the answer is "Not sure: get it checked". The app does not show the
+  disease name it was leaning towards (reviewers still see the top three answers in the data).
+- Confidence is shown as a plain percentage next to every answer.
+- A leaf the model doesn't recognise as any of its crops says "Not a crop AgriBot knows".
+
+## 4. Gemini is an opinion, not a diagnosis
+
+Gemini's whole-plant check is labelled "AI opinion, not checked by a person" and carries the KVK line. The
+review council recommended hiding it from farmers altogether. It stays for now because the competition demo relies
+on it; **for the farmer pilot, turn it off** (leave `GEMINI_API_KEY` unset).
+
+## 5. Switching a crop on
+
+1. Collect at least 50 rover photos of that crop, labelled by an agriculture officer.
+2. Run `model/multicrop/safety_eval.py` on them and check the bar above.
+3. Get a named KVK or agriculture officer to sign the deployment checklist for that crop.
+4. Add the crop to `DISEASE_NAMING_CROPS` and record the date, numbers and signer in this file.
+
+**Demo only:** the competition demo uses tomato leaves. For the demo, and never for farmers, set
+`DISEASE_NAMING_CROPS=Tomato,Chilli,Cotton,Groundnut` and say on the stall that tomato names are off in the field
+version and why.
+
+## Appendix: what the official sources say (for the reviewing officer only)
+
+Collected from official extension pages to help a KVK officer review the advice table. None of this is shown in the
+app. Doses are copied as written; several sources are old, and some list chemicals that are now banned or restricted
+in India, which are marked. **Confirm every entry with your KVK or agriculture officer before use.**
+
+| Crop | Problem | What the source says to spray (as written) | Excluded, and why | Source |
+|---|---|---|---|---|
+| Chilli | Bacterial spot | copper oxychloride 2.5 g/l; mancozeb 2 g/l; Bordeaux mixture (seedlings) 1. Per cent; copper oxychloride (seedlings) 0.25% | mercuric chloride (seed treatment): Mercury compound; streptomycin: Ministry of Agriculture draft order (17 Dec 2021) proposed a full ban on streptomycin + tetracycline in agriculture from 1 Jan 2024. The fin… | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/chilli_diseases_4.html) |
+| Chilli | Cercospora leaf spot | mancozeb 0.25%; chlorothalonil 0.1% | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/chilli_diseases_5.html) |
+| Chilli | Leaf curl caused by mites/thrips (murda complex) | imidacloprid 70% WS (seed treatment) 12 g /kg of seed; imidacloprid 17.8 % SL (thrips) 3.0 ml/10 lit.; fipronil 5 % SC (thrips) 1.5 ml/lit.; spinosad 45 % SC (thrips) 3.2 ml/10 lit.; emamectin benzoate 5 % SG (thrips) 4 g/10 lit.; thiacloprid 21.7 % SC (thrips) 6.0 ml/10 lit.; fenazaquin 10 % EC (yellow mite) 2.0 ml/lit.; spiromesifen 22.9 % SC (yellow mite) 5.0 ml/10 lit.; propargite 57 % EC (yellow mite) 2.5 ml/lit.; hexythiazox 5.45 % EC (yellow mite) 8.0 ml/10 lit.; fenpyroximate 5 % EC (yellow mite) 1.0 ml/lit.; milbemectin 1 % EC (yellow mite) 6.5 ml/10 lit.; diafenthiuron 50 % WP (yellow mite) 8.0 g/10 lit.; chlorfenapyr 10 % SC (yellow mite) 1.5 ml/lit. | phorate 10 % G: Phorate is BANNED in India (PIB release 3 Feb 2023, banned list as on 01.10.2022).; carbofuran 3% G: S.O. 4294(E), 29 Sep 2023 restricts carbofuran to the 3% encapsulated granule (CG) only; dimethoate 30 % EC: S.O. 4294(E), 29 Sep 2023 removed dimethoate use on fruits and vegetables consumed raw; oxydemeton-methyl 25 % EC: Not on India's banned list but highly toxic (WHO class Ib); ethion, phosalone, quinalphos, buprofezin: Listed by the source and not found banned | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_insect-veg_chillies_pest%26disease.html) |
+| Chilli | Nutrient deficiency | zinc sulphate (soil, Zn-deficient areas) 25 kg/acre; calcium chloride or calcium nitrate (foliar, calcium deficiency) (no dose given) | | [AESA based IPM](https://niphm.gov.in/IPMPackages/Chilli.pdf) |
+| Chilli | Powdery mildew | wettable sulphur 3 g/l; carbendazim 1 g/l; wettable sulphur 0.25% | dinocap: BANNED in India by the Insecticides (Prohibition) Order 2023, S.O. 4294(E), 29 Sep 2023 (dicofol, dinocap, methomyl). | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/chilli_diseases_3.html) |
+| Maize | Gray leaf spot (Cercospora) | none given | | no official page found |
+| Maize | Common rust | mancozeb 75 WP 2g ... per liter water; hexaconazole 5 EC 1 ml ... per liter of water; azoxystrobin 18.2% + difenoconazole 11.4% 1 ml ... per liter of water | | [ICAR-Indian Institute of Maize Research / AICRP Maize](https://aicrpmaize.icar.gov.in/?p=1172) |
+| Maize | Northern (Turcicum) leaf blight | mancozeb 75 WP 2.5g ... per liter of water; hexaconazole 5 EC 1 ml ... per liter of water; azoxystrobin 18.2% + difenoconazole 11.4% 1 ml ... per liter of water | | [ICAR-Indian Institute of Maize Research](https://iimr.icar.gov.in/?p=2134) |
+| Groundnut | Alternaria leaf spot | mancozeb 0.3%; copper oxychloride 0.3%; carbendazim 0.1% | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/groundnut_diseases/groundnut_d6.html) |
+| Groundnut | Early and late leaf spot (tikka) | carbendazim 0.1%; mancozeb 0.2%; chlorothalonil 0.2% | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/groundnut_diseases/groundnut_d2.html) |
+| Groundnut | Rosette | none given | oxydemeton-methyl 25 EC (aphid vector): This is the only chemical named | [TNAU Agritech Portal](https://agritech.tnau.ac.in/govt_schemes_services/aas/groundnut_ex1.html) |
+| Groundnut | Rust | mancozeb 1000g /ha; chlorothalonil 1000g /ha; wettable sulphur 2500g /ha | tridemorph: Tridemorph is BANNED in India (PIB release 3 Feb 2023, banned list as on 01.10.2022). | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/groundnut_diseases/groundnut_d3.html) |
+| Potato | Early blight | mancozeb 2 g/lit; chlorothalonil 2 g/lit | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/horticulture/horti_vegetables_potato.html) |
+| Potato | Late blight | mancozeb 2 g/lit; chlorothalonil 2 g/lit | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/horticulture/horti_vegetables_potato.html) |
+| Tomato | Bacterial spot | none given | streptocycline (streptomycin sulphate 9% + tetracycline hydrochloride 1%): The only chemical official sources give | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/tomato_diseases_11.html) |
+| Tomato | Early blight | iprodione 50% WP 600 g/ac; azoxystrobin 23% SC 200 ml/ac; mancozeb 35% SC 1 kg/ac; metiram 70% WG 1.0 kg/ac; pyraclostrobin 20% WG 200 g/ac; zineb 75% WP 800 g/ac; azoxystrobin 18.2% + difenoconazole 11.4% SC 200 ml/ac; metiram 55% + pyraclostrobin 5% WG 600 g/ac; tebuconazole 50% + trifloxystrobin 25% WG 140g/ac | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html) |
+| Tomato | Late blight | cyazofamid 34.5% SC 80 ml/ac; azoxystrobin 23% SC 200 ml/ac; mancozeb 35% SC 1000 g/ac; zineb 75% WP 800 g/ac; azoxystrobin 18.2% + difenoconazole 11.4% SC 200 ml/ac | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/tomato_diseases_8.html) |
+| Tomato | Leaf mold | none given | | no official page found |
+| Tomato | Septoria leaf spot | fluxapyroxad 250 g/l + pyraclostrobin 250 g/l SC 200-250 ml/ha | | [TNAU Agritech Portal](https://agritech.tnau.ac.in/crop_protection/tomato_diseases_4.html) |
+| Tomato | Two-spotted spider mite | fenazaquin 10% EC 500 ml in 200 l of water/acre; spiromesifen 22.9% SC 250 ml in 200 l of water/acre | | [AESA based IPM](https://www.niphm.gov.in/IPMPackages/Tomato.pdf) |
+| Tomato | Target spot | none given | | no official page found |
+| Tomato | Yellow leaf curl virus | imidacloprid 17.8 % SL (seedling root dip before transplanting, against whitefly vector) 60-70 ml in 200 l of water/acre | | [AESA based IPM](https://www.niphm.gov.in/IPMPackages/Tomato.pdf) |
+| Tomato | Mosaic virus | none given | | [AESA based IPM](https://www.niphm.gov.in/IPMPackages/Tomato.pdf) |
+| Cotton | Diseased (generic) | none given | | no official page found |
