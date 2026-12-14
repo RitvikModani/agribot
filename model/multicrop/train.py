@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
 import json
 import os
 import pathlib
@@ -19,7 +20,7 @@ os.environ.setdefault("KERAS_BACKEND", "torch")
 import keras  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageFilter  # noqa: E402
 from torchvision.transforms import v2 as T  # noqa: E402
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -27,6 +28,54 @@ import taxonomy as t  # noqa: E402
 
 SIZE = 224
 FIELD_WEIGHT = 3.0
+
+
+class FieldConditions:
+    """What a rover camera does to a leaf that a lab photo never shows: sun glare, shade from the canopy, dust on the
+    lens, motion blur from a moving rover, heavy JPEG compression and a low-resolution sensor. Each happens on its own
+    with probability p, so most training frames get one or two of them."""
+
+    def __init__(self, p: float = 0.25) -> None:
+        self.p = p
+        self._pid, self._rng = None, None
+
+    def rng(self) -> np.random.Generator:
+        # DataLoader workers are forked copies: give each its own stream, or they all draw the same "random" glare.
+        if self._pid != os.getpid():
+            self._pid, self._rng = os.getpid(), np.random.default_rng()
+        return self._rng
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        r = self.rng()
+        a = np.asarray(img, dtype=np.float32)
+        h, w = a.shape[:2]
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        if r.random() < self.p:  # glare: a bright, washed-out blob
+            cy, cx, rad = r.uniform(0, h), r.uniform(0, w), r.uniform(0.15, 0.5) * min(h, w)
+            g = np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / (2 * rad ** 2))[..., None]
+            a = a + g * r.uniform(80, 200)
+        if r.random() < self.p:  # shade: one side of the frame darker
+            ang = r.uniform(0, 2 * np.pi)
+            ramp = (np.cos(ang) * xx / w + np.sin(ang) * yy / h)
+            ramp = (ramp - ramp.min()) / max(np.ptp(ramp), 1e-6)
+            a = a * (r.uniform(0.35, 0.7) + (1 - r.uniform(0.35, 0.7)) * ramp)[..., None]
+        if r.random() < self.p:  # dust and sensor noise
+            a = a + r.normal(0, r.uniform(4, 14), a.shape)
+            n = int(r.uniform(0.0005, 0.004) * h * w)
+            ys, xs = r.integers(0, h, n), r.integers(0, w, n)
+            a[ys, xs] = r.uniform(120, 220, (n, 1))
+        img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        if r.random() < self.p:  # motion blur along the row (5-pixel horizontal smear)
+            img = img.filter(ImageFilter.Kernel((5, 5), [1 if i // 5 == 2 else 0 for i in range(25)], scale=5))
+        if r.random() < self.p:  # low-resolution sensor
+            s = r.uniform(0.3, 0.6)
+            small = img.resize((max(16, int(img.width * s)), max(16, int(img.height * s))), Image.BILINEAR)
+            img = small.resize(img.size, Image.BILINEAR)
+        if r.random() < self.p:  # the ESP32 encodes JPEG hard
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=int(r.integers(20, 60)))
+            img = Image.open(io.BytesIO(buf.getvalue())).convert("RGB")
+        return img
 
 
 class Folder(torch.utils.data.Dataset):
@@ -39,6 +88,7 @@ class Folder(torch.utils.data.Dataset):
                 T.RandomHorizontalFlip(), T.RandomVerticalFlip(), T.RandomRotation(25),
                 T.ColorJitter(0.4, 0.4, 0.4, 0.04),
                 T.RandomApply([T.GaussianBlur(5, sigma=(0.1, 2.0))], p=0.3),
+                FieldConditions(),
             ])
         else:
             self.tf = T.Compose([T.Resize(SIZE), T.CenterCrop(SIZE)])

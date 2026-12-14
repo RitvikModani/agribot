@@ -21,7 +21,11 @@ LABELS: tuple[str, ...] = (
     "Tomato___Bacterial_spot", "Tomato___Early_blight", "Tomato___Late_blight", "Tomato___Leaf_Mold",
     "Tomato___Septoria_leaf_spot", "Tomato___Spider_mites Two-spotted_spider_mite", "Tomato___Target_Spot",
     "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato___Tomato_mosaic_virus", "Tomato___healthy",
+    "Other___unknown_plant",
 )
+# A plant AgriBot has no labels for (a weed, a border tree, another crop). It gives the model somewhere to put a leaf
+# that isn't the season's crop instead of forcing it into one of that crop's diseases.
+OTHER = "Other___unknown_plant"
 CROPS: tuple[str, ...] = tuple(dict.fromkeys(label.split("___")[0] for label in LABELS))
 
 # PlantVillage raw/color folder -> label. Folders not listed (apple, grape...) are left out: not Telangana crops.
@@ -64,6 +68,25 @@ GROUNDNUT: dict[str, str] = {
     "LEAF SPOT (EARLY AND LATE)": "Groundnut___Leaf_spot_(early_and_late)", "ROSETTE": "Groundnut___Rosette",
     "RUST": "Groundnut___Rust",
 }
+
+
+# Plants that train "Other". Strawberry, blueberry and raspberry are kept out on purpose: safety_eval.py tests on them
+# as plants the model has never seen in any form, which is what a weed in a Warangal field is.
+OTHER_PLANTVILLAGE: tuple[str, ...] = (
+    "Apple___Apple_scab", "Apple___Black_rot", "Apple___Cedar_apple_rust", "Apple___healthy",
+    "Cherry_(including_sour)___Powdery_mildew", "Cherry_(including_sour)___healthy",
+    "Grape___Black_rot", "Grape___Esca_(Black_Measles)", "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)",
+    "Grape___healthy", "Orange___Haunglongbing_(Citrus_greening)", "Peach___Bacterial_spot", "Peach___healthy",
+    "Squash___Powdery_mildew",
+)
+OTHER_PLANTDOC: tuple[str, ...] = (
+    "Apple Scab Leaf", "Apple leaf", "Apple rust leaf", "Cherry leaf", "Peach leaf", "Squash Powdery mildew leaf",
+    "grape leaf", "grape leaf black rot",
+)
+UNSEEN_PLANTDOC: tuple[str, ...] = ("Blueberry leaf", "Raspberry leaf", "Strawberry leaf")
+UNSEEN_PLANTVILLAGE: tuple[str, ...] = ("Blueberry___healthy", "Raspberry___healthy", "Strawberry___Leaf_scorch",
+                                        "Strawberry___healthy")
+CROPS_FOR_SEASON: tuple[str, ...] = tuple(c for c in CROPS if c != "Other")
 
 
 def crop_of(label: str) -> str:

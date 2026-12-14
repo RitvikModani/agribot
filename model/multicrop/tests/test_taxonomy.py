@@ -11,10 +11,23 @@ def test_every_mapped_label_is_a_model_label():
 
 
 def test_every_label_has_training_data():
-    seen = set()
+    seen = {t.OTHER} if t.OTHER_PLANTVILLAGE and t.OTHER_PLANTDOC else set()
     for table in (t.PLANTVILLAGE, t.PLANTDOC, t.CHILLI, t.COTTON, t.GROUNDNUT):
         seen |= set(table.values())
     assert seen == set(t.LABELS)
+
+
+def test_unseen_test_plants_never_train_other():
+    """safety_eval tests "a plant the model has never seen" on these, so none may leak into training."""
+    trained = {f.split("___")[0].split("_")[0].lower() for f in t.OTHER_PLANTVILLAGE}
+    trained |= {f.split()[0].lower() for f in t.OTHER_PLANTDOC}
+    unseen = {f.split("___")[0].lower() for f in t.UNSEEN_PLANTVILLAGE} | {f.split()[0].lower() for f in t.UNSEEN_PLANTDOC}
+    assert unseen == {"blueberry", "raspberry", "strawberry"}
+    assert not trained & unseen
+
+
+def test_other_is_not_a_season_crop():
+    assert "Other" in t.CROPS and "Other" not in t.CROPS_FOR_SEASON
 
 
 def test_labels_are_unique_and_plantvillage_shaped():

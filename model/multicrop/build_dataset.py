@@ -24,6 +24,8 @@ import taxonomy as t  # noqa: E402
 SHORT_SIDE = 288
 PV_TRAIN_CAP = 700  # PlantVillage is near-duplicate leaves on one table; more of it adds lab bias, not knowledge
 PV_HOLDOUT_CAP = 120
+OTHER_PV_TRAIN_CAP = 100  # per folder: 14 folders of "Other", one class
+OTHER_PV_HOLDOUT = 20
 EXT = (".jpg", ".jpeg", ".png")
 
 
@@ -45,7 +47,15 @@ def plan(args: argparse.Namespace) -> list[tuple[pathlib.Path, str, str, str]]:
         held = [p for p in files if bucket(p.name) >= 0.85][:PV_HOLDOUT_CAP]
         rows += [(p, label, "plantvillage", "train") for p in train]
         rows += [(p, label, "plantvillage", "lab_test") for p in held]
+    for folder in t.OTHER_PLANTVILLAGE:
+        files = sorted(images(pv / folder), key=lambda p: bucket(p.name))
+        rows += [(p, t.OTHER, "plantvillage", "train") for p in files if bucket(p.name) < 0.85][:OTHER_PV_TRAIN_CAP]
+        rows += [(p, t.OTHER, "plantvillage", "lab_test") for p in files if bucket(p.name) >= 0.85][:OTHER_PV_HOLDOUT]
     pd = pathlib.Path(args.plantdoc)
+    for folder in t.OTHER_PLANTDOC:
+        for p in images(pd / "train" / folder):
+            rows.append((p, t.OTHER, "plantdoc", "val" if bucket(p.name) < 0.15 else "train"))
+        rows += [(p, t.OTHER, "plantdoc", "test") for p in images(pd / "test" / folder)]
     for folder, label in t.PLANTDOC.items():
         for p in images(pd / "train" / folder):
             rows.append((p, label, "plantdoc", "val" if bucket(p.name) < 0.15 else "train"))
