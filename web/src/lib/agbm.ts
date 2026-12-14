@@ -15,7 +15,7 @@ export const STATUSES = ['unscanned', 'healthy', 'diseased', 'unsure'] as const
 export type CellStatus = (typeof STATUSES)[number]
 /** Stored by number: only ever appended to (api/app/fieldmap/unsure.py REASONS). */
 export const REASONS = [
-  'low_confidence', 'close_call', 'wrong_crop', 'blurry', 'dark', 'too_few_frames', 'split_votes',
+  'low_confidence', 'close_call', 'wrong_crop', 'blurry', 'dark', 'too_few_frames', 'split_votes', 'crop_not_validated',
 ] as const
 export type UnsureReason = (typeof REASONS)[number] | 'unknown'
 

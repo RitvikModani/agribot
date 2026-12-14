@@ -16,7 +16,7 @@ from . import plantvillage as pv
 
 # Stored by number in the .agbm file, so only ever append.
 REASONS: tuple[str, ...] = ("low_confidence", "close_call", "wrong_crop", "blurry", "dark", "too_few_frames",
-                            "split_votes")
+                            "split_votes", "crop_not_validated")
 QUALITY_WIDTH = 320  # frames are measured at one size, so the blur threshold means the same for every camera mode
 
 
@@ -27,6 +27,9 @@ class UnsureRules:
     min_sharpness: float = 60.0  # variance of the Laplacian, 0-255 grey at 320 px wide
     min_brightness: float = 40.0  # mean luma, 0-255
     min_votes: int = 2  # confident frames a cell needs before it is called healthy or diseased
+    min_crop_probability: float = 0.5  # the model's total probability on the season's crop (multicrop model)
+    # Crops whose disease names may be shown; None = all. The API sets it from DISEASE_NAMING_CROPS.
+    named_crops: tuple[str, ...] | None = None
 
     @classmethod
     def from_env(cls) -> UnsureRules:
@@ -37,6 +40,7 @@ class UnsureRules:
             min_sharpness=float(env.get("UNSURE_MIN_SHARPNESS", cls.min_sharpness)),
             min_brightness=float(env.get("UNSURE_MIN_BRIGHTNESS", cls.min_brightness)),
             min_votes=int(env.get("UNSURE_MIN_VOTES", cls.min_votes)),
+            min_crop_probability=float(env.get("UNSURE_MIN_CROP_PROBABILITY", cls.min_crop_probability)),
         )
 
 
@@ -65,9 +69,23 @@ def frame_quality(img: Image.Image) -> FrameQuality:
     return FrameQuality(sharpness=float(lap.var()), brightness=float(g.mean()))
 
 
+def condition_on_crop(ranked: list[tuple[str, float]], crop: str) -> tuple[float, list[tuple[str, float]]]:
+    """How sure the model is that this is the season's crop, and its answer among that crop's labels only.
+
+    A multicrop model splits its belief across crops; a tomato leaf in a tomato field should be judged on the
+    tomato diseases, while a frame that is mostly "chilli" to the model is a wrong-crop frame, not a tomato one.
+    """
+    own = [(k, p) for k, p in ranked if pv.crop_of(k) == crop]
+    total = sum(p for _, p in own)
+    if total <= 0:
+        return 0.0, []
+    return total, [(k, p / total) for k, p in own]
+
+
 def judge_frame(ranked: list[tuple[str, float]], quality: FrameQuality, season_crop: str,
-                rules: UnsureRules) -> FrameResult:
-    """`ranked`: PlantVillage labels with probabilities, highest first."""
+                rules: UnsureRules, crop_probability: float | None = None) -> FrameResult:
+    """`ranked`: PlantVillage labels with probabilities, highest first. With `crop_probability` (from
+    condition_on_crop) `ranked` is already within the season's crop, and too little crop belief is wrong_crop."""
     label, p = ranked[0] if ranked else (None, 0.0)
     runner_up = ranked[1][1] if len(ranked) > 1 else 0.0
 
@@ -80,8 +98,12 @@ def judge_frame(ranked: list[tuple[str, float]], quality: FrameQuality, season_c
         return unsure("blurry")
     if label is None or pv.crop_of(label) != season_crop:
         return unsure("wrong_crop")
+    if crop_probability is not None and crop_probability < rules.min_crop_probability:
+        return unsure("wrong_crop")
     if p < rules.min_confidence:
         return unsure("low_confidence")
     if p - runner_up < rules.min_margin:
         return unsure("close_call")
+    if rules.named_crops is not None and not pv.is_healthy(label) and season_crop not in rules.named_crops:
+        return unsure("crop_not_validated")
     return FrameResult("healthy" if pv.is_healthy(label) else "diseased", label, p, None)

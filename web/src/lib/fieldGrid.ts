@@ -44,6 +44,7 @@ export const REASON_TEXT: Record<UnsureReason, string> = {
   dark: 'Too dark to see',
   too_few_frames: 'Too few clear photos',
   split_votes: 'Photos disagreed',
+  crop_not_validated: 'Disease not yet proven on this crop',
   unknown: 'Needs a look',
 }
 

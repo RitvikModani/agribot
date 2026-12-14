@@ -1,0 +1,90 @@
+"""What a farmer is told about one photo. Wrong advice costs a crop or a sprayer's health, so the default is
+"a person should check" and every looser path has to be switched on and earned."""
+from __future__ import annotations
+
+from app.config import Settings
+from app.safety import OTHER, capture_verdict
+
+GATED = Settings(disease_naming_crops=("Chilli",))
+
+
+def ranked(*pairs):
+    return sorted(pairs, key=lambda kp: -kp[1])
+
+
+def test_no_leaf_beats_everything():
+    v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.95)), leaf=0.01, settings=GATED)
+    assert v.verdict == "no_leaf"
+
+
+def test_unknown_plant_is_never_named():
+    v = capture_verdict(ranked((OTHER, 0.9), ("Tomato___Early_blight", 0.1)), leaf=0.5, settings=GATED)
+    assert v.verdict == "uncertain" and v.reason == "not_a_known_crop"
+
+
+def test_disease_on_a_crop_that_has_not_earned_naming_goes_to_a_person():
+    v = capture_verdict(ranked(("Tomato___Late_blight", 0.97), ("Tomato___healthy", 0.03)), leaf=0.5, settings=GATED)
+    assert v.verdict == "uncertain" and v.reason == "crop_not_validated"
+    assert v.label == "Tomato___Late_blight"  # kept for the person who reviews it
+
+
+def test_disease_on_a_validated_crop_is_named():
+    v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.9), ("Chilli___healthy", 0.1)), leaf=0.5, settings=GATED)
+    assert v.verdict == "confident" and v.label == "Chilli___Powdery_mildew" and v.reason is None
+
+
+def test_healthy_can_be_said_for_any_known_crop():
+    v = capture_verdict(ranked(("Tomato___healthy", 0.9), ("Tomato___Early_blight", 0.1)), leaf=0.5, settings=GATED)
+    assert v.verdict == "confident"
+
+
+def test_close_call_goes_to_a_person():
+    v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.5), ("Chilli___Bacterial_spot", 0.45),
+                               ("Chilli___healthy", 0.05)), leaf=0.5,
+                        settings=Settings(disease_naming_crops=("Chilli",), low_confidence=0.4))
+    assert v.verdict == "uncertain" and v.reason == "close_call"
+
+
+def test_low_confidence_goes_to_a_person():
+    v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.55), ("Chilli___healthy", 0.25),
+                               ("Tomato___healthy", 0.2)), leaf=0.5, settings=GATED)
+    assert v.verdict == "uncertain" and v.reason == "low_confidence"
+
+
+def test_belief_spread_over_crops_is_unsure():
+    # Top label is chilli, but the model gives chilli as a crop under half its belief.
+    v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.40), ("Tomato___healthy", 0.35),
+                               ("Cotton___healthy", 0.25)), leaf=0.5, settings=GATED)
+    assert v.verdict == "uncertain" and v.reason == "wrong_crop"
+
+
+def test_season_crop_decides_which_diseases_count():
+    # A cotton field: the model's top answer is a tomato disease, which can't be right here.
+    v = capture_verdict(ranked(("Tomato___Early_blight", 0.6), ("Cotton___healthy", 0.4)), leaf=0.5,
+                        settings=GATED, crop="Cotton")
+    assert v.verdict == "uncertain" and v.reason == "wrong_crop"
+
+
+def test_confidence_is_the_plain_probability_not_the_conditioned_one():
+    v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.7), ("Chilli___healthy", 0.1), ("Tomato___healthy", 0.2)),
+                        leaf=0.5, settings=GATED)
+    assert v.confidence == 0.7
+
+
+def test_old_tomato_model_keys_still_work():
+    v = capture_verdict(ranked(("early_blight", 0.9), ("healthy", 0.1)), leaf=0.5,
+                        settings=Settings(disease_naming_crops=("Tomato",)))
+    assert v.verdict == "confident" and v.label == "early_blight"
+
+
+def test_naming_crops_come_from_the_environment(monkeypatch):
+    monkeypatch.setenv("DISEASE_NAMING_CROPS", "Chilli, Cotton")
+    assert Settings.from_env().disease_naming_crops == ("Chilli", "Cotton")
+    monkeypatch.setenv("DISEASE_NAMING_CROPS", "")
+    assert Settings.from_env().disease_naming_crops == ()
+
+
+def test_default_names_only_crops_that_passed_the_bar():
+    assert "Tomato" not in Settings().disease_naming_crops
+    assert "Potato" not in Settings().disease_naming_crops
+    assert "Corn_(maize)" not in Settings().disease_naming_crops

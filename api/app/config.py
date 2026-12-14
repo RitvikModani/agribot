@@ -20,9 +20,13 @@ def _utc(value: str) -> datetime:
 class Settings:
     supabase_url: str = ""
     supabase_service_role_key: str = ""
-    model_path: str = "model/agribot_tomato_v1.onnx"
-    model_version: str = "tomato-tm-v1"
+    model_path: str = "model/agribot_multicrop_v1.onnx"  # rollback: model/agribot_tomato_v1.onnx
+    model_version: str = "multicrop-mnv3-v1"  # rollback: tomato-tm-v1
     low_confidence: float = 0.6
+    # Crops whose disease names a farmer may see. Elsewhere a disease verdict goes to a person first.
+    # A crop earns its place when the lower 95% bound of "named disease was right" is at least 0.75 on at least
+    # 50 named field photos (docs/SAFETY.md). Tomato, maize and potato fail that bar today.
+    disease_naming_crops: tuple[str, ...] = ("Chilli", "Cotton", "Groundnut")
     min_leaf_fraction: float = 0.10
     max_upload_bytes: int = 2 * 1024 * 1024
     min_side: int = 96
@@ -54,6 +58,8 @@ class Settings:
             model_path=env.get("MODEL_PATH", cls.model_path),
             model_version=env.get("MODEL_VERSION", cls.model_version),
             low_confidence=float(env.get("LOW_CONFIDENCE_THRESHOLD", cls.low_confidence)),
+            disease_naming_crops=(tuple(c.strip() for c in env["DISEASE_NAMING_CROPS"].split(",") if c.strip())
+                                  if "DISEASE_NAMING_CROPS" in env else cls.disease_naming_crops),
             min_leaf_fraction=float(env.get("MIN_LEAF_FRACTION", cls.min_leaf_fraction)),
             gemini_api_key=env.get("GEMINI_API_KEY", ""),
             gemini_model=env.get("GEMINI_MODEL", cls.gemini_model),

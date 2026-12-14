@@ -4,6 +4,10 @@ import uuid
 from datetime import timedelta
 
 from conftest import OWNER, TOKEN, jpeg
+from fastapi.testclient import TestClient
+
+from app.config import Settings
+from app.main import create_app
 
 
 def post(client, body=None, token=TOKEN, capture_id=None, trigger="manual", content_type="image/jpeg"):
@@ -15,7 +19,7 @@ def post(client, body=None, token=TOKEN, capture_id=None, trigger="manual", cont
 
 def test_healthz(client):
     r = client.get("/healthz")
-    assert r.status_code == 200 and r.json() == {"ok": True, "model_version": "tomato-tm-v1"}
+    assert r.status_code == 200 and r.json() == {"ok": True, "model_version": "multicrop-mnv3-v1"}
 
 
 def test_missing_and_unknown_token_are_401(client):
@@ -50,10 +54,16 @@ def test_capture_keeps_the_verdict(client, store):
     body = r.json()
     assert body["id"] == capture_id
     assert body["label"] == "early_blight" and body["confidence"] == 0.9
-    assert body["verdict"] == "confident" and 0.3 < body["leaf_fraction"] <= 1
+    # Tomato disease names haven't passed the field bar (docs/SAFETY.md), so by default a person checks first.
+    assert body["verdict"] == "uncertain" and 0.3 < body["leaf_fraction"] <= 1
     assert [t["label"] for t in body["top3"]][0] == "early_blight" and len(body["top3"]) == 3
     row = store.captures[capture_id]
-    assert row.model_version == "tomato-tm-v1" and row.owner == OWNER  # the photo: see test_photos.py
+    assert row.model_version == "multicrop-mnv3-v1" and row.owner == OWNER  # the photo: see test_photos.py
+
+
+def test_a_crop_switched_on_for_naming_gets_a_confident_verdict(store, classifier, clock):
+    named = TestClient(create_app(store, classifier, Settings(disease_naming_crops=("Tomato",)), clock))
+    assert post(named).json()["verdict"] == "confident"
 
 
 def test_low_confidence_is_uncertain(client, classifier):

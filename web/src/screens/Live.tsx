@@ -5,16 +5,16 @@ import { useNow, type RoverModel } from '../hooks/useRover'
 import type { RegionModel } from '../hooks/useRegion'
 import type { Forecast } from '../lib/weather'
 import { DiseasePressure, RegionPrompt, SprayWindow, WeatherCard } from '../components/weather'
-import { WhereToBuy } from '../components/shops'
+import { FindKvk } from '../components/shops'
 import { CaptureSteps, WaveBand } from '../components/verdeo'
 import { AiFindings, AiNote, BoxOverlay } from '../components/aiView'
 import { diagnosisOf, headline, isTomato } from '../lib/diagnosis'
 import type { Region } from '../lib/weather'
-import { REMEDY, REMEDY_FOOTER } from '../lib/labels'
+import { REMEDY } from '../lib/labels'
 import { captureSteps } from '../lib/steps'
 import { liveVideoUrl } from '../lib/camera'
 import { missingPhoto } from '../lib/photos'
-import { captureRequestStatus, isOnline, relativeTime, verdictView, type RequestStatus } from '../lib/status'
+import { captureRequestStatus, isOnline, relativeTime, teluguHeadline, verdictView, type RequestStatus } from '../lib/status'
 import {
   ConfidenceBlocks,
   Label,
@@ -67,7 +67,7 @@ export function Live({
   const request = captureRequestStatus(rover.state.captureRequestedAt, now)
   // The stamp shows Gemini's headline, "Reading the plant…" while it works, and the backup tomato check only if Gemini can't answer.
   const lead = latest ? headline(latest, now) : null
-  const view = latest && lead ? { ...verdictView(latest), tone: lead.tone, headline: lead.text } : null
+  const view = latest && lead ? { ...verdictView(latest), tone: lead.tone, headline: lead.text, headlineTe: teluguHeadline(lead.tone, (latest.label as string) === 'Other___unknown_plant' && lead.tone === 'uncertain') } : null
   const revoked = rover.device.revokedAt !== null
   const hour = new Date(now).getHours()
   const partOfDay = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
@@ -212,7 +212,7 @@ function Diagnosis({
   const ai = lead?.source === 'ai'
   const waiting = lead?.source === 'pending'
   // With a whole-plant diagnosis, its findings list is both the treatment and the place to buy.
-  const steps = <CaptureSteps steps={captureSteps(request, capture)} onStep={(s) => jumpTo(ai || s === 'Treat' ? 'treatment' : 'where-to-buy')} />
+  const steps = <CaptureSteps steps={captureSteps(request, capture)} onStep={(s) => jumpTo(ai || s === 'Treat' ? 'treatment' : 'get-it-checked')} />
   if (!capture || !lead) {
     return (
       <Panel className="space-y-4">
@@ -272,10 +272,9 @@ function Diagnosis({
                       <SprayWindow forecast={forecast} />
                     </div>
                   )}
-                  <div id={ai ? undefined : 'where-to-buy'} className="scroll-mt-4">
-                    <WhereToBuy key={capture.id} label={capture.label} region={region} source={source} />
+                  <div id={ai ? undefined : 'get-it-checked'} className="scroll-mt-4">
+                    <FindKvk key={capture.id} label={capture.label} region={region} source={source} />
                   </div>
-                  <p className="mt-2 text-[13px] italic text-bark">{REMEDY_FOOTER}</p>
                 </>
               )}
             </div>

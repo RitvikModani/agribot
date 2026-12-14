@@ -5,9 +5,9 @@ import {
   ClipboardList,
   FlaskConical,
   Focus,
+  Landmark,
   Leaf,
   MapPin,
-  ShoppingBasket,
   Siren,
   SprayCan,
   Sprout,
@@ -37,7 +37,7 @@ const SERIES: { key: Series; label: string; fill: string }[] = [
 const PLAN_ICON: Record<PlanKind, LucideIcon> = {
   urgent: Siren,
   treat: SprayCan,
-  buy: ShoppingBasket,
+  ask: Landmark,
   check: MapPin,
   trend: TrendingUp,
   retake: Focus,
@@ -373,11 +373,6 @@ function TopProblems({ report: r }: { report: FieldReport }) {
                 {p.tags.length ? <span className="normal-case"> · {p.tags.join(', ')}</span> : null}
               </p>
               {p.advice && <p className="mt-1 text-[14px] leading-relaxed">{p.advice}</p>}
-              {p.ingredient && (
-                <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-sprout-tint px-2.5 py-0.5 text-[12px] font-semibold text-loam">
-                  <SprayCan className="size-3.5" aria-hidden="true" /> {p.ingredient}
-                </span>
-              )}
             </div>
           </li>
         ))}

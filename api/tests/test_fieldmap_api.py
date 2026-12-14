@@ -52,7 +52,8 @@ def leaf(dark=False) -> bytes:
 
 def make(store, classifier, clock, diagnosis=None):
     fields, maps = MemoryFieldStore(), MemoryMapStorage()
-    app = create_app(store, classifier, Settings(rover_speed_mps=0.5), clock, user_auth=FakeUserAuth(),
+    # These tests are about the map itself; test_safety.py covers which crops may be named.
+    app = create_app(store, classifier, Settings(rover_speed_mps=0.5, disease_naming_crops=("Tomato",)), clock, user_auth=FakeUserAuth(),
                      fields=fields, maps=maps, diagnosis=diagnosis)
     return SimpleNamespace(client=TestClient(app), fields=fields, maps=maps, store=store, clock=clock,
                            classifier=classifier, device=store.device_id(TOKEN))
@@ -331,3 +332,37 @@ def test_past_seasons_are_read_only(fm):
     finish(fm, session_id)
     new_season(fm, field_id, "Potato")
     assert resolve(fm, session_id).status_code == 409
+
+
+# --- offline uploads (the rover lost signal and sends its backlog later) ------------------------------------------
+
+def capture_aged(fm, age_ms, body=None):
+    return fm.client.post("/v1/captures", content=body or leaf(), headers={
+        "X-Device-Token": TOKEN, "Content-Type": "image/jpeg", "X-Capture-Id": str(uuid.uuid4()),
+        "X-Trigger": "patrol", "X-Capture-Age-Ms": str(age_ms)})
+
+
+def test_a_late_upload_is_placed_where_the_rover_was_when_it_took_the_photo(fm):
+    _, _, session_id = ready(fm)
+    fm.clock.advance(10)  # uploaded at 10 s (5 m), taken 6 s earlier at 4 s: 2 m down the first row
+    r = capture_aged(fm, 6000)
+    assert r.status_code == 201, r.text
+    [o] = fm.fields.observations([session_id])
+    assert (o.x, o.y) == pytest.approx((2.0, 0.5))
+
+
+@pytest.mark.parametrize("age", ["-5", "abc", str(25 * 3600 * 1000)])
+def test_a_bad_capture_age_is_refused(fm, age):
+    ready(fm)
+    fm.clock.advance(4)
+    assert capture_aged(fm, age).status_code == 422
+
+
+def test_capture_age_refuses_non_ascii_digits_with_422_not_500():
+    from fastapi import HTTPException
+
+    from app.main import capture_age
+    with pytest.raises(HTTPException) as err:
+        capture_age("²")  # str.isdigit() says yes, int() says no
+    assert err.value.status_code == 422
+    assert capture_age("1500").total_seconds() == 1.5

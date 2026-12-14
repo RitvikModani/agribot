@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Capture } from '../src/data/types'
-import { boxStyle, headline, ingredientMapsUrl, isTomato, reportFacts, type Diagnosis, type Finding } from '../src/lib/diagnosis'
+import { boxStyle, headline, isTomato, reportFacts, type Diagnosis, type Finding } from '../src/lib/diagnosis'
 
 const finding = (problem: string, severity: Finding['severity']): Finding => ({
-  problem, kind: 'disease', severity, box_2d: [100, 200, 600, 900], advice: 'Spray.', active_ingredient: 'mancozeb',
+  problem, kind: 'disease', severity, box_2d: [100, 200, 600, 900], advice: 'Remove affected leaves.',
 })
 const dx = (over: Partial<Diagnosis> = {}): Diagnosis => ({
   plant_present: true, common_name: 'Chilli', scientific_name: 'Capsicum annuum', health: 'diseased',
@@ -16,8 +16,14 @@ const capture = (over: Partial<Capture> = {}): Capture => ({
 })
 
 describe('headline', () => {
-  it('names the crop and its worst finding when Gemini is done', () => {
+  it('names the crop and its worst finding when Gemini is done, as an unchecked AI opinion', () => {
     expect(headline(capture({ aiStatus: 'done', ai: dx() }))).toMatchObject({ text: 'Chilli · Leaf curl virus', tone: 'disease', source: 'ai', crop: 'Chilli' })
+    expect(headline(capture({ aiStatus: 'done', ai: dx() })).note).toMatch(/AI opinion, not checked by a person.*KVK/)
+  })
+  it('never shows chemical advice Gemini gave on older photos', () => {
+    const old = { ...finding('Blight', 'severe'), advice: 'Spray mancozeb 2.5 g/l.' }
+    const f = reportFacts(capture({ aiStatus: 'done', ai: dx({ findings: [old], summary: 'Use copper fungicide.' }) }))
+    expect(JSON.stringify(f)).not.toMatch(/mancozeb|copper/i)
   })
   it('says healthy, unclear and no plant', () => {
     expect(headline(capture({ aiStatus: 'done', ai: dx({ health: 'healthy', findings: [] }) })).text).toBe('Chilli · Healthy')
@@ -56,11 +62,6 @@ describe('isTomato and maps', () => {
     expect(isTomato(capture({ aiStatus: 'done', ai: dx() }))).toBe(false)
     expect(isTomato(capture({ aiStatus: 'pending' }))).toBe(false)
   })
-  it('builds a Google Maps search for the ingredient', () => {
-    const url = new URL(ingredientMapsUrl('mancozeb', 'Kazipet'))
-    expect(url.hostname).toBe('www.google.com')
-    expect(url.searchParams.get('query')).toBe('mancozeb pesticide shop near Kazipet')
-  })
 })
 
 describe('reportFacts', () => {
@@ -87,10 +88,10 @@ describe('reportFacts', () => {
       title: 'Early Blight', plant: null, status: 'Diseased', by: 'Backup tomato model · 90%', summary: null, source: 'model',
     })
     expect(reportFacts(capture({ verdict: 'no_leaf', leafFraction: 0.07 }))).toMatchObject({
-      title: 'No leaf in frame', status: 'No leaf', by: 'Backup tomato model', summary: 'Aim at a single tomato leaf, about 20 cm away.',
+      title: 'No leaf in frame', status: 'No leaf', by: 'Backup tomato model', summary: 'Aim at a single leaf, about 20 cm away.',
     })
     expect(reportFacts(capture({ verdict: 'uncertain', confidence: 0.55 }))).toMatchObject({
-      status: 'Unsure', summary: 'Best guess Early Blight at 55%. Too low to act on.',
+      status: 'Unsure',
     })
   })
 })

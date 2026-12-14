@@ -1,38 +1,17 @@
-"""Remedy shops near the user via Gemini Grounding with Google Maps (Interactions API).
+"""Where to get expert help near the user (KVK, agriculture office) via Gemini Grounding with Google Maps (Interactions API).
 
-Shops are taken only from `place_citation` annotations, so every listed shop is a
+No chemical or product is ever named: what to spray is for the agriculture officer to say (docs/SAFETY.md).
+Places are taken only from `place_citation` annotations, so every listed shop is a
 real Google Maps place; the model's own text is shown as a note, never as a list.
 """
 from __future__ import annotations
 
 from typing import Protocol
 
+from .diagnosis import mentions_chemical
+from .fieldmap import plantvillage as pv
+
 import httpx
-
-# Active ingredients behind each remedy in the dashboard (web/src/lib/labels.ts mirrors this).
-INGREDIENTS: dict[str, list[str]] = {
-    "bacterial_spot": ["copper oxychloride", "copper hydroxide"],
-    "early_blight": ["mancozeb", "chlorothalonil"],
-    "late_blight": ["mancozeb", "chlorothalonil", "copper oxychloride"],
-    "leaf_mold": ["chlorothalonil", "copper fungicide"],
-    "mosaic_virus": ["neem oil", "insecticidal soap"],
-    "septoria_leaf_spot": ["chlorothalonil", "copper oxychloride"],
-    "spider_mites": ["neem oil", "insecticidal soap"],
-    "target_spot": ["chlorothalonil", "mancozeb"],
-    "yellow_leaf_curl_virus": ["yellow sticky traps", "neem oil"],
-}
-
-DISEASE_NAME: dict[str, str] = {
-    "bacterial_spot": "Bacterial Spot",
-    "early_blight": "Early Blight",
-    "late_blight": "Late Blight",
-    "leaf_mold": "Leaf Mold",
-    "mosaic_virus": "Mosaic Virus",
-    "septoria_leaf_spot": "Septoria Leaf Spot",
-    "spider_mites": "Spider Mites",
-    "target_spot": "Target Spot",
-    "yellow_leaf_curl_virus": "Yellow Leaf Curl Virus",
-}
 
 MAX_SHOPS = 6
 
@@ -45,15 +24,25 @@ class ShopFinder(Protocol):
     def find(self, label: str, lat: float, lon: float) -> tuple[str, list[dict]]: ...
 
 
+def disease_of(label: str) -> tuple[str, str]:
+    """A disease label (old tomato key or PlantVillage form) -> (crop, disease) for display. ValueError otherwise."""
+    try:
+        full = pv.to_plantvillage(label)
+    except KeyError:
+        raise ValueError(f"not a disease label: {label!r}") from None
+    if full not in pv.ALL_LABELS or pv.is_healthy(full):
+        raise ValueError(f"not a disease label: {label!r}")
+    return pv.crop_display(pv.crop_of(full)), pv.display(full)
+
+
 def build_prompt(label: str) -> str:
-    if label not in INGREDIENTS:
-        raise ValueError(f"no remedy ingredients for {label!r}")
-    items = ", ".join(INGREDIENTS[label])
+    crop, disease = disease_of(label)
     return (
-        "Find up to 5 agricultural input shops near me (pesticide and fertiliser dealers, agro service "
-        f"centres, or plant nurseries) that are likely to sell {items} for treating {DISEASE_NAME[label]} "
-        "on tomato plants. For each, give one short line on what kind of shop it is. Only include real "
-        "places from Google Maps. Keep the whole answer under 80 words."
+        "Find up to 5 places near me where a farmer can get expert advice on a crop disease: the nearest "
+        "Krishi Vigyan Kendra (KVK), government agriculture or horticulture department offices, farmer "
+        f"facilitation centres, or agricultural university extension centres. The problem looks like {disease} "
+        f"on {crop}. For each place, give one short line on what kind of office it is. Only include real places "
+        "from Google Maps. Keep the whole answer under 80 words."
     )
 
 
@@ -78,7 +67,8 @@ def parse_place_citations(interaction: dict) -> tuple[str, list[dict]]:
                     continue
                 seen.add(url)
                 shops.append({"name": name, "url": url})
-    return "\n\n".join(texts), shops
+    summary = "\n\n".join(texts)
+    return ("" if mentions_chemical(summary) else summary), shops
 
 
 class GeminiShops:

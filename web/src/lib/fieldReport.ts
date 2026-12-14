@@ -1,6 +1,7 @@
 import type { Capture } from '../data/types'
 import { diagnosisOf, headline, type Finding, type Severity } from './diagnosis'
-import { ACTIVE_INGREDIENTS, LABEL_NAME, REMEDY } from './labels'
+import { KVK_LINE, safeAdvice } from './advice'
+import { LABEL_NAME, REMEDY } from './labels'
 import type { Tone } from './status'
 
 /**
@@ -17,7 +18,6 @@ export interface ProblemStat {
   /** Worst severity seen; null when only the backup model reported it (it has no severity). */
   worst: Severity | null
   advice: string
-  ingredient: string
   tags: string[]
   crops: string[]
   lastSeen: string
@@ -46,12 +46,7 @@ export interface CropStat {
   healthy: number
 }
 
-export interface IngredientStat {
-  name: string
-  problems: string[]
-}
-
-export type PlanKind = 'urgent' | 'treat' | 'buy' | 'check' | 'trend' | 'retake' | 'clear'
+export type PlanKind = 'urgent' | 'treat' | 'ask' | 'check' | 'trend' | 'retake' | 'clear'
 
 export interface PlanItem {
   kind: PlanKind
@@ -74,7 +69,6 @@ export interface FieldReport {
   /** Columns for the chart: one per day for up to MAX_DAYS, else one per week (last MAX_WEEKS). Empty ones included. */
   days: DayStat[]
   unit: 'day' | 'week'
-  ingredients: IngredientStat[]
   /** Share of readable specimens that were diseased: the last 7 days vs the 7 before. Null when either side has under 5. */
   trend: { recent: number; earlier: number } | null
   plan: PlanItem[]
@@ -120,7 +114,6 @@ interface Found {
   kind: Finding['kind']
   severity: Severity | null
   advice: string
-  ingredient: string
 }
 
 /** Problems on one capture, as the log should count them. */
@@ -130,11 +123,11 @@ function problemsOf(c: Capture): Found[] {
     if (!d.plant_present || d.health === 'healthy') return []
     return d.findings
       .filter((f) => f.problem.trim())
-      .map((f) => ({ name: f.problem, kind: f.kind, severity: f.severity, advice: f.advice, ingredient: f.active_ingredient }))
+      .map((f) => ({ name: f.problem, kind: f.kind, severity: f.severity, advice: safeAdvice(f.advice) }))
   }
   const lead = headline(c)
   if (lead.source === 'model' && lead.tone === 'disease') {
-    return [{ name: LABEL_NAME[c.label], kind: 'disease', severity: null, advice: REMEDY[c.label], ingredient: ACTIVE_INGREDIENTS[c.label][0] ?? '' }]
+    return [{ name: LABEL_NAME[c.label], kind: 'disease', severity: null, advice: REMEDY[c.label] }]
   }
   return []
 }
@@ -198,14 +191,13 @@ export function analyseLog(captures: Capture[], now = Date.now()): FieldReport {
       if (!key || seen.has(key)) continue
       seen.add(key)
       const p = problems.get(key) ?? {
-        key, name: displayName(f.name), kind: f.kind, count: 0, worst: null, advice: '', ingredient: '', tags: [], crops: [], lastSeen: c.createdAt,
+        key, name: displayName(f.name), kind: f.kind, count: 0, worst: null, advice: '', tags: [], crops: [], lastSeen: c.createdAt,
       }
       p.count++
       const worse = f.severity !== null && (!p.worst || RANK[f.severity] > RANK[p.worst])
       if (worse) p.worst = f.severity
       // Keep the advice from the worst case seen; the backup model's generic remedy only until Gemini gives one.
       if (f.advice && (worse || !p.advice)) p.advice = f.advice
-      if (f.ingredient && (worse || !p.ingredient)) p.ingredient = f.ingredient
       if (c.plantTag && !p.tags.includes(c.plantTag)) p.tags.push(c.plantTag)
       const crop = d?.common_name.trim() ? crops.get(d.common_name.trim().toLowerCase())?.name : undefined
       if (crop && !p.crops.includes(crop)) p.crops.push(crop)
@@ -245,15 +237,6 @@ export function analyseLog(captures: Capture[], now = Date.now()): FieldReport {
     }
   }
 
-  const ingredients = new Map<string, IngredientStat>()
-  for (const p of problemList) {
-    if (!p.ingredient) continue
-    const k = p.ingredient.toLowerCase()
-    const item = ingredients.get(k) ?? { name: displayName(p.ingredient), problems: [] }
-    item.problems.push(p.name)
-    ingredients.set(k, item)
-  }
-
   const report: FieldReport = {
     total: captures.length,
     first,
@@ -267,7 +250,6 @@ export function analyseLog(captures: Capture[], now = Date.now()): FieldReport {
     tags: tagList,
     days: dayList,
     unit,
-    ingredients: [...ingredients.values()],
     trend:
       window.recent.n >= MIN_TREND && window.earlier.n >= MIN_TREND
         ? { recent: window.recent.d / window.recent.n, earlier: window.earlier.d / window.earlier.n }
@@ -294,20 +276,14 @@ export function buildPlan(r: FieldReport, pending = 0): PlanItem[] {
   for (const p of r.problems.filter((x) => x.worst !== 'severe').slice(0, 3 - severe.length)) {
     plan.push({ kind: 'treat', title: `Treat ${p.name.toLowerCase()}`, detail: `Seen on ${plural(p.count, 'specimen')}${where(p)}. ${p.advice}`.trim() })
   }
-  if (r.ingredients.length) {
-    plan.push({
-      kind: 'buy',
-      title: 'Shopping list',
-      detail: r.ingredients
-        .slice(0, 4)
-        .map((i) => {
-          const names = i.problems.slice(0, 2).map((n) => n.toLowerCase())
-          const extra = i.problems.length - names.length
-          return `${i.name} (for ${extra ? `${names.join(', ')} and ${extra} more` : list(names)})`
-        })
-        .join(' · '),
-    })
+  if (r.problems.length) {
+    // What to use is the KVK's call (docs/SAFETY.md); the plan only says who to ask and about what.
+    const names = r.problems.slice(0, 2).map((p) => p.name.toLowerCase())
+    const extra = r.problems.length - names.length
+    const what = extra ? `${names.join(', ')} and ${extra} more` : list(names)
+    plan.push({ kind: 'ask', title: 'Get it checked', detail: `Show leaves with ${what} to ${KVK_LINE.en.replace(/^Show this leaf to /, '')}` })
   }
+
   for (const t of r.tags.filter((x) => x.diseased > 0).slice(0, 2)) {
     const what = t.problems.length ? `: ${list(t.problems.slice(0, 3).map((n) => n.toLowerCase()))}` : ''
     plan.push({ kind: 'check', title: `Check ${t.tag} first`, detail: `${t.diseased} of ${plural(t.total, 'specimen')} diseased${what}.` })

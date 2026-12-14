@@ -5,6 +5,7 @@ Run locally (no Supabase):  set AGRIBOT_STORE=memory and AGRIBOT_DEV_TOKEN=agb_<
 """
 from __future__ import annotations
 
+import dataclasses
 import ipaddress
 import logging
 import os
@@ -29,12 +30,14 @@ from .fieldmap.repo import FieldStore, ResolutionRow, RowEnd, ScanSession, Seaso
 from .fieldmap.storage import MapStorage
 from .inference import Classifier, OnnxClassifier
 from .photos import PhotoSweeper, photo_path
-from .preprocess import InvalidImage, decode, leaf_fraction, to_tensor
+from .preprocess import InvalidImage, decode, decode_small, leaf_fraction, to_tensor
 from .ratelimit import RateLimiter
 from .climate import ClimateError, ClimateSource, OpenMeteoClimate
 from .diagnosis import DiagnosisError, DiagnosisWriter, GeminiDiagnosis
 from .guides import GeminiGuides, GuideError, GuideWriter, check_place, normalize_plant
-from .shops import INGREDIENTS, GeminiShops, ShopFinder, ShopsError
+from .fieldmap.unsure import UnsureRules
+from .safety import capture_verdict
+from .shops import GeminiShops, ShopFinder, ShopsError, disease_of
 from .store import CaptureRow, Device, MemoryStore, Store, StoreError
 from .user_auth import SupabaseUserAuth, UserAuth
 
@@ -115,6 +118,20 @@ def hotspot_address(value: str | None) -> str | None:
     return str(ip) if any(ip in net for net in _HOTSPOT_NETS) else None
 
 
+MAX_CAPTURE_AGE = timedelta(hours=24)
+
+
+def capture_age(header: str | None) -> timedelta:
+    """X-Capture-Age-Ms: milliseconds between taking the photo and sending it. The rover has no clock of its own,
+    so a backlog it queued while offline says how old each frame is, and the map places it where it was taken."""
+    if header is None:
+        return timedelta(0)
+    # ASCII digits only: str.isdigit() also accepts "²", which int() then refuses with a 500.
+    if not (header.isascii() and header.isdigit()) or int(header) > MAX_CAPTURE_AGE.total_seconds() * 1000:
+        raise HTTPException(422, "X-Capture-Age-Ms must be 0 to 86400000")
+    return timedelta(milliseconds=int(header))
+
+
 def iso(ts: datetime | None) -> str | None:
     return ts.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if ts else None
 
@@ -124,13 +141,18 @@ def capture_view(row: CaptureRow) -> dict:
             "leaf_fraction": row.leaf_fraction, "top3": row.top3, "ai_status": row.ai_status}
 
 
+def map_rules(settings: Settings) -> UnsureRules:
+    """The field map follows the same naming gate as single captures."""
+    return dataclasses.replace(settings.unsure_rules, named_crops=settings.disease_naming_crops)
+
+
 def create_app(store: Store, classifier: Classifier, settings: Settings,
                clock: Callable[[], datetime] = utcnow, shops: ShopFinder | None = None,
                user_auth: UserAuth | None = None, guides: GuideWriter | None = None,
                climate: ClimateSource | None = None, diagnosis: DiagnosisWriter | None = None,
                fields: FieldStore | None = None, maps: MapStorage | None = None) -> FastAPI:
     app = FastAPI(title="AgriBot API", docs_url=None, redoc_url=None, openapi_url=None)
-    rules = settings.unsure_rules
+    rules = map_rules(settings)
 
     @app.exception_handler(StoreError)
     async def store_down(request: Request, exc: StoreError) -> JSONResponse:
@@ -236,11 +258,14 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             ai, status = {"reason": str(exc)}, "failed"
         return status, ai, (time.perf_counter() - started) * 1000
 
-    def analyse(device: Device, capture_id: str, trigger: str,
-                body: bytes) -> tuple[CaptureRow, Future | None, str | None]:
-        """The photo is kept for PHOTO_KEEP_DAYS (the Field Log shows it), then deleted; what was learned stays."""
+    def analyse(device: Device, capture_id: str, trigger: str, body: bytes,
+                age: timedelta = timedelta(0)) -> tuple[CaptureRow, Future | None, str | None]:
+        """The photo is kept for PHOTO_KEEP_DAYS (the Field Log shows it), then deleted; what was learned stays.
+        `age`: how long before the upload the rover took it (a backlog sent after losing signal)."""
         started = time.perf_counter()
-        img = decode(body, settings.min_side)  # reject a bad image before anything is written
+        # Reject a bad image before anything is written. The JPEG decodes at reduced scale (VGA -> 320 x 240):
+        # everything below works at 224-320 px, and decoding every pixel was most of the request's CPU.
+        img = decode_small(body, settings.min_side)
         # Gemini makes the diagnosis, so it starts first: it doesn't wait for the upload, the insert and the reply.
         # The tomato model below still runs (~200 ms) as the instant backup for when Gemini is busy, down or limited.
         ai_job = (ai_pool.submit(ask_gemini, device.owner, body)
@@ -254,12 +279,6 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         label, confidence = ranked[0]
         leaf = leaf_fraction(img)
         model_ms = (time.perf_counter() - started) * 1000
-        if leaf < settings.min_leaf_fraction:
-            verdict = "no_leaf"
-        elif confidence < settings.low_confidence:
-            verdict = "uncertain"
-        else:
-            verdict = "confident"
         state = state_read.result()
         active = None
         if session_read is not None:
@@ -267,7 +286,11 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                 active = session_read.result()
             except StoreError as exc:  # the map is best-effort; the capture itself still counts
                 log.warning("scan session read failed: %s", exc)
-        observation = (observe(active, capture_id, clock(), img, ranked, rules, no_leaf=verdict == "no_leaf")
+        # What the farmer may be told (app/safety.py): unsure unless the crop, the margin and the crop's proven
+        # record all allow a name. In a scan the season's crop decides which diseases count.
+        judged = capture_verdict(ranked, leaf, settings, active.season.crop if active is not None else None)
+        label, confidence, verdict = judged.label, judged.confidence, judged.verdict
+        observation = (observe(active, capture_id, clock() - age, img, ranked, rules, no_leaf=verdict == "no_leaf")
                        if active is not None else None)
         upload.result()  # the row must not point at a photo that isn't there yet
         ai_status = "pending" if ai_job is not None else "skipped"
@@ -395,7 +418,8 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
     async def create_capture(request: Request, response: Response, background: BackgroundTasks,
                              device: Device = Depends(require_device),
                              x_capture_id: str | None = Header(default=None),
-                             x_trigger: str = Header(default="manual")) -> dict:
+                             x_trigger: str = Header(default="manual"),
+                             x_capture_age_ms: str | None = Header(default=None)) -> dict:
         body = await jpeg_body(request)
         try:
             capture_id = str(uuid.UUID(x_capture_id or ""))
@@ -404,6 +428,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         trigger = x_trigger.lower()
         if trigger not in ("manual", "patrol"):
             raise HTTPException(422, "X-Trigger must be manual or patrol")
+        age = capture_age(x_capture_age_ms)
         if not limiter.allow(device.id, clock()):
             raise HTTPException(429, "slow down")
         try:
@@ -413,7 +438,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                     raise HTTPException(409, "capture id belongs to another device")
                 response.status_code = 200
                 return capture_view(existing)
-            row, ai_job, crop = await run_in_threadpool(analyse, device, capture_id, trigger, body)
+            row, ai_job, crop = await run_in_threadpool(analyse, device, capture_id, trigger, body, age)
         except InvalidImage as exc:
             raise HTTPException(422, str(exc)) from exc
         except StoreError as exc:
@@ -557,15 +582,17 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         user = user_auth.user_id(token) if (user_auth and token) else None
         if user is None:
             raise HTTPException(401, "sign in to search for shops")
-        if req.label not in INGREDIENTS:
-            raise HTTPException(422, "label must be a disease with a treatment")
+        try:
+            disease_of(req.label)
+        except ValueError:
+            raise HTTPException(422, "label must be a disease") from None
         if shops is None:
             raise HTTPException(503, "in-app shop search isn't switched on (needs a billed Gemini key)")
         now = clock()
         key = (req.label, round(req.lat, 2), round(req.lon, 2))
 
         def view(summary: str, found: list[dict], cached: bool) -> dict:
-            return {"shops": found, "summary": summary, "ingredients": INGREDIENTS[req.label],
+            return {"shops": found, "summary": summary,
                     "area": f"{key[1]},{key[2]}", "cached": cached}
 
         hit = shop_cache.get(key)

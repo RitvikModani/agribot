@@ -41,7 +41,8 @@ def test_plant_names_from_gemini_become_crops():
     assert pv.crop_from_name("Tomato plant") == "Tomato"
     assert pv.crop_from_name("Solanum lycopersicum (tomato)") == "Tomato"
     assert pv.crop_from_name("bell pepper") == "Pepper,_bell"
-    assert pv.crop_from_name("Chilli") is None
+    assert pv.crop_from_name("Chilli") == "Chilli"  # its own crop now (multicrop model), never bell pepper
+    assert pv.crop_from_name("Pineapple") is None  # not "apple"
 
 
 def test_display_names():
@@ -217,3 +218,40 @@ def test_season_trend_counts_cells_per_disease_per_session():
     assert t1.affected[diseases.index(LB)] == 1 and sum(t1.affected) == 1
     assert (t2.scanned, t2.diseased) == (3, 3)
     assert (t2.affected[diseases.index(LB)], t2.affected[diseases.index(EB)]) == (2, 1)
+
+
+def test_a_disease_on_a_crop_not_yet_proven_is_unsure_on_the_map():
+    gated = UnsureRules(named_crops=("Chilli",))
+    r = judge_frame([(LB, 0.85), (EB, 0.1)], GOOD, "Tomato", gated)
+    assert r.outcome == "unsure" and r.reason == "crop_not_validated" and r.label == LB
+    assert judge_frame([(OK, 0.9), (LB, 0.05)], GOOD, "Tomato", gated).outcome == "healthy"
+
+
+def test_the_new_reason_is_appended_so_old_maps_still_decode():
+    from app.fieldmap.unsure import REASONS
+    assert REASONS[:7] == ("low_confidence", "close_call", "wrong_crop", "blurry", "dark", "too_few_frames",
+                           "split_votes")
+    assert REASONS[7] == "crop_not_validated"
+
+
+def test_the_api_passes_its_naming_crops_to_the_map():
+    from app.config import Settings
+    from app.main import map_rules
+    assert map_rules(Settings(disease_naming_crops=("Chilli",))).named_crops == ("Chilli",)
+
+
+def test_the_database_accepts_every_unsure_reason():
+    """The newest migration's observations_reason_check must list every reason, or the DB refuses unsure frames."""
+    import re
+    from pathlib import Path
+
+    migrations = sorted((Path(__file__).resolve().parents[2] / "supabase" / "migrations").glob("*.sql"))
+    latest = None
+    for path in migrations:
+        for m in re.finditer(r"observations_reason_check\s+check\s*\(\s*reason\s+in\s*\((.*?)\)\s*\)", path.read_text(), re.S | re.I):
+            latest = set(re.findall(r"'([a-z_]+)'", m.group(1)))
+    if latest is None:  # 0006 declares it inline, unnamed
+        text = (migrations[0].parent / "0006_field_map.sql").read_text()
+        latest = set(re.findall(r"'([a-z_]+)'", re.search(r"reason\s+text check \(reason in \((.*?)\)\)", text, re.S).group(1)))
+    from app.fieldmap.unsure import REASONS
+    assert set(REASONS) <= latest, f"missing from the database: {set(REASONS) - latest}"

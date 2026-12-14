@@ -1,0 +1,7 @@
+{
+  "version": "tiny-test",
+  "labels": ["Tomato___healthy", "Tomato___Early_blight", "Chilli___healthy", "Chilli___Powdery_mildew"],
+  "input": "0_255",
+  "output": "logits",
+  "temperature": 1.0
+}
