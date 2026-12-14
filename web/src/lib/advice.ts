@@ -10,8 +10,8 @@ export interface Advice {
 }
 
 export const KVK_LINE = {
-  en: 'Show this leaf to your KVK or agriculture officer before you use any treatment.',
-  te: 'ఏ మందు వాడే ముందైనా ఈ ఆకును మీ దగ్గరి కృషి విజ్ఞాన కేంద్రం (KVK) లేదా వ్యవసాయ అధికారికి చూపించండి.',
+  en: 'Show this leaf to your KVK or agriculture officer before you use any treatment, or call the free Kisan Call Centre, 1800-180-1551.',
+  te: 'ఏ మందు వాడే ముందైనా ఈ ఆకును మీ దగ్గరి కృషి విజ్ఞాన కేంద్రం (KVK) లేదా వ్యవసాయ అధికారికి చూపించండి, లేదా ఉచిత కిసాన్ కాల్ సెంటర్ 1800-180-1551 కు ఫోన్ చేయండి.',
 } as const
 
 const HYGIENE = ['Remove badly affected leaves and destroy them away from the field.', 'Keep the field clean of crop debris and weeds.']

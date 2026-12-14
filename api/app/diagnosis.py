@@ -75,7 +75,8 @@ def build_diagnosis_prompt(place: str, month: int) -> str:
 
 # What a farmer sees from Gemini never names a chemical or a dose (docs/SAFETY.md). The prompt asks for that; this
 # catches it when Gemini does it anyway. A false match only costs a generic line, so the net is wide.
-SAFE_ADVICE = "Ask your KVK or agriculture officer before spraying anything."
+SAFE_ADVICE = ("Ask your KVK or agriculture officer before spraying anything, or call the free Kisan Call Centre, "
+               "1800-180-1551.")
 _CHEMICAL = re.compile(
     r"\b(spray|sprays|spraying|pesticide|fungicide|insecticide|acaricide|miticide|bactericide|nematicide|herbicide|"
     r"chemical|systemic|ec|wp|wg|sc|sl|ws|dose|dosage|ppm|"

@@ -74,7 +74,7 @@ describe('analyseLog', () => {
     )
     expect(r.plan.map((p) => p.kind)).toEqual(['urgent', 'treat', 'ask', 'check', 'check', 'retake'])
     expect(r.plan[0]).toMatchObject({ title: 'Act today: late blight', detail: 'Rated severe on row-1. Treat Late blight.' })
-    expect(r.plan[2]).toMatchObject({ title: 'Get it checked', detail: 'Show leaves with late blight and leaf mold to your KVK or agriculture officer before you use any treatment.' })
+    expect(r.plan[2]).toMatchObject({ title: 'Get it checked', detail: 'Show leaves with late blight and leaf mold to your KVK or agriculture officer before you use any treatment, or call the free Kisan Call Centre, 1800-180-1551.' })
     expect(r.plan[5].detail).toMatch(/^2 of 4 photos had no leaf/)
   })
 
@@ -128,7 +128,7 @@ describe('analyseLog', () => {
 
   it('keeps the get-it-checked line short', () => {
     const r = analyseLog([ai(dx({ findings: ['Rust', 'Blight', 'Mildew'].map((x) => finding(x, 'mild')) }))], NOW)
-    expect(r.plan.find((p) => p.kind === 'ask')?.detail).toBe('Show leaves with rust, blight and 1 more to your KVK or agriculture officer before you use any treatment.')
+    expect(r.plan.find((p) => p.kind === 'ask')?.detail).toBe('Show leaves with rust, blight and 1 more to your KVK or agriculture officer before you use any treatment, or call the free Kisan Call Centre, 1800-180-1551.')
   })
 
   it('never passes on a chemical from an older Gemini answer', () => {

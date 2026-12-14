@@ -37,6 +37,11 @@ describe('what a farmer is told to do', () => {
   it('always ends with the KVK line, in Telugu and English', () => {
     expect(KVK_LINE.en).toMatch(/KVK|agriculture officer/)
     expect(KVK_LINE.te).toMatch(/[ఀ-౿]/)
+    // The free Kisan Call Centre (mkisan.gov.in): a farmer with no KVK nearby still has someone to ask.
+    for (const line of [KVK_LINE.en, KVK_LINE.te]) {
+      expect(line).toContain('1800-180-1551')
+      expect(mentionsChemical(line)).toBe(false)
+    }
     for (const label of DISEASES) expect(adviceFor(label).steps.at(-1)).toBe(KVK_LINE.en)
   })
 
