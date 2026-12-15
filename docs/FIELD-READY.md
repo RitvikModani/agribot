@@ -44,6 +44,7 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
 |---|---|---|
 | `MODEL_PATH` | `model/agribot_multicrop_v4.onnx` | The all-India model (24 crops). A `.json` file beside it gives the labels, scaling and temperature |
 | `CROP_MODELS` | `Chilli,Cotton,Groundnut=model/agribot_multicrop_v1.onnx@multicrop-mnv3-v1` | Crops that keep an older model because it is safer on them (docs/SAFETY.md, round 4). Empty means one model for every crop |
+| `WEED_VETO` | off | `0.5` lets the all-India model send a photo to a person when a crop in `CROP_MODELS` is really a plant it doesn't know. Off, or 0.5 to 1 ([SAFETY.md](SAFETY.md), "The weed veto") |
 | `MODEL_VERSION` | `multicrop-mnv3-v4` | Shown on `/healthz`; each capture stores the version of the model that judged it |
 | `MODEL_THREADS` | ONNX Runtime's default | CPU threads for the model. Set it to 1 on a shared free server |
 | `UNSURE_MIN_CONFIDENCE` | 0.6 | Frames below this are pinned "low confidence". [EVAL.md](../model/multicrop/EVAL.md) shows how often confident calls are right at each setting |

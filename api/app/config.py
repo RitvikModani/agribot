@@ -26,6 +26,17 @@ def _crop_models(value: str) -> tuple[tuple[str, str, tuple[str, ...]], ...]:
     return tuple(out)
 
 
+def _weed_veto(value: str) -> float | None:
+    """WEED_VETO="0.5" turns it on; empty, "off" or 0 leaves it off. Under 0.5 a vetoed photo could still end up with a
+    name from the model that failed the bar on that crop, so that is refused."""
+    if value.strip().lower() in ("", "off", "0"):
+        return None
+    veto = float(value)
+    if not 0.5 <= veto <= 1:
+        raise ValueError(f"WEED_VETO must be off, or 0.5 to 1, got {value!r}")
+    return veto
+
+
 def _utc(value: str) -> datetime:
     t = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
@@ -43,6 +54,8 @@ class Settings:
     crop_models: tuple[tuple[str, str, tuple[str, ...]], ...] = (
         ("model/agribot_multicrop_v1.onnx", "multicrop-mnv3-v1", ("Chilli", "Cotton", "Groundnut")),
     )
+    # Let the all-India model veto those older models on a plant it doesn't know (docs/SAFETY.md, "The weed veto"). Off.
+    weed_veto: float | None = None
     low_confidence: float = 0.6
     # Crops whose disease names a farmer may see. Elsewhere a disease verdict goes to a person first.
     # A crop earns its place when the lower 95% bound of "named disease was right" is at least 0.75 on at least
@@ -84,6 +97,7 @@ class Settings:
             model_path=env.get("MODEL_PATH", cls.model_path),
             model_version=env.get("MODEL_VERSION", cls.model_version),
             crop_models=_crop_models(env["CROP_MODELS"]) if "CROP_MODELS" in env else cls.crop_models,
+            weed_veto=_weed_veto(env.get("WEED_VETO", "")),
             low_confidence=float(env.get("LOW_CONFIDENCE_THRESHOLD", cls.low_confidence)),
             disease_naming_crops=(tuple(c.strip() for c in env["DISEASE_NAMING_CROPS"].split(",") if c.strip())
                                   if "DISEASE_NAMING_CROPS" in env else cls.disease_naming_crops),

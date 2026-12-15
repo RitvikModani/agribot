@@ -114,6 +114,31 @@ What this shows:
   at before the validation-only rule was fixed. Treat 0.819 as "chilli stays above the bar with margin", not as a
   proven 3-point gain.
 
+### The weed veto: built, off by default
+
+Chilli, cotton and groundnut run on v1, which has no "unknown plant" class, so a weed in a chilli row can get a
+groundnut or chilli disease name. Round 3 found that mixing v1 with v2 helped, but v2's weights were never committed and
+are gone. v4 has the same class and the API already loads it, so v4 does the job: on those three crops, when v4 puts
+0.5 or more on "unknown plant", the photo goes to a person. The 0.5 was fixed before looking (round 3 used the same).
+
+`model/multicrop/veto_eval.py`, numbers in `model/multicrop/results/weed_veto.json`:
+
+| | Without | With the veto |
+|---|---|---|
+| Unseen plants given a chilli, cotton or groundnut disease name (PlantDoc berries, 330 photos) | 10 | **1** |
+| Okra field photos given one (4,267) | 37 | 34 |
+| Onion field photos given one (815) | 7 | 7 |
+| Chilli, test: right of named (Wilson low) | 55 of 60 (0.819) | 55 of 59 (0.838) |
+| Cotton, test | 335 of 337 (0.979) | same |
+| Groundnut, test | 168 of 170 (0.958) | same |
+| Chilli, validation | 50 of 54 | 49 of 53: one right answer becomes "unsure" |
+| Cotton and groundnut, validation | 286 of 289, 340 of 344 | same |
+
+Turn it on with `WEED_VETO=0.5`. It's off because the gain is real only on plants like the ones v4 learned as "unknown"
+(berries look like its apple and cherry leaves). On okra and onion it does almost nothing, so don't count on it to stop
+Indian weeds until it's measured on photos of them. It costs one more model run on those three crops. A setting under
+0.5 is refused: v4 could then name a chilli disease, and v4 failed the bar on chilli.
+
 ### Round 4: every common Indian crop with public data (v4, Dec 2026)
 
 v4 is one model for 24 crops plus "not a crop I know" (148 labels), trained on 29 public leaf-disease sets

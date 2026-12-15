@@ -155,7 +155,7 @@ def build_classifier(settings: Settings) -> Classifier:
     for path, version, crops in settings.crop_models:
         model = OnnxClassifier(path)
         specialists.update({crop: (model, version) for crop in crops})
-    return CropRouter(general, settings.model_version, specialists)
+    return CropRouter(general, settings.model_version, specialists, weed_veto=settings.weed_veto)
 
 
 def create_app(store: Store, classifier: Classifier, settings: Settings,
