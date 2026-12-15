@@ -71,6 +71,6 @@ describe('unsure reasons', () => {
   })
 
   it('explains a disease the app is not yet allowed to name', () => {
-    expect(REASON_TEXT.crop_not_validated).toBe('Disease not yet proven on this crop')
+    expect(REASON_TEXT.crop_not_validated).toBe('Needs a person: AgriBot isn’t proven on this crop')
   })
 })

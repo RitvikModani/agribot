@@ -41,7 +41,8 @@ def test_capture_queues_diagnosis_and_saves_result(store, classifier, clock):
     assert r.status_code == 201 and r.json()["ai_status"] == "pending"
     capture_id = r.json()["id"]
     assert store.captures[capture_id].ai_status == "pending"
-    assert store.diagnoses[capture_id] == ("done", RESULT, "gemini-x")
+    # The test photo is a tomato disease and tomato names are off, so the answer is marked a guess (test_gemini_guess.py).
+    assert store.diagnoses[capture_id] == ("done", {**RESULT, "guess": True}, "gemini-x")
 
 
 def test_diagnosis_failure_is_recorded_with_safe_reason(store, classifier, clock):

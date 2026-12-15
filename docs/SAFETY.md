@@ -180,6 +180,41 @@ Gemini's whole-plant check is labelled "AI opinion, not checked by a person" and
 review council recommended hiding it from farmers altogether. It stays for now because the competition demo relies
 on it; **for the farmer pilot, turn it off** (leave `GEMINI_API_KEY` unset).
 
+### On a crop AgriBot can't speak for, it is only a guess
+
+When AgriBot is unsure and the plant is one it doesn't know (`not_a_known_crop`) or a crop whose disease names are off
+(`crop_not_validated`), Gemini's answer is saved marked `guess` (`app/safety.py` `gemini_only_guesses`) and:
+
+- **The headline stays AgriBot's own "Not sure: get it checked" or "Not a crop AgriBot knows".** Gemini's words appear
+  only in a box titled "AI guess, show a KVK expert before you spray": the plant and what it could be. No severity,
+  advice or summary, because those read like a diagnosis. A problem name that mentions a chemical is dropped.
+- **Nothing else in the app treats it as a diagnosis:** not the problem boxes, the report's top problems, "Treat this"
+  or the health mix, where it counts as unsure. The weekly plan says "Get N unsure leaves checked", and it no longer
+  says "All clear" while any leaf is unsure.
+- **The field map never hears the name.** The spot is pinned "Needs a person". A suspected disease on an unproven crop
+  now votes like a diseased frame when a cell is decided, except that when it wins the cell is a pin with no name.
+  Before this, those frames didn't vote, so two healthy frames could hide any number of them. One stray flag among
+  more healthy frames is still outvoted, as it is on a proven crop: pinning every cell with a single flag would pin
+  most of a healthy field, and pins that are usually wrong stop being walked to. Gemini can't take such a pin away.
+- **If Gemini is down, limited or off, the answer stays unsure**, exactly as before.
+
+The rule also covers the shakier photos of those same crops (low confidence, close call). Otherwise a tomato photo at
+97% would be a guess while one at 50% got Gemini's name as its headline. It does not cover an unsure photo on a crop
+whose names are on (a chilli leaf at 70%), or a "healthy" AgriBot is sure of where Gemini sees a disease: there
+Gemini's opinion is still the headline, as before.
+
+`DISEASE_NAMING_CROPS` decides all of this, so the demo setting in section 5 also keeps Gemini's tomato names as the
+headline on the stall.
+
+**The case against showing a guess at all.** A farmer reads the disease name and not the label above it, buys a spray
+for it, and is wrong, on exactly the crops where nothing has been measured. There is no evidence that the label
+changes what people do. That holds, and it is why Gemini stays off for the pilot. What this change does is narrower:
+until now the same name was the headline on these photos, in red, with advice under it and "Treat" lit up. Verdict:
+keep it as a strict reduction of what Gemini could already say. It is not a reason to switch Gemini on for farmers.
+
+**Measuring Gemini.** `model/multicrop/gemini_eval.py` scores it on the same held-out photos, with the same bar. Passing
+would be evidence for section 5, not a switch.
+
 ## 5. Switching a crop on
 
 1. Collect at least 50 rover photos of that crop, labelled by an agriculture officer.

@@ -62,6 +62,8 @@ export interface FieldReport {
   /** Specimens with a usable verdict: healthy, diseased or unsure (not "no leaf", not still reading). */
   readable: number
   healthyShare: number | null
+  /** Unsure leaves a person should look at (not the ones Gemini called too unclear: those need a retake). */
+  toCheck: number
   crops: CropStat[]
   problems: ProblemStat[]
   severe: number
@@ -143,6 +145,8 @@ export function analyseLog(captures: Capture[], now = Date.now()): FieldReport {
   const tags = new Map<string, TagStat>()
   const days = new Map<string, DayStat>()
   let pending = 0
+  let toCheck = 0
+  let guessed = 0
   let first: string | null = null
   let last: string | null = null
   const window = { recent: { d: 0, n: 0 }, earlier: { d: 0, n: 0 } }
@@ -152,6 +156,8 @@ export function analyseLog(captures: Capture[], now = Date.now()): FieldReport {
     const judged = lead.source !== 'pending'
     if (judged) counts[lead.tone]++
     else pending++
+    if (lead.tone === 'uncertain' && lead.source !== 'ai') toCheck++
+    if (lead.source === 'guess') guessed++
     if (!first || c.createdAt < first) first = c.createdAt
     if (!last || c.createdAt > last) last = c.createdAt
 
@@ -244,6 +250,7 @@ export function analyseLog(captures: Capture[], now = Date.now()): FieldReport {
     counts,
     readable,
     healthyShare: readable ? counts.healthy / readable : null,
+    toCheck,
     crops: [...crops.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
     problems: problemList,
     severe: problemList.filter((p) => p.worst === 'severe').length,
@@ -256,7 +263,7 @@ export function analyseLog(captures: Capture[], now = Date.now()): FieldReport {
         : null,
     plan: [],
   }
-  report.plan = buildPlan(report, pending)
+  report.plan = buildPlan(report, pending, guessed)
   return report
 }
 
@@ -267,7 +274,7 @@ function where(p: ProblemStat): string {
 }
 
 /** The week's to-do list, most urgent first. Every line comes from the log; nothing is invented. */
-export function buildPlan(r: FieldReport, pending = 0): PlanItem[] {
+export function buildPlan(r: FieldReport, pending = 0, guessed = 0): PlanItem[] {
   const plan: PlanItem[] = []
   const severe = r.problems.filter((p) => p.worst === 'severe').slice(0, 2)
   for (const p of severe) {
@@ -282,6 +289,14 @@ export function buildPlan(r: FieldReport, pending = 0): PlanItem[] {
     const extra = r.problems.length - names.length
     const what = extra ? `${names.join(', ')} and ${extra} more` : list(names)
     plan.push({ kind: 'ask', title: 'Get it checked', detail: `Show leaves with ${what} to ${KVK_LINE.en.replace(/^Show this leaf to /, '')}` })
+  }
+
+  if (r.toCheck) {
+    plan.push({
+      kind: 'ask',
+      title: `Get ${r.toCheck} unsure ${r.toCheck === 1 ? 'leaf' : 'leaves'} checked`,
+      detail: `AgriBot couldn’t say what these are. ${KVK_LINE.en.replace('this leaf', r.toCheck === 1 ? 'the leaf' : 'the leaves')}`,
+    })
   }
 
   for (const t of r.tags.filter((x) => x.diseased > 0).slice(0, 2)) {
@@ -300,7 +315,8 @@ export function buildPlan(r: FieldReport, pending = 0): PlanItem[] {
           : `${percent(r.trend.recent)} of readable specimens were diseased in the last 7 days, against ${percent(r.trend.earlier)} the week before. Keep treating until it reaches zero.`,
     })
   }
-  const unreadable = r.counts.none + r.counts.uncertain
+  // A guess is an unknown crop, not a bad photo: framing it closer wouldn't help.
+  const unreadable = r.counts.none + r.counts.uncertain - guessed
   const judged = r.total - pending
   if (unreadable >= 2 && judged > 0 && unreadable / judged >= RETAKE_SHARE) {
     plan.push({
@@ -309,7 +325,8 @@ export function buildPlan(r: FieldReport, pending = 0): PlanItem[] {
       detail: `${unreadable} of ${judged} photos had no leaf in frame or were too unclear to call. Fill the frame with one leaf, about 20 cm away.`,
     })
   }
-  if (!r.problems.length && r.readable > 0) {
+  // Only when every readable leaf was called healthy: an unsure one is not "all clear".
+  if (!r.problems.length && r.readable > 0 && r.counts.uncertain === 0) {
     plan.push({ kind: 'clear', title: 'All clear', detail: `All ${plural(r.readable, 'readable specimen')} look healthy. Keep patrolling to catch the first spots early.` })
   }
   return plan

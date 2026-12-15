@@ -7,7 +7,7 @@ import { isHealthy, LABEL_NAME, REMEDY, REMEDY_FOOTER } from '../lib/labels'
 import { teluguHeadline, verdictView, type Tone } from '../lib/status'
 import { ConfidenceBlocks, Label, LeafMeter, Panel, ScanFrame, Top3, TruthLine, VerdictStamp, toneBlock, toneText, useImageUrl } from '../components/ui'
 import { Sprig } from '../components/verdeo'
-import { AiFindings, AiNote, BoxOverlay, FindingList } from '../components/aiView'
+import { AiFindings, AiGuess, AiNote, BoxOverlay, FindingList } from '../components/aiView'
 import { FieldReportSection } from '../components/fieldReport'
 import { FieldPins } from '../components/pins'
 import { AskGeminiPanel, type GeminiAnswer } from '../components/askGeminiPanel'
@@ -214,6 +214,7 @@ function Entry({ capture, source, onOpen }: { capture: Capture; source: DataSour
       <div className="mt-3 space-y-2.5">
         {f.summary && <p className="text-[15px] leading-relaxed">{f.summary}</p>}
         {f.source !== 'ai' && <AiNote capture={capture} />}
+        <AiGuess capture={capture} />
         {f.findings.length > 0 && <FindingList findings={f.findings} place={null} compact />}
         {f.source === 'model' && <BackupRemedy capture={capture} />}
       </div>
@@ -259,8 +260,8 @@ function Detail({
   const keptUntil = photoKeptUntil(capture.createdAt)
   const ai = lead.source === 'ai'
   const waiting = lead.source === 'pending'
-  // Same rule as Live: backup when Gemini can't answer, second opinion only on tomatoes, hidden while Gemini reads.
-  const showModel = ai ? isTomato(capture) : !waiting
+  // Same rule as Live: backup when Gemini can't answer, second opinion only on tomatoes, hidden while Gemini reads or guesses.
+  const showModel = ai ? isTomato(capture) : !waiting && lead.source !== 'guess'
   const [armed, setArmed] = useState(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -295,6 +296,7 @@ function Detail({
             {!waiting && <p className="mt-2 text-bark">{ai ? diagnosisOf(capture)?.summary : view.detail}</p>}
             <AiNote capture={capture} />
           </div>
+          <AiGuess capture={capture} />
           <AiFindings capture={capture} place={place} />
           {showModel && <Label>{ai ? `Second opinion (tomato model) · ${view.headline}` : 'Backup check · tomato model, tomatoes only'}</Label>}
           {showModel && capture.verdict !== 'no_leaf' && <ConfidenceBlocks value={capture.confidence} />}

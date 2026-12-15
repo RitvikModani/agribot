@@ -1,8 +1,10 @@
 """Many frames per cell -> one answer per cell, the unsure pins (geotagged) and the season's per-disease trend.
 
 A cell is decided only on frames that were themselves decided (unsure frames don't vote) and only once it has
-`min_votes` of them. More diseased than healthy votes -> diseased; fewer -> healthy; a tie -> unsure. A cell that
-stays unsure gets a pin where its frames were taken: field metres always, lat/lng too when the field is anchored.
+`min_votes` of them. At least as many diseased as healthy votes -> diseased; fewer -> healthy. One exception: a
+suspected disease on a crop whose names aren't proven (crop_not_validated) votes like a diseased frame, but when it
+wins the cell is unsure, for a person, and no disease is named. A cell that stays unsure gets a pin where its frames
+were taken: field metres always, lat/lng too when the field is anchored.
 """
 from __future__ import annotations
 
@@ -93,8 +95,12 @@ def _summarize(row: int, col: int, frames: list[Observation], rules: UnsureRules
     pool = decided or frames
     mean_conf = sum(f.confidence for f in pool) / len(pool)
     reasons = Counter(f.reason for f in frames if f.outcome == "unsure" and f.reason)
+    unproven = reasons["crop_not_validated"]
     if len(decided) < rules.min_votes:
         status, reason = "unsure", (reasons.most_common(1)[0][0] if reasons else "too_few_frames")
+    elif unproven and diseased + unproven >= healthy:
+        # Without this, two healthy frames would hide any number of suspected-disease frames.
+        status, reason = "unsure", "crop_not_validated"
     else:
         # A tie goes to diseased: sick plants were seen there (heat 0.5 draws it mild). Pins are for frames the AI
         # couldn't read, not for patch edges. "split_votes" stays a reason code so older map files still decode.
