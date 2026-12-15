@@ -33,7 +33,7 @@ For each crop that will show disease names (`DISEASE_NAMING_CROPS`):
 
 ## 3. Software
 
-- [ ] Migrations 0001 to 0008 applied; `bash supabase/tests/migrations/run.sh` passes.
+- [ ] Migrations 0001 to 0009 applied; `bash supabase/tests/migrations/run.sh` passes.
 - [ ] `pytest` in `api/` passes; web tests pass with the project's own `npm test` (they were last run through a
       stand-in runner, not vitest itself); `make -C firmware/camera/tests` passes.
 - [ ] Both firmware sketches compile in the Arduino IDE and pass the bench checklist in docs/firmware.md, including

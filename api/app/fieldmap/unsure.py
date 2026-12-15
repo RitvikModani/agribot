@@ -33,7 +33,10 @@ class UnsureRules:
     # Crops that need a higher min_confidence than the rest, as (crop, bar) pairs. A bar here only ever raises
     # min_confidence. Chilli's 0.75 was picked on validation field photos and kept its gain on the test photos
     # (docs/SAFETY.md, model/multicrop/EVAL.md). UNSURE_CROP_CONFIDENCE="Chilli=0.75,Tomato=0.9" replaces the list.
-    crop_confidence: tuple[tuple[str, float], ...] = (("Chilli", 0.75),)
+    # Round 4 (all-India model): bars fitted the same way on validation photos; other crops use min_confidence.
+    crop_confidence: tuple[tuple[str, float], ...] = (
+        ("Chilli", 0.75), ("Cassava", 0.84), ("Cucumber", 0.71), ("Papaya", 0.72), ("Rice", 0.69),
+    )
 
     def crop_bar(self, crop: str | None) -> float:
         """The extra bar for this crop, 0 when it has none."""

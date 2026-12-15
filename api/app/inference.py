@@ -100,3 +100,31 @@ class OnnxClassifier:
     def predict_batch(self, x: np.ndarray) -> list[list[tuple[str, float]]]:
         """Several frames in one call (N, 224, 224, 3): an offline backlog drains faster this way."""
         return [self._rank(p) for p in self._probs(x)]
+
+
+class CropRouter:
+    """One answer from two models: the all-India model for most crops, an older model where its field record is
+    better (docs/SAFETY.md, round 4). A season's crop picks the model. Without one, a photo the all-India model
+    puts on a specialist crop is judged again by that crop's model, so a crop never loses the model that passed."""
+
+    def __init__(self, general: Classifier, general_version: str,
+                 specialists: dict[str, tuple[Classifier, str]] | None = None) -> None:
+        self.general = general
+        self.general_version = general_version
+        self.specialists = dict(specialists or {})
+
+    def route(self, x: np.ndarray, crop: str | None) -> tuple[list[tuple[str, float]], str]:
+        if crop in self.specialists:
+            model, version = self.specialists[crop]
+            return model.predict(x), version
+        ranked = self.general.predict(x)
+        if crop is None and ranked:
+            top = ranked[0][0]
+            guess = top.split("___")[0] if "___" in top else None
+            if guess in self.specialists:
+                model, version = self.specialists[guess]
+                return model.predict(x), version
+        return ranked, self.general_version
+
+    def predict(self, x: np.ndarray) -> list[tuple[str, float]]:
+        return self.route(x, None)[0]

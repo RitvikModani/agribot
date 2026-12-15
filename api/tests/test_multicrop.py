@@ -156,38 +156,56 @@ def test_decode_small_still_applies_exif_rotation():
 
 API_DIR = pathlib.Path(__file__).resolve().parents[1]
 REPO = API_DIR.parent
-SHIPPED = API_DIR / "model" / "agribot_multicrop_v1.onnx"
+SHIPPED = API_DIR / "model" / "agribot_multicrop_v4.onnx"  # the all-India model, for every crop by default
+SPECIALIST = API_DIR / "model" / "agribot_multicrop_v1.onnx"  # still answers for Chilli, Cotton and Groundnut
+BOTH = pytest.mark.parametrize("name", ["agribot_multicrop_v4", "agribot_multicrop_v1"])
 
 
-def test_api_multicrop_model_is_the_finalized_model():
+@BOTH
+def test_api_multicrop_model_is_the_finalized_model(name):
     digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()  # noqa: E731
-    for name in ("agribot_multicrop_v1.onnx", "agribot_multicrop_v1.json"):
-        assert digest(API_DIR / "model" / name) == digest(REPO / "model" / name)
+    for ext in (".onnx", ".json"):
+        assert digest(API_DIR / "model" / (name + ext)) == digest(REPO / "model" / (name + ext))
 
 
-def test_default_settings_load_the_multicrop_model():
-    assert Settings().model_path == "model/agribot_multicrop_v1.onnx"
-    assert (API_DIR / Settings().model_path).exists()
+def test_default_settings_load_both_models():
+    s = Settings()
+    assert s.model_path == "model/agribot_multicrop_v4.onnx" and (API_DIR / s.model_path).exists()
     spec = ModelSpec.for_model(SHIPPED)
-    assert spec.version == Settings().model_version == "multicrop-mnv3-v1"
+    assert spec.version == s.model_version == "multicrop-mnv3-v4"
     assert spec.input == "0_255" and spec.output == "logits" and spec.temperature > 0
+    [(path, version, crops)] = s.crop_models
+    assert (API_DIR / path).exists() and ModelSpec.for_model(API_DIR / path).version == version
+    assert set(crops) <= {pv.crop_of(label) for label in ModelSpec.for_model(API_DIR / path).labels}
 
 
 def test_every_shipped_label_is_a_known_crop_and_disease():
-    spec = ModelSpec.for_model(SHIPPED)
-    assert len(spec.labels) == 31
-    for label in spec.labels:
-        assert pv.crop_of(label) is not None, label
-        assert label in pv.ALL_LABELS, label
-    assert {pv.crop_of(label) for label in spec.labels} == {
+    for path, count, crops in ((SHIPPED, 148, 24), (SPECIALIST, 31, 7)):
+        spec = ModelSpec.for_model(path)
+        assert len(spec.labels) == count
+        for label in spec.labels:
+            assert label in pv.ALL_LABELS or label == "Other___unknown_plant", label
+        assert len({pv.crop_of(label) for label in spec.labels} - {"Other"}) == crops
+    assert {pv.crop_of(label) for label in ModelSpec.for_model(SPECIALIST).labels} == {
         "Chilli", "Corn_(maize)", "Cotton", "Groundnut", "Potato", "Soybean", "Tomato"}
 
 
-def test_shipped_model_ranks_a_real_tomato_photo():
+def test_every_crop_named_by_default_is_a_crop_its_model_knows():
+    s = Settings()
+    specialist = {c for _, _, crops in s.crop_models for c in crops}
+    general = {pv.crop_of(label) for label in ModelSpec.for_model(SHIPPED).labels}
+    for crop in s.disease_naming_crops:
+        assert crop in specialist or crop in general, crop
+        assert pv.diseases_of(crop), crop
+
+
+@pytest.mark.parametrize("path", [SHIPPED, SPECIALIST])
+def test_shipped_model_ranks_a_real_tomato_photo(path):
     fixture = next(p for p in (REPO / "model" / "fixtures" / "late_blight").iterdir() if p.suffix.lower() == ".jpg")
-    ranked = OnnxClassifier(SHIPPED, threads=1).predict(to_tensor(decode_small(fixture.read_bytes(), 96)))
+    ranked = OnnxClassifier(path, threads=1).predict(to_tensor(decode_small(fixture.read_bytes(), 96)))
     probs = [p for _, p in ranked]
-    assert len(ranked) == 31 and probs == sorted(probs, reverse=True) and abs(sum(probs) - 1) < 1e-4
+    assert len(ranked) == len(ModelSpec.for_model(path).labels) and probs == sorted(probs, reverse=True)
+    assert abs(sum(probs) - 1) < 1e-4
     assert ranked[0][0] == "late_blight"  # tomato is stored under the short key the dashboard already knows
     total, within = condition_on_crop([(pv.to_plantvillage(k), p) for k, p in ranked], "Tomato")
     assert total > 0.5 and within[0][0] == "Tomato___Late_blight"  # the field map's view of the same frame
@@ -199,7 +217,7 @@ def test_database_accepts_every_label_and_crop_the_api_can_store():
     sql = (REPO / "supabase" / "migrations" / "0007_multicrop.sql").read_text()
     pattern = re.search(r"label ~ '([^']+)'", sql).group(1)
     tomato_keys = set(re.findall(r"'([a-z_]+)'", sql.split("or (char_length")[0].split("check (")[1]))
-    for label in ModelSpec.for_model(SHIPPED).labels + pv.ALL_LABELS:
+    for label in ModelSpec.for_model(SHIPPED).labels + ModelSpec.for_model(SPECIALIST).labels + pv.ALL_LABELS:
         key = storage_key(label)
         assert key in tomato_keys or (len(key) <= 80 and re.fullmatch(pattern, key)), key
     # The season crop list is replaced by each migration that widens it; the newest one counts.

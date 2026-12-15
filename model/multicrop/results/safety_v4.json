@@ -1,0 +1,1670 @@
+{
+ "model": "agribot_multicrop_v4.onnx",
+ "tta": false,
+ "thresholds": {
+  "default": 0.6,
+  "Banana": 0.6,
+  "Bean": 0.6,
+  "Black_gram": 0.6,
+  "Brinjal": 0.6,
+  "Cabbage_cauliflower": 0.6,
+  "Cassava": 0.84,
+  "Chilli": 0.96,
+  "Corn_(maize)": 0.97,
+  "Cotton": 0.6,
+  "Cucumber": 0.71,
+  "Groundnut": 0.6,
+  "Papaya": 0.72,
+  "Potato": 0.98,
+  "Rice": 0.69,
+  "Snake_gourd": 0.6,
+  "Soybean": 0.6,
+  "Sugarcane": 0.6,
+  "Tea": 0.6,
+  "Tomato": 0.98,
+  "Wheat": 0.6
+ },
+ "field_photos": 6931,
+ "by_crop": {
+  "Chilli": {
+   "n": 90,
+   "healthy": 18,
+   "diseased": 72,
+   "sent_to_person": 51,
+   "false_alarm": 1,
+   "missed_disease": 0,
+   "wrong_disease": 2,
+   "right": 36,
+   "committed": 39,
+   "wilson_low": 0.7967862687194474,
+   "passes_bar": false,
+   "false_alarm_rate": 0.05555555555555555,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.027777777777777776,
+   "sent_to_person_rate": 0.5666666666666667,
+   "precision_when_committed": 0.9230769230769231
+  },
+  "Corn_(maize)": {
+   "n": 26,
+   "healthy": 0,
+   "diseased": 26,
+   "sent_to_person": 17,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 1,
+   "right": 8,
+   "committed": 9,
+   "wilson_low": 0.5649937852319398,
+   "passes_bar": false,
+   "false_alarm_rate": null,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.038461538461538464,
+   "sent_to_person_rate": 0.6538461538461539,
+   "precision_when_committed": 0.8888888888888888
+  },
+  "Potato": {
+   "n": 16,
+   "healthy": 0,
+   "diseased": 16,
+   "sent_to_person": 13,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 3,
+   "committed": 3,
+   "wilson_low": 0.4384939195509822,
+   "passes_bar": false,
+   "false_alarm_rate": null,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 0.8125,
+   "precision_when_committed": 1.0
+  },
+  "Soybean": {
+   "n": 76,
+   "healthy": 30,
+   "diseased": 46,
+   "sent_to_person": 11,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 65,
+   "committed": 65,
+   "wilson_low": 0.9441965323292892,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 0.14473684210526316,
+   "precision_when_committed": 1.0
+  },
+  "Tomato": {
+   "n": 69,
+   "healthy": 8,
+   "diseased": 61,
+   "sent_to_person": 62,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 7,
+   "committed": 7,
+   "wilson_low": 0.6456611570247934,
+   "passes_bar": false,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 0.8985507246376812,
+   "precision_when_committed": 1.0
+  },
+  "Cotton": {
+   "n": 342,
+   "healthy": 178,
+   "diseased": 164,
+   "sent_to_person": 1,
+   "false_alarm": 3,
+   "missed_disease": 3,
+   "wrong_disease": 0,
+   "right": 335,
+   "committed": 341,
+   "wilson_low": 0.9621495247625474,
+   "passes_bar": true,
+   "false_alarm_rate": 0.016853932584269662,
+   "missed_disease_rate": 0.018292682926829267,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 0.0029239766081871343,
+   "precision_when_committed": 0.9824046920821115
+  },
+  "Groundnut": {
+   "n": 172,
+   "healthy": 60,
+   "diseased": 112,
+   "sent_to_person": 0,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 1,
+   "right": 171,
+   "committed": 172,
+   "wilson_low": 0.967806209611983,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.008928571428571428,
+   "sent_to_person_rate": 0.0,
+   "precision_when_committed": 0.9941860465116279
+  },
+  "Wheat": {
+   "n": 773,
+   "healthy": 246,
+   "diseased": 527,
+   "sent_to_person": 62,
+   "false_alarm": 3,
+   "missed_disease": 9,
+   "wrong_disease": 21,
+   "right": 678,
+   "committed": 711,
+   "wilson_low": 0.935534998113026,
+   "passes_bar": true,
+   "false_alarm_rate": 0.012195121951219513,
+   "missed_disease_rate": 0.017077798861480076,
+   "wrong_disease_rate": 0.03984819734345351,
+   "sent_to_person_rate": 0.08020698576972833,
+   "precision_when_committed": 0.9535864978902954
+  },
+  "Cassava": {
+   "n": 880,
+   "healthy": 63,
+   "diseased": 817,
+   "sent_to_person": 356,
+   "false_alarm": 0,
+   "missed_disease": 5,
+   "wrong_disease": 22,
+   "right": 497,
+   "committed": 524,
+   "wilson_low": 0.926069338548062,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.006119951040391677,
+   "wrong_disease_rate": 0.02692778457772338,
+   "sent_to_person_rate": 0.40454545454545454,
+   "precision_when_committed": 0.9484732824427481
+  },
+  "Sugarcane": {
+   "n": 706,
+   "healthy": 69,
+   "diseased": 637,
+   "sent_to_person": 21,
+   "false_alarm": 1,
+   "missed_disease": 2,
+   "wrong_disease": 6,
+   "right": 676,
+   "committed": 685,
+   "wilson_low": 0.975219626718498,
+   "passes_bar": true,
+   "false_alarm_rate": 0.014492753623188406,
+   "missed_disease_rate": 0.0031397174254317113,
+   "wrong_disease_rate": 0.009419152276295133,
+   "sent_to_person_rate": 0.029745042492917848,
+   "precision_when_committed": 0.9868613138686131
+  },
+  "Rice": {
+   "n": 1522,
+   "healthy": 230,
+   "diseased": 1292,
+   "sent_to_person": 530,
+   "false_alarm": 3,
+   "missed_disease": 11,
+   "wrong_disease": 39,
+   "right": 939,
+   "committed": 992,
+   "wilson_low": 0.9307764847591579,
+   "passes_bar": true,
+   "false_alarm_rate": 0.013043478260869565,
+   "missed_disease_rate": 0.008513931888544891,
+   "wrong_disease_rate": 0.03018575851393189,
+   "sent_to_person_rate": 0.34822601839684625,
+   "precision_when_committed": 0.9465725806451613
+  },
+  "Papaya": {
+   "n": 251,
+   "healthy": 30,
+   "diseased": 221,
+   "sent_to_person": 40,
+   "false_alarm": 0,
+   "missed_disease": 3,
+   "wrong_disease": 7,
+   "right": 201,
+   "committed": 211,
+   "wilson_low": 0.9149706969165162,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.013574660633484163,
+   "wrong_disease_rate": 0.03167420814479638,
+   "sent_to_person_rate": 0.1593625498007968,
+   "precision_when_committed": 0.95260663507109
+  },
+  "Cucumber": {
+   "n": 117,
+   "healthy": 22,
+   "diseased": 95,
+   "sent_to_person": 18,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 3,
+   "right": 96,
+   "committed": 99,
+   "wilson_low": 0.9146617688347426,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.031578947368421054,
+   "sent_to_person_rate": 0.15384615384615385,
+   "precision_when_committed": 0.9696969696969697
+  },
+  "Brinjal": {
+   "n": 646,
+   "healthy": 363,
+   "diseased": 283,
+   "sent_to_person": 55,
+   "false_alarm": 6,
+   "missed_disease": 4,
+   "wrong_disease": 0,
+   "right": 581,
+   "committed": 591,
+   "wilson_low": 0.9691356637994664,
+   "passes_bar": true,
+   "false_alarm_rate": 0.01652892561983471,
+   "missed_disease_rate": 0.014134275618374558,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 0.08513931888544891,
+   "precision_when_committed": 0.9830795262267343
+  },
+  "Snake_gourd": {
+   "n": 296,
+   "healthy": 109,
+   "diseased": 187,
+   "sent_to_person": 6,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 2,
+   "right": 288,
+   "committed": 290,
+   "wilson_low": 0.9752067986156325,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.0106951871657754,
+   "sent_to_person_rate": 0.02027027027027027,
+   "precision_when_committed": 0.993103448275862
+  },
+  "Banana": {
+   "n": 283,
+   "healthy": 66,
+   "diseased": 217,
+   "sent_to_person": 12,
+   "false_alarm": 2,
+   "missed_disease": 0,
+   "wrong_disease": 9,
+   "right": 260,
+   "committed": 271,
+   "wilson_low": 0.9287898896032004,
+   "passes_bar": true,
+   "false_alarm_rate": 0.030303030303030304,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.041474654377880185,
+   "sent_to_person_rate": 0.04240282685512368,
+   "precision_when_committed": 0.959409594095941
+  },
+  "Cabbage_cauliflower": {
+   "n": 186,
+   "healthy": 31,
+   "diseased": 155,
+   "sent_to_person": 3,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 4,
+   "right": 179,
+   "committed": 183,
+   "wilson_low": 0.945154285994812,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.025806451612903226,
+   "sent_to_person_rate": 0.016129032258064516,
+   "precision_when_committed": 0.9781420765027322
+  },
+  "Mango": {
+   "n": 96,
+   "healthy": 57,
+   "diseased": 39,
+   "sent_to_person": 96,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 0,
+   "committed": 0,
+   "wilson_low": 0.0,
+   "passes_bar": false,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 1.0,
+   "precision_when_committed": null
+  },
+  "Bean": {
+   "n": 195,
+   "healthy": 71,
+   "diseased": 124,
+   "sent_to_person": 3,
+   "false_alarm": 1,
+   "missed_disease": 1,
+   "wrong_disease": 3,
+   "right": 187,
+   "committed": 192,
+   "wilson_low": 0.9404959170712582,
+   "passes_bar": true,
+   "false_alarm_rate": 0.014084507042253521,
+   "missed_disease_rate": 0.008064516129032258,
+   "wrong_disease_rate": 0.024193548387096774,
+   "sent_to_person_rate": 0.015384615384615385,
+   "precision_when_committed": 0.9739583333333334
+  },
+  "Black_gram": {
+   "n": 159,
+   "healthy": 30,
+   "diseased": 129,
+   "sent_to_person": 9,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 150,
+   "committed": 150,
+   "wilson_low": 0.9750288608542813,
+   "passes_bar": true,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": 0.0,
+   "wrong_disease_rate": 0.0,
+   "sent_to_person_rate": 0.05660377358490566,
+   "precision_when_committed": 1.0
+  },
+  "Tea": {
+   "n": 30,
+   "healthy": 30,
+   "diseased": 0,
+   "sent_to_person": 1,
+   "false_alarm": 0,
+   "missed_disease": 0,
+   "wrong_disease": 0,
+   "right": 29,
+   "committed": 29,
+   "wilson_low": 0.8830264055344442,
+   "passes_bar": false,
+   "false_alarm_rate": 0.0,
+   "missed_disease_rate": null,
+   "wrong_disease_rate": null,
+   "sent_to_person_rate": 0.03333333333333333,
+   "precision_when_committed": 1.0
+  }
+ },
+ "by_label": {
+  "Chilli___healthy": {
+   "n": 18,
+   "right": 3,
+   "sent_to_person": 14,
+   "wrong": {
+    "Chilli___Leaf_curl_(mites_thrips)": 1
+   }
+  },
+  "Chilli___Bacterial_spot": {
+   "n": 9,
+   "right": 3,
+   "sent_to_person": 6,
+   "wrong": {}
+  },
+  "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+   "n": 4,
+   "right": 0,
+   "sent_to_person": 3,
+   "wrong": {
+    "Corn_(maize)___Northern_Leaf_Blight": 1
+   }
+  },
+  "Corn_(maize)___Northern_Leaf_Blight": {
+   "n": 12,
+   "right": 3,
+   "sent_to_person": 9,
+   "wrong": {}
+  },
+  "Corn_(maize)___Common_rust_": {
+   "n": 10,
+   "right": 5,
+   "sent_to_person": 5,
+   "wrong": {}
+  },
+  "Potato___Early_blight": {
+   "n": 8,
+   "right": 2,
+   "sent_to_person": 6,
+   "wrong": {}
+  },
+  "Potato___Late_blight": {
+   "n": 8,
+   "right": 1,
+   "sent_to_person": 7,
+   "wrong": {}
+  },
+  "Soybean___healthy": {
+   "n": 30,
+   "right": 20,
+   "sent_to_person": 10,
+   "wrong": {}
+  },
+  "Tomato___Early_blight": {
+   "n": 9,
+   "right": 0,
+   "sent_to_person": 9,
+   "wrong": {}
+  },
+  "Tomato___Septoria_leaf_spot": {
+   "n": 11,
+   "right": 0,
+   "sent_to_person": 11,
+   "wrong": {}
+  },
+  "Tomato___healthy": {
+   "n": 8,
+   "right": 2,
+   "sent_to_person": 6,
+   "wrong": {}
+  },
+  "Tomato___Bacterial_spot": {
+   "n": 9,
+   "right": 0,
+   "sent_to_person": 9,
+   "wrong": {}
+  },
+  "Tomato___Late_blight": {
+   "n": 10,
+   "right": 3,
+   "sent_to_person": 7,
+   "wrong": {}
+  },
+  "Tomato___Tomato_mosaic_virus": {
+   "n": 10,
+   "right": 0,
+   "sent_to_person": 10,
+   "wrong": {}
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+   "n": 6,
+   "right": 1,
+   "sent_to_person": 5,
+   "wrong": {}
+  },
+  "Tomato___Leaf_Mold": {
+   "n": 6,
+   "right": 1,
+   "sent_to_person": 5,
+   "wrong": {}
+  },
+  "Chilli___Cercospora_leaf_spot": {
+   "n": 19,
+   "right": 12,
+   "sent_to_person": 6,
+   "wrong": {
+    "Chilli___Nutrient_deficiency": 1
+   }
+  },
+  "Chilli___Leaf_curl_(mites_thrips)": {
+   "n": 16,
+   "right": 5,
+   "sent_to_person": 11,
+   "wrong": {}
+  },
+  "Chilli___Nutrient_deficiency": {
+   "n": 11,
+   "right": 2,
+   "sent_to_person": 9,
+   "wrong": {}
+  },
+  "Chilli___Powdery_mildew": {
+   "n": 17,
+   "right": 11,
+   "sent_to_person": 5,
+   "wrong": {
+    "Chilli___Leaf_curl_(mites_thrips)": 1
+   }
+  },
+  "Cotton___Diseased": {
+   "n": 164,
+   "right": 160,
+   "sent_to_person": 1,
+   "wrong": {
+    "Cotton___healthy": 3
+   }
+  },
+  "Cotton___healthy": {
+   "n": 178,
+   "right": 175,
+   "sent_to_person": 0,
+   "wrong": {
+    "Cotton___Diseased": 3
+   }
+  },
+  "Groundnut___Alternaria_leaf_spot": {
+   "n": 45,
+   "right": 44,
+   "sent_to_person": 0,
+   "wrong": {
+    "Groundnut___Leaf_spot_(early_and_late)": 1
+   }
+  },
+  "Groundnut___healthy": {
+   "n": 60,
+   "right": 60,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Groundnut___Leaf_spot_(early_and_late)": {
+   "n": 45,
+   "right": 45,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Groundnut___Rosette": {
+   "n": 10,
+   "right": 10,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Groundnut___Rust": {
+   "n": 12,
+   "right": 12,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Wheat___healthy": {
+   "n": 246,
+   "right": 233,
+   "sent_to_person": 10,
+   "wrong": {
+    "Wheat___Loose_smut": 1,
+    "Wheat___Septoria_leaf_blotch": 1,
+    "Wheat___Brown_rust": 1
+   }
+  },
+  "Cassava___Mosaic_disease": {
+   "n": 415,
+   "right": 275,
+   "sent_to_person": 134,
+   "wrong": {
+    "Cassava___Green_mottle": 4,
+    "Cassava___healthy": 1,
+    "Cassava___Brown_streak": 1
+   }
+  },
+  "Sugarcane___Yellow_leaf": {
+   "n": 84,
+   "right": 72,
+   "sent_to_person": 6,
+   "wrong": {
+    "Sugarcane___Mosaic_(virus)": 3,
+    "Sugarcane___Rust": 2,
+    "Sugarcane___healthy": 1
+   }
+  },
+  "Rice___Dead_heart_(stem_borer)": {
+   "n": 221,
+   "right": 210,
+   "sent_to_person": 7,
+   "wrong": {
+    "Rice___Bacterial_panicle_blight": 2,
+    "Rice___Blast": 2
+   }
+  },
+  "Papaya___Ring_spot_virus": {
+   "n": 76,
+   "right": 55,
+   "sent_to_person": 15,
+   "wrong": {
+    "Papaya___Leaf_curl": 1,
+    "Papaya___Bacterial_spot": 2,
+    "Papaya___Anthracnose": 1,
+    "Papaya___healthy": 2
+   }
+  },
+  "Rice___Blast": {
+   "n": 259,
+   "right": 145,
+   "sent_to_person": 105,
+   "wrong": {
+    "Rice___Tungro_(virus)": 5,
+    "Rice___Bacterial_leaf_streak": 1,
+    "Rice___Downy_mildew": 1,
+    "Rice___Brown_spot": 1,
+    "Rice___healthy": 1
+   }
+  },
+  "Sugarcane___Smut": {
+   "n": 183,
+   "right": 182,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Wheat___Yellow_rust": {
+   "n": 232,
+   "right": 198,
+   "sent_to_person": 22,
+   "wrong": {
+    "Wheat___Septoria_leaf_blotch": 10,
+    "Wheat___Brown_rust": 1,
+    "Wheat___healthy": 1
+   }
+  },
+  "Wheat___Brown_rust": {
+   "n": 181,
+   "right": 147,
+   "sent_to_person": 21,
+   "wrong": {
+    "Wheat___healthy": 5,
+    "Wheat___Yellow_rust": 4,
+    "Wheat___Loose_smut": 4
+   }
+  },
+  "Cucumber___Anthracnose": {
+   "n": 28,
+   "right": 19,
+   "sent_to_person": 7,
+   "wrong": {
+    "Cucumber___Bacterial_wilt": 1,
+    "Cucumber___Downy_mildew": 1
+   }
+  },
+  "Rice___Brown_spot": {
+   "n": 147,
+   "right": 65,
+   "sent_to_person": 72,
+   "wrong": {
+    "Rice___Tungro_(virus)": 6,
+    "Rice___Bacterial_leaf_blight": 2,
+    "Rice___healthy": 1,
+    "Rice___Blast": 1
+   }
+  },
+  "Cassava___Brown_streak": {
+   "n": 210,
+   "right": 101,
+   "sent_to_person": 100,
+   "wrong": {
+    "Cassava___Green_mottle": 2,
+    "Cassava___healthy": 1,
+    "Cassava___Mosaic_disease": 4,
+    "Cassava___Bacterial_blight": 2
+   }
+  },
+  "Rice___Hispa_(pest)": {
+   "n": 214,
+   "right": 92,
+   "sent_to_person": 111,
+   "wrong": {
+    "Rice___healthy": 8,
+    "Rice___Tungro_(virus)": 2,
+    "Rice___Bacterial_leaf_streak": 1
+   }
+  },
+  "Rice___Tungro_(virus)": {
+   "n": 168,
+   "right": 122,
+   "sent_to_person": 44,
+   "wrong": {
+    "Rice___Downy_mildew": 1,
+    "Rice___Bacterial_leaf_blight": 1
+   }
+  },
+  "Cucumber___Bacterial_wilt": {
+   "n": 24,
+   "right": 23,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Brinjal___healthy": {
+   "n": 363,
+   "right": 312,
+   "sent_to_person": 45,
+   "wrong": {
+    "Brinjal___Cercospora_leaf_spot": 1,
+    "Brinjal___White_mold": 5
+   }
+  },
+  "Snake_gourd___Yellowing": {
+   "n": 101,
+   "right": 94,
+   "sent_to_person": 5,
+   "wrong": {
+    "Snake_gourd___Anthracnose": 2
+   }
+  },
+  "Banana___Sigatoka": {
+   "n": 113,
+   "right": 103,
+   "sent_to_person": 5,
+   "wrong": {
+    "Banana___Insect_pest_damage": 1,
+    "Banana___Fusarium_wilt": 2,
+    "Banana___Pestalotiopsis_leaf_spot": 1,
+    "Banana___Cordana_leaf_spot": 1
+   }
+  },
+  "Cabbage_cauliflower___healthy": {
+   "n": 31,
+   "right": 31,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Banana___Pestalotiopsis_leaf_spot": {
+   "n": 23,
+   "right": 23,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Mango___Bacterial_canker": {
+   "n": 30,
+   "right": 0,
+   "sent_to_person": 30,
+   "wrong": {}
+  },
+  "Papaya___Bacterial_spot": {
+   "n": 42,
+   "right": 26,
+   "sent_to_person": 13,
+   "wrong": {
+    "Papaya___healthy": 1,
+    "Papaya___Anthracnose": 2
+   }
+  },
+  "Bean___healthy": {
+   "n": 71,
+   "right": 70,
+   "sent_to_person": 0,
+   "wrong": {
+    "Bean___Rust": 1
+   }
+  },
+  "Soybean___Bacterial_blight": {
+   "n": 14,
+   "right": 14,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Cassava___healthy": {
+   "n": 63,
+   "right": 31,
+   "sent_to_person": 32,
+   "wrong": {}
+  },
+  "Black_gram___Leaf_crinkle_virus": {
+   "n": 25,
+   "right": 25,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Cabbage_cauliflower___Black_rot": {
+   "n": 16,
+   "right": 15,
+   "sent_to_person": 0,
+   "wrong": {
+    "Cabbage_cauliflower___Downy_mildew": 1
+   }
+  },
+  "Bean___Rust": {
+   "n": 69,
+   "right": 67,
+   "sent_to_person": 1,
+   "wrong": {
+    "Bean___healthy": 1
+   }
+  },
+  "Rice___Bacterial_leaf_blight": {
+   "n": 75,
+   "right": 41,
+   "sent_to_person": 30,
+   "wrong": {
+    "Rice___Brown_spot": 2,
+    "Rice___Tungro_(virus)": 1,
+    "Rice___Blast": 1
+   }
+  },
+  "Brinjal___Cercospora_leaf_spot": {
+   "n": 222,
+   "right": 210,
+   "sent_to_person": 9,
+   "wrong": {
+    "Brinjal___healthy": 3
+   }
+  },
+  "Cabbage_cauliflower___Club_root": {
+   "n": 23,
+   "right": 23,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Rice___Downy_mildew": {
+   "n": 94,
+   "right": 31,
+   "sent_to_person": 58,
+   "wrong": {
+    "Rice___Tungro_(virus)": 1,
+    "Rice___healthy": 1,
+    "Rice___Hispa_(pest)": 1,
+    "Rice___Brown_spot": 1,
+    "Rice___Bacterial_leaf_streak": 1
+   }
+  },
+  "Rice___healthy": {
+   "n": 230,
+   "right": 149,
+   "sent_to_person": 78,
+   "wrong": {
+    "Rice___Hispa_(pest)": 1,
+    "Rice___Tungro_(virus)": 2
+   }
+  },
+  "Wheat___Septoria_leaf_blotch": {
+   "n": 41,
+   "right": 38,
+   "sent_to_person": 3,
+   "wrong": {}
+  },
+  "Wheat___Loose_smut": {
+   "n": 73,
+   "right": 62,
+   "sent_to_person": 6,
+   "wrong": {
+    "Wheat___healthy": 3,
+    "Wheat___Brown_rust": 2
+   }
+  },
+  "Cabbage_cauliflower___Bacterial_soft_rot": {
+   "n": 27,
+   "right": 26,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Rice___Bacterial_leaf_streak": {
+   "n": 69,
+   "right": 42,
+   "sent_to_person": 23,
+   "wrong": {
+    "Rice___Brown_spot": 4
+   }
+  },
+  "Sugarcane___healthy": {
+   "n": 69,
+   "right": 62,
+   "sent_to_person": 6,
+   "wrong": {
+    "Sugarcane___Mosaic_(virus)": 1
+   }
+  },
+  "Papaya___Leaf_curl": {
+   "n": 50,
+   "right": 45,
+   "sent_to_person": 5,
+   "wrong": {}
+  },
+  "Papaya___Anthracnose": {
+   "n": 53,
+   "right": 47,
+   "sent_to_person": 5,
+   "wrong": {
+    "Papaya___Leaf_curl": 1
+   }
+  },
+  "Cucumber___Gummy_stem_blight": {
+   "n": 25,
+   "right": 21,
+   "sent_to_person": 3,
+   "wrong": {
+    "Cucumber___Anthracnose": 1
+   }
+  },
+  "Sugarcane___Rust": {
+   "n": 60,
+   "right": 60,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Snake_gourd___healthy": {
+   "n": 109,
+   "right": 109,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Mango___healthy": {
+   "n": 57,
+   "right": 0,
+   "sent_to_person": 57,
+   "wrong": {}
+  },
+  "Brinjal___Wilt": {
+   "n": 21,
+   "right": 20,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Rice___Bacterial_panicle_blight": {
+   "n": 45,
+   "right": 42,
+   "sent_to_person": 2,
+   "wrong": {
+    "Rice___Dead_heart_(stem_borer)": 1
+   }
+  },
+  "Cabbage_cauliflower___Aphids_(pest)": {
+   "n": 19,
+   "right": 18,
+   "sent_to_person": 0,
+   "wrong": {
+    "Cabbage_cauliflower___Bacterial_soft_rot": 1
+   }
+  },
+  "Black_gram___healthy": {
+   "n": 30,
+   "right": 27,
+   "sent_to_person": 3,
+   "wrong": {}
+  },
+  "Cassava___Green_mottle": {
+   "n": 122,
+   "right": 69,
+   "sent_to_person": 49,
+   "wrong": {
+    "Cassava___Mosaic_disease": 2,
+    "Cassava___healthy": 1,
+    "Cassava___Brown_streak": 1
+   }
+  },
+  "Sugarcane___Ring_spot": {
+   "n": 185,
+   "right": 184,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Banana___healthy": {
+   "n": 66,
+   "right": 60,
+   "sent_to_person": 4,
+   "wrong": {
+    "Banana___Pestalotiopsis_leaf_spot": 1,
+    "Banana___Fusarium_wilt": 1
+   }
+  },
+  "Snake_gourd___Anthracnose": {
+   "n": 86,
+   "right": 85,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Banana___Fusarium_wilt": {
+   "n": 24,
+   "right": 22,
+   "sent_to_person": 0,
+   "wrong": {
+    "Banana___Sigatoka": 1,
+    "Banana___Bract_mosaic_virus": 1
+   }
+  },
+  "Brinjal___Mosaic_virus": {
+   "n": 16,
+   "right": 16,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Banana___Cordana_leaf_spot": {
+   "n": 23,
+   "right": 22,
+   "sent_to_person": 0,
+   "wrong": {
+    "Banana___Pestalotiopsis_leaf_spot": 1
+   }
+  },
+  "Tea___healthy": {
+   "n": 30,
+   "right": 29,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Sugarcane___Mosaic_(virus)": {
+   "n": 52,
+   "right": 46,
+   "sent_to_person": 5,
+   "wrong": {
+    "Sugarcane___healthy": 1
+   }
+  },
+  "Banana___Moko_(bacterial_wilt)": {
+   "n": 8,
+   "right": 7,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Banana___Bract_mosaic_virus": {
+   "n": 7,
+   "right": 7,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Sugarcane___Red_rot": {
+   "n": 73,
+   "right": 70,
+   "sent_to_person": 2,
+   "wrong": {
+    "Sugarcane___Yellow_leaf": 1
+   }
+  },
+  "Bean___Angular_leaf_spot": {
+   "n": 55,
+   "right": 50,
+   "sent_to_person": 2,
+   "wrong": {
+    "Bean___Rust": 3
+   }
+  },
+  "Cucumber___healthy": {
+   "n": 22,
+   "right": 20,
+   "sent_to_person": 2,
+   "wrong": {}
+  },
+  "Black_gram___Yellow_mosaic_virus": {
+   "n": 32,
+   "right": 32,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Cassava___Bacterial_blight": {
+   "n": 70,
+   "right": 21,
+   "sent_to_person": 41,
+   "wrong": {
+    "Cassava___Mosaic_disease": 1,
+    "Cassava___healthy": 2,
+    "Cassava___Brown_streak": 3,
+    "Cassava___Green_mottle": 2
+   }
+  },
+  "Mango___Powdery_mildew": {
+   "n": 9,
+   "right": 0,
+   "sent_to_person": 9,
+   "wrong": {}
+  },
+  "Papaya___healthy": {
+   "n": 30,
+   "right": 28,
+   "sent_to_person": 2,
+   "wrong": {}
+  },
+  "Cabbage_cauliflower___Downy_mildew": {
+   "n": 33,
+   "right": 31,
+   "sent_to_person": 1,
+   "wrong": {
+    "Cabbage_cauliflower___Powdery_mildew": 1
+   }
+  },
+  "Cabbage_cauliflower___Alternaria_leaf_spot": {
+   "n": 13,
+   "right": 13,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Black_gram___Anthracnose": {
+   "n": 41,
+   "right": 39,
+   "sent_to_person": 2,
+   "wrong": {}
+  },
+  "Brinjal___White_mold": {
+   "n": 24,
+   "right": 23,
+   "sent_to_person": 0,
+   "wrong": {
+    "Brinjal___healthy": 1
+   }
+  },
+  "Soybean___Rust": {
+   "n": 10,
+   "right": 10,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Soybean___Cercospora_leaf_blight": {
+   "n": 12,
+   "right": 11,
+   "sent_to_person": 1,
+   "wrong": {}
+  },
+  "Black_gram___Powdery_mildew": {
+   "n": 31,
+   "right": 27,
+   "sent_to_person": 4,
+   "wrong": {}
+  },
+  "Cabbage_cauliflower___Ring_spot": {
+   "n": 20,
+   "right": 20,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Cucumber___Downy_mildew": {
+   "n": 18,
+   "right": 13,
+   "sent_to_person": 5,
+   "wrong": {}
+  },
+  "Banana___Insect_pest_damage": {
+   "n": 19,
+   "right": 16,
+   "sent_to_person": 2,
+   "wrong": {
+    "Banana___Pestalotiopsis_leaf_spot": 1
+   }
+  },
+  "Soybean___Sudden_death_syndrome": {
+   "n": 10,
+   "right": 10,
+   "sent_to_person": 0,
+   "wrong": {}
+  },
+  "Cabbage_cauliflower___Powdery_mildew": {
+   "n": 4,
+   "right": 2,
+   "sent_to_person": 1,
+   "wrong": {
+    "Cabbage_cauliflower___Alternaria_leaf_spot": 1
+   }
+  }
+ },
+ "worst_mistakes": [
+  {
+   "true": "Banana___Fusarium_wilt",
+   "said": "Banana___Sigatoka",
+   "confidence": 1.0,
+   "kind": "wrong_disease",
+   "source": "banana_tanzania"
+  },
+  {
+   "true": "Wheat___Loose_smut",
+   "said": "Wheat___healthy",
+   "confidence": 1.0,
+   "kind": "missed_disease",
+   "source": "wheat_mixed"
+  },
+  {
+   "true": "Wheat___Loose_smut",
+   "said": "Wheat___healthy",
+   "confidence": 1.0,
+   "kind": "missed_disease",
+   "source": "wheat_mixed"
+  },
+  {
+   "true": "Snake_gourd___Yellowing",
+   "said": "Snake_gourd___Anthracnose",
+   "confidence": 0.999,
+   "kind": "wrong_disease",
+   "source": "snakegourd"
+  },
+  {
+   "true": "Cassava___Bacterial_blight",
+   "said": "Cassava___Green_mottle",
+   "confidence": 0.999,
+   "kind": "wrong_disease",
+   "source": "cassava_uganda"
+  },
+  {
+   "true": "Banana___Sigatoka",
+   "said": "Banana___Fusarium_wilt",
+   "confidence": 0.998,
+   "kind": "wrong_disease",
+   "source": "banana_recognition"
+  },
+  {
+   "true": "Brinjal___healthy",
+   "said": "Brinjal___White_mold",
+   "confidence": 0.998,
+   "kind": "false_alarm",
+   "source": "brinjal_pooled"
+  },
+  {
+   "true": "Snake_gourd___Yellowing",
+   "said": "Snake_gourd___Anthracnose",
+   "confidence": 0.997,
+   "kind": "wrong_disease",
+   "source": "snakegourd"
+  },
+  {
+   "true": "Brinjal___healthy",
+   "said": "Brinjal___White_mold",
+   "confidence": 0.997,
+   "kind": "false_alarm",
+   "source": "brinjal_pooled"
+  },
+  {
+   "true": "Sugarcane___Yellow_leaf",
+   "said": "Sugarcane___Rust",
+   "confidence": 0.997,
+   "kind": "wrong_disease",
+   "source": "sugarcane_maharashtra"
+  },
+  {
+   "true": "Chilli___Powdery_mildew",
+   "said": "Chilli___Leaf_curl_(mites_thrips)",
+   "confidence": 0.996,
+   "kind": "wrong_disease",
+   "source": "chilli"
+  },
+  {
+   "true": "Wheat___Loose_smut",
+   "said": "Wheat___Brown_rust",
+   "confidence": 0.996,
+   "kind": "wrong_disease",
+   "source": "wheat_mixed"
+  },
+  {
+   "true": "Wheat___Brown_rust",
+   "said": "Wheat___healthy",
+   "confidence": 0.995,
+   "kind": "missed_disease",
+   "source": "wheat_mixed"
+  },
+  {
+   "true": "Cassava___Green_mottle",
+   "said": "Cassava___Mosaic_disease",
+   "confidence": 0.994,
+   "kind": "wrong_disease",
+   "source": "cassava_uganda"
+  },
+  {
+   "true": "Cassava___Bacterial_blight",
+   "said": "Cassava___Green_mottle",
+   "confidence": 0.992,
+   "kind": "wrong_disease",
+   "source": "cassava_uganda"
+  },
+  {
+   "true": "Cassava___Mosaic_disease",
+   "said": "Cassava___Green_mottle",
+   "confidence": 0.992,
+   "kind": "wrong_disease",
+   "source": "cassava_uganda"
+  },
+  {
+   "true": "Sugarcane___Yellow_leaf",
+   "said": "Sugarcane___Mosaic_(virus)",
+   "confidence": 0.992,
+   "kind": "wrong_disease",
+   "source": "sugarcane_maharashtra"
+  },
+  {
+   "true": "Cassava___Mosaic_disease",
+   "said": "Cassava___Green_mottle",
+   "confidence": 0.991,
+   "kind": "wrong_disease",
+   "source": "cassava_uganda"
+  },
+  {
+   "true": "Cassava___Bacterial_blight",
+   "said": "Cassava___Brown_streak",
+   "confidence": 0.99,
+   "kind": "wrong_disease",
+   "source": "cassava_uganda"
+  },
+  {
+   "true": "Cabbage_cauliflower___Aphids_(pest)",
+   "said": "Cabbage_cauliflower___Bacterial_soft_rot",
+   "confidence": 0.988,
+   "kind": "wrong_disease",
+   "source": "cauliflower_web"
+  }
+ ],
+ "other_plants": {
+  "Chilli": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Corn_(maize)": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Cotton": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Groundnut": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Potato": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Soybean": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Tomato": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Banana": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Bean": {
+   "n": 74,
+   "given_a_disease_name": 2,
+   "called_healthy_crop": 0,
+   "sent_to_person": 72,
+   "given_a_disease_name_rate": 0.02702702702702703
+  },
+  "Black_gram": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Brinjal": {
+   "n": 74,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 0,
+   "sent_to_person": 73,
+   "given_a_disease_name_rate": 0.013513513513513514
+  },
+  "Cabbage_cauliflower": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Cassava": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Citrus": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Cucumber": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Guava": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Mango": {
+   "n": 74,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 4,
+   "sent_to_person": 69,
+   "given_a_disease_name_rate": 0.013513513513513514
+  },
+  "Papaya": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Pigeon_pea": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Rice": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Snake_gourd": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Sugarcane": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Tea": {
+   "n": 74,
+   "given_a_disease_name": 2,
+   "called_healthy_crop": 0,
+   "sent_to_person": 72,
+   "given_a_disease_name_rate": 0.02702702702702703
+  },
+  "Wheat": {
+   "n": 74,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 74,
+   "given_a_disease_name_rate": 0.0
+  }
+ },
+ "unseen_plants": {
+  "Chilli": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 1,
+   "sent_to_person": 331,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Corn_(maize)": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Cotton": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 1,
+   "sent_to_person": 331,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Groundnut": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Potato": {
+   "n": 332,
+   "given_a_disease_name": 2,
+   "called_healthy_crop": 0,
+   "sent_to_person": 330,
+   "given_a_disease_name_rate": 0.006024096385542169
+  },
+  "Soybean": {
+   "n": 332,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 26,
+   "sent_to_person": 305,
+   "given_a_disease_name_rate": 0.0030120481927710845
+  },
+  "Tomato": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 2,
+   "sent_to_person": 330,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Banana": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Bean": {
+   "n": 332,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 0,
+   "sent_to_person": 331,
+   "given_a_disease_name_rate": 0.0030120481927710845
+  },
+  "Black_gram": {
+   "n": 332,
+   "given_a_disease_name": 2,
+   "called_healthy_crop": 0,
+   "sent_to_person": 330,
+   "given_a_disease_name_rate": 0.006024096385542169
+  },
+  "Brinjal": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Cabbage_cauliflower": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Cassava": {
+   "n": 332,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 0,
+   "sent_to_person": 331,
+   "given_a_disease_name_rate": 0.0030120481927710845
+  },
+  "Citrus": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Cucumber": {
+   "n": 332,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 4,
+   "sent_to_person": 327,
+   "given_a_disease_name_rate": 0.0030120481927710845
+  },
+  "Guava": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Mango": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Papaya": {
+   "n": 332,
+   "given_a_disease_name": 1,
+   "called_healthy_crop": 0,
+   "sent_to_person": 331,
+   "given_a_disease_name_rate": 0.0030120481927710845
+  },
+  "Pigeon_pea": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 1,
+   "sent_to_person": 331,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Rice": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Snake_gourd": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Sugarcane": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Tea": {
+   "n": 332,
+   "given_a_disease_name": 0,
+   "called_healthy_crop": 0,
+   "sent_to_person": 332,
+   "given_a_disease_name_rate": 0.0
+  },
+  "Wheat": {
+   "n": 332,
+   "given_a_disease_name": 2,
+   "called_healthy_crop": 0,
+   "sent_to_person": 330,
+   "given_a_disease_name_rate": 0.006024096385542169
+  }
+ }
+}
