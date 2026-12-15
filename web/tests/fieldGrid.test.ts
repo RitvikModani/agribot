@@ -57,6 +57,15 @@ describe('cell codes and names match the server', () => {
     expect(cropName('Tomato')).toBe('Tomato')
   })
 
+  it('names the all-India crops the way plantvillage.crop_display does', () => {
+    expect(cropName('Rice')).toBe('Rice (paddy)')
+    expect(cropName('Pigeon_pea')).toBe('Pigeon pea (red gram)')
+    expect(cropName('Black_gram')).toBe('Black gram')
+    expect(cropName('Snake_gourd')).toBe('Snake gourd')
+    expect(cropName('Cabbage_cauliflower')).toBe('Cabbage or cauliflower')
+    expect(diseaseName('Rice___Tungro_(virus)')).toBe('Tungro (virus)')
+  })
+
   it('the demo field folder holds only the index and map files', () => {
     const files = readdirSync(DEMO).sort()
     expect(files).toEqual(['index.json', ...demoIndex.sessions.map((s) => s.mapPath)].sort())

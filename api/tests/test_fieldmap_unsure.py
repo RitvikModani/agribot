@@ -29,7 +29,7 @@ def test_a_crop_only_lists_its_own_diseases():
     assert len(tomato) == 9 and all(d.startswith("Tomato___") for d in tomato) and OK not in tomato
     assert "Potato___Late_blight" not in tomato
     with pytest.raises(ValueError):
-        pv.diseases_of("Mango")
+        pv.diseases_of("Coconut")  # no labelled data for it (model/multicrop/india_sets.py LEFT_OUT)
 
 
 def test_every_tomato_model_label_maps_to_plantvillage():

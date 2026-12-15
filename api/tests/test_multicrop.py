@@ -202,5 +202,8 @@ def test_database_accepts_every_label_and_crop_the_api_can_store():
     for label in ModelSpec.for_model(SHIPPED).labels + pv.ALL_LABELS:
         key = storage_key(label)
         assert key in tomato_keys or (len(key) <= 80 and re.fullmatch(pattern, key)), key
-    crops = set(re.findall(r"'([^']+)'", sql.split("seasons_crop_check check")[1]))
+    # The season crop list is replaced by each migration that widens it; the newest one counts.
+    newest = sorted((REPO / "supabase" / "migrations").glob("*.sql"))
+    crop_sql = [m.read_text() for m in newest if "seasons_crop_check check" in m.read_text()][-1]
+    crops = set(re.findall(r"'([^']+)'", crop_sql.split("seasons_crop_check check")[1]))
     assert set(pv.CROPS) <= crops

@@ -129,7 +129,7 @@ def test_endpoints_need_sign_in(fm):
 
 def test_a_season_is_one_plantvillage_crop(fm):
     field_id = new_field(fm).json()["id"]
-    assert new_season(fm, field_id, "Mango").status_code == 422
+    assert new_season(fm, field_id, "Coconut").status_code == 422
     assert new_season(fm, field_id, "Tomato", headers=THEM).status_code == 404
     assert new_season(fm, field_id, "Tomato").json()["crop"] == "Tomato"
 

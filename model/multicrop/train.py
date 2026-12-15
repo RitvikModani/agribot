@@ -2,8 +2,9 @@
 
     KERAS_BACKEND=torch python model/multicrop/train.py --cache CACHE --out OUTDIR
 
+With --init OLD.keras the backbone starts from an earlier AgriBot model instead of ImageNet (the label list grew).
 Phase 1 trains the new head on a frozen backbone; phase 2 unfreezes the top of the backbone (BatchNorm stays
-frozen). Field photos (PlantDoc, chilli, cotton, groundnut) count 3x a PlantVillage photo: the rover sees fields.
+frozen). Field photos count 3x a lab photo (PlantVillage, or picked leaves on a sheet): the rover sees fields.
 """
 from __future__ import annotations
 
@@ -24,10 +25,13 @@ from PIL import Image, ImageFilter  # noqa: E402
 from torchvision.transforms import v2 as T  # noqa: E402
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import india_sets  # noqa: E402
 import taxonomy as t  # noqa: E402
 
 SIZE = 224
 FIELD_WEIGHT = 3.0
+# Photos of leaves picked and laid on a sheet look like PlantVillage, not like a field: no field bonus for them.
+LAB_SOURCES = frozenset({"plantvillage"} | {s.name for s in india_sets.SOURCES if s.kind == "lab"})
 
 
 class FieldConditions:
@@ -108,7 +112,7 @@ def sample_weights(rows: list[dict], field_weight: float = FIELD_WEIGHT) -> np.n
     y = np.array([t.LABELS.index(r["label"]) for r in rows])
     counts = np.bincount(y, minlength=len(t.LABELS)).astype(float)
     w = 1.0 / np.sqrt(np.maximum(counts[y], 1))
-    w *= np.array([field_weight if r["source"] != "plantvillage" else 1.0 for r in rows])
+    w *= np.array([1.0 if r["source"] in LAB_SOURCES else field_weight for r in rows])
     return (w / w.mean()).astype(np.float32)
 
 
@@ -118,6 +122,15 @@ def build() -> tuple[keras.Model, keras.Model]:
     x = keras.layers.Dropout(0.3)(base.output)
     out = keras.layers.Dense(len(t.LABELS), name="logits")(x)  # logits: softmax and temperature live at inference
     return keras.Model(base.input, out), base
+
+
+def new_head(old: keras.Model) -> tuple[keras.Model, list]:
+    """Keep a trained model's backbone (everything before Dropout and the logits layer) and give it a fresh head
+    with one output per label in today's taxonomy. Used when the label list grows."""
+    backbone = old.layers[:-2]
+    x = keras.layers.Dropout(0.3)(old.layers[-3].output)
+    out = keras.layers.Dense(len(t.LABELS), name="logits")(x)
+    return keras.Model(old.input, out), backbone
 
 
 def loader(ds: Folder, shuffle: bool, batch: int = 32) -> torch.utils.data.DataLoader:
@@ -134,6 +147,7 @@ def main() -> None:
     ap.add_argument("--unfreeze-from", type=float, default=0.55, help="fraction of backbone layers kept frozen")
     ap.add_argument("--field-weight", type=float, default=FIELD_WEIGHT, help="how much more a field photo counts")
     ap.add_argument("--resume", help="a .keras checkpoint to keep fine-tuning (skips the head phase)")
+    ap.add_argument("--init", help="a .keras model whose backbone starts training (new head, for a new label list)")
     ap.add_argument("--lr", type=float, default=2e-4, help="peak fine-tune learning rate")
     args = ap.parse_args()
     torch.set_num_threads(4)
@@ -151,6 +165,8 @@ def main() -> None:
         model = keras.saving.load_model(args.resume, compile=False)
         backbone = model.layers[:-2]  # a saved model is flat: everything before Dropout and the logits layer
         args.head_epochs = 0
+    elif args.init:
+        model, backbone = new_head(keras.saving.load_model(args.init, compile=False))
     else:
         model, base = build()
         backbone = base.layers

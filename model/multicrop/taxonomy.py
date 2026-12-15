@@ -4,11 +4,18 @@ Labels use the PlantVillage "Crop___Disease" form so the field map, trends and p
 as they are. Three crops PlantVillage lacks are added for Telangana: Chilli, Cotton, Groundnut.
 
 Chilli and bell pepper are the same species (Capsicum annuum) and bacterial spot is the same Xanthomonas on both,
-so PlantVillage's bell-pepper folders train the Chilli labels. Red gram has no open image set yet (Dec 2026).
+so PlantVillage's bell-pepper folders train the Chilli labels. The other Indian crops (rice, wheat, sugarcane, red gram
+and more) come from india_sets.py.
 """
 from __future__ import annotations
 
-LABELS: tuple[str, ...] = (
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import india_sets as _india  # noqa: E402
+
+BASE_LABELS: tuple[str, ...] = (
     "Chilli___Bacterial_spot", "Chilli___Cercospora_leaf_spot", "Chilli___Leaf_curl_(mites_thrips)",
     "Chilli___Nutrient_deficiency", "Chilli___Powdery_mildew", "Chilli___healthy",
     "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot", "Corn_(maize)___Common_rust_",
@@ -21,8 +28,11 @@ LABELS: tuple[str, ...] = (
     "Tomato___Bacterial_spot", "Tomato___Early_blight", "Tomato___Late_blight", "Tomato___Leaf_Mold",
     "Tomato___Septoria_leaf_spot", "Tomato___Spider_mites Two-spotted_spider_mite", "Tomato___Target_Spot",
     "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato___Tomato_mosaic_virus", "Tomato___healthy",
-    "Other___unknown_plant",
 )
+# More Indian crops (india_sets.py): appended after the first six so older code that only knows those still lines up.
+INDIA_LABELS: tuple[str, ...] = tuple(sorted({f"{src.crop}___{d}" for src in _india.SOURCES
+                                              for d in src.folders.values()} - set(BASE_LABELS)))
+LABELS: tuple[str, ...] = (*BASE_LABELS, *INDIA_LABELS, "Other___unknown_plant")
 # A plant AgriBot has no labels for (a weed, a border tree, another crop). It gives the model somewhere to put a leaf
 # that isn't the season's crop instead of forcing it into one of that crop's diseases.
 OTHER = "Other___unknown_plant"
