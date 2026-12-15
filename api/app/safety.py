@@ -47,7 +47,8 @@ def capture_verdict(ranked: list[tuple[str, float]], leaf: float, settings: Sett
     # Judged within the crop (the field map does the same), reported as the plain probability.
     cond = p / crop_p
     runner = own[1][1] / crop_p if len(own) > 1 else 0.0
-    if cond < settings.low_confidence or p < settings.low_confidence:
+    bar = max(settings.low_confidence, settings.unsure_rules.crop_bar(crop))
+    if cond < bar or p < bar:
         return CaptureVerdict(label, p, "uncertain", "low_confidence")
     if cond - runner < settings.unsure_rules.min_margin:
         return CaptureVerdict(label, p, "uncertain", "close_call")

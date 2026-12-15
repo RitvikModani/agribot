@@ -104,11 +104,11 @@ class Folder(torch.utils.data.Dataset):
         return x, self.y[i], np.float32(self.weights[i])
 
 
-def sample_weights(rows: list[dict]) -> np.ndarray:
+def sample_weights(rows: list[dict], field_weight: float = FIELD_WEIGHT) -> np.ndarray:
     y = np.array([t.LABELS.index(r["label"]) for r in rows])
     counts = np.bincount(y, minlength=len(t.LABELS)).astype(float)
     w = 1.0 / np.sqrt(np.maximum(counts[y], 1))
-    w *= np.array([FIELD_WEIGHT if r["source"] != "plantvillage" else 1.0 for r in rows])
+    w *= np.array([field_weight if r["source"] != "plantvillage" else 1.0 for r in rows])
     return (w / w.mean()).astype(np.float32)
 
 
@@ -132,6 +132,9 @@ def main() -> None:
     ap.add_argument("--head-epochs", type=int, default=3)
     ap.add_argument("--tune-epochs", type=int, default=7)
     ap.add_argument("--unfreeze-from", type=float, default=0.55, help="fraction of backbone layers kept frozen")
+    ap.add_argument("--field-weight", type=float, default=FIELD_WEIGHT, help="how much more a field photo counts")
+    ap.add_argument("--resume", help="a .keras checkpoint to keep fine-tuning (skips the head phase)")
+    ap.add_argument("--lr", type=float, default=2e-4, help="peak fine-tune learning rate")
     args = ap.parse_args()
     torch.set_num_threads(4)
     keras.utils.set_random_seed(7)
@@ -140,30 +143,38 @@ def main() -> None:
     rows = list(csv.DictReader(open(cache / "manifest.csv")))
     train_rows = [r for r in rows if r["split"] == "train"]
     val_rows = [r for r in rows if r["split"] == "val"]
-    train = loader(Folder(cache, train_rows, True, sample_weights(train_rows)), True)
+    train = loader(Folder(cache, train_rows, True, sample_weights(train_rows, args.field_weight)), True)
     val = loader(Folder(cache, val_rows, False), False, 64)
-    model, base = build()
     loss = keras.losses.SparseCategoricalCrossentropy(from_logits=True)
     log = []
+    if args.resume:
+        model = keras.saving.load_model(args.resume, compile=False)
+        backbone = model.layers[:-2]  # a saved model is flat: everything before Dropout and the logits layer
+        args.head_epochs = 0
+    else:
+        model, base = build()
+        backbone = base.layers
 
-    base.trainable = False
+    for layer in backbone:
+        layer.trainable = False
     model.compile(keras.optimizers.AdamW(1e-3, weight_decay=1e-4), loss, metrics=["accuracy"])
     t0 = time.time()
-    h = model.fit(train, validation_data=val, epochs=args.head_epochs, verbose=2)
-    log.append({"phase": "head", "history": h.history, "minutes": (time.time() - t0) / 60})
+    h = model.fit(train, validation_data=val, epochs=args.head_epochs, verbose=2) if args.head_epochs else None
+    log.append({"phase": "head", "history": h.history if h else {}, "minutes": (time.time() - t0) / 60})
 
-    base.trainable = True
-    cut = int(len(base.layers) * args.unfreeze_from)
-    for i, layer in enumerate(base.layers):
+    cut = int(len(backbone) * args.unfreeze_from)
+    for i, layer in enumerate(backbone):
         layer.trainable = i >= cut and not isinstance(layer, keras.layers.BatchNormalization)
     steps = args.tune_epochs * len(train)
-    lr = keras.optimizers.schedules.CosineDecay(2e-4, steps, alpha=0.05)
+    lr = keras.optimizers.schedules.CosineDecay(args.lr, steps, alpha=0.05)
     model.compile(keras.optimizers.AdamW(lr, weight_decay=1e-4), loss, metrics=["accuracy"])
     best = keras.callbacks.ModelCheckpoint(str(out / "best.keras"), monitor="val_accuracy", save_best_only=True)
+    # Every epoch too: overall val accuracy is mostly lab photos, so the shipped epoch is picked on field safety later.
+    every = keras.callbacks.ModelCheckpoint(str(out / "epoch{epoch:02d}.keras"))
     t0 = time.time()
-    h = model.fit(train, validation_data=val, epochs=args.tune_epochs, verbose=2, callbacks=[best])
+    h = model.fit(train, validation_data=val, epochs=args.tune_epochs, verbose=2, callbacks=[best, every])
     log.append({"phase": "tune", "history": h.history, "minutes": (time.time() - t0) / 60, "frozen_layers": cut,
-                "backbone_layers": len(base.layers)})
+                "backbone_layers": len(backbone)})
     model.save(out / "last.keras")
     (out / "train_log.json").write_text(json.dumps(log, indent=1, default=float))
     (out / "labels.json").write_text(json.dumps(list(t.LABELS), indent=1))

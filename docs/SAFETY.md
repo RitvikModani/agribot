@@ -86,9 +86,36 @@ Next try: keep v1 for the diagnosis and use v2 only as a weed filter (if v2 says
 person). That costs a second model per photo and needs its own measurement before it ships. Numbers:
 `model/multicrop/results/`.
 
+### Round 3: a higher bar for chilli, and why no new model shipped
+
+The goal was a model better than v1 on chilli and cotton that keeps v2's "not a crop I know" gain. Every option was
+picked on the validation photos and only then scored on the test photos (threshold 0.6 unless the row says otherwise):
+
+| Option | Chilli right of committed (Wilson low) | Cotton misses / false alarms | Groundnut | Unseen plants given a disease name (chilli, cotton, groundnut, tomato) | Chilli photos sent to a person |
+|---|---|---|---|---|---|
+| v1 (shipped) | 60 of 68 (0.785) | 1 / 1 | 168 of 170 | 1, 2, 7, 1 | 22 of 90 |
+| **v1, chilli bar 0.75** | **55 of 60 (0.819)** | 1 / 1 | 168 of 170 | 1, 2, 7, 1 | 30 of 90 |
+| v1 and v2 averaged, mirrored too, chilli 0.75 | 54 of 59 (0.816) | 1 / 1 | 167 of 169 | 0, 0, 4, 1 | 31 of 90 |
+| v1 and v2 averaged, no mirror, chilli 0.75 | 55 of 60 (0.819) | 2 / 2 | 168 of 170 | 0, 0, 4, 1 | 30 of 90 |
+| v2 retrained 4 more epochs, field photos weighted 6x (best epoch) | 39 of 42, too few committed | 1 / 2 | 171 of 172 | 0, 0, 1, 0 | most |
+
+What this shows:
+
+- **The chilli gain comes from the bar, not from a new model.** v1 with chilli at 0.75 gets the same chilli result
+  as every model mix, and changes nothing on cotton or groundnut. It costs 8 more chilli photos in 90 going to a
+  person, which is the safe direction. This is what the API now does (`UNSURE_CROP_CONFIDENCE`, default
+  `Chilli=0.75`).
+- **Nothing beat v1 on cotton.** The best mix only ties it; the retrained model adds a cotton false alarm.
+- **The model mix is the only thing that keeps the weed gain** (unseen plants named 11 times in 332 with v1, 5 with
+  the mix), but it runs four model passes per photo and needs the 35 MB v2 file on the server. Not built into the
+  API yet: a per-crop bar was the change the numbers clearly support.
+- Honest caveat: the differences are a handful of photos, and the test photos for the v1/v2 options had been looked
+  at before the validation-only rule was fixed. Treat 0.819 as "chilli stays above the bar with margin", not as a
+  proven 3-point gain.
+
 ## 3. Unsure means unsure
 
-- Below the confidence threshold (0.6), or when the top two answers are within 0.15, or when the model doesn't
+- Below the confidence threshold (0.6, chilli 0.75), or when the top two answers are within 0.15, or when the model doesn't
   believe the photo is the season's crop, the answer is "Not sure: get it checked". The app does not show the
   disease name it was leaning towards (reviewers still see the top three answers in the data).
 - Confidence is shown as a plain percentage next to every answer.

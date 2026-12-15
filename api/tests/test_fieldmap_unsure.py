@@ -255,3 +255,20 @@ def test_the_database_accepts_every_unsure_reason():
         latest = set(re.findall(r"'([a-z_]+)'", re.search(r"reason\s+text check \(reason in \((.*?)\)\)", text, re.S).group(1)))
     from app.fieldmap.unsure import REASONS
     assert set(REASONS) <= latest, f"missing from the database: {set(REASONS) - latest}"
+
+
+def test_a_crop_can_need_more_confidence_on_the_map():
+    rules = UnsureRules()
+    good = FrameQuality(sharpness=500, brightness=120)
+    chilli = judge_frame([("Chilli___Powdery_mildew", 0.70), ("Chilli___healthy", 0.30)], good, "Chilli", rules)
+    assert chilli.outcome == "unsure" and chilli.reason == "low_confidence"
+    assert rules.confidence_for("Chilli") == 0.75 and rules.confidence_for("Cotton") == 0.6
+
+
+def test_crop_bars_come_from_the_environment(monkeypatch):
+    monkeypatch.setenv("UNSURE_CROP_CONFIDENCE", "Chilli=0.8, Tomato=0.95")
+    rules = UnsureRules.from_env()
+    assert rules.confidence_for("Chilli") == 0.8 and rules.confidence_for("Tomato") == 0.95
+    monkeypatch.setenv("UNSURE_CROP_CONFIDENCE", "Chilli=1.5")
+    with pytest.raises(ValueError):
+        UnsureRules.from_env()
