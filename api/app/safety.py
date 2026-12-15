@@ -30,6 +30,16 @@ def _pv(key: str) -> str:
         return key
 
 
+def gemini_only_guesses(label: str, verdict: str, settings: Settings) -> bool:
+    """Is Gemini's answer on this photo only a guess? Yes when AgriBot is unsure and the plant is one it doesn't know
+    or a crop whose disease names aren't proven: nothing we have measured stands behind a name there.
+
+    Every not_a_known_crop and crop_not_validated photo lands here. So does a shakier photo of the same crops (low
+    confidence, close call), or the photo the model is less sure of would get the firmer answer.
+    """
+    return verdict == "uncertain" and pv.crop_of(_pv(label)) not in settings.disease_naming_crops
+
+
 def capture_verdict(ranked: list[tuple[str, float]], leaf: float, settings: Settings,
                     crop: str | None = None) -> CaptureVerdict:
     """`ranked`: model labels with probabilities, highest first. `crop`: this field's season crop, if known."""

@@ -1,7 +1,7 @@
-import { Leaf, Sparkles } from 'lucide-react'
+import { Landmark, Leaf, Sparkles } from 'lucide-react'
 import type { Capture } from '../data/types'
-import { safeAdvice } from '../lib/advice'
-import { AI_NOTE, boxStyle, diagnosisOf, headline, type Finding, type Severity } from '../lib/diagnosis'
+import { KVK_LINE, safeAdvice } from '../lib/advice'
+import { AI_NOTE, boxStyle, diagnosisOf, GUESS_LABEL, guessOf, guessText, headline, type Finding, type Severity } from '../lib/diagnosis'
 import { Label } from './ui'
 
 const SEVERITY_PILL: Record<Severity, string> = {
@@ -71,6 +71,26 @@ export function AiFindings({ capture, place }: { capture: Capture; place: string
       <p className="text-[12px] italic text-bark">
         Written by Google Gemini from this photo. {AI_NOTE}
       </p>
+    </div>
+  )
+}
+
+/** Gemini's answer on a crop AgriBot can't speak for: a lead for the person who checks the leaf, never a diagnosis. */
+export function AiGuess({ capture }: { capture: Capture }) {
+  const d = guessOf(capture)
+  const text = d && guessText(d)
+  if (!text) return null
+  return (
+    <div className="rounded-2xl bg-ochre/12 p-3.5 ring-1 ring-ochre/60">
+      <p className="flex items-start gap-2 text-[15px] font-bold text-soil">
+        <Landmark className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        {GUESS_LABEL}
+      </p>
+      <p className="mt-1.5 text-[15px] leading-relaxed text-soil">{text}</p>
+      <p className="mt-1.5 text-[13px] text-bark" lang="te">
+        {KVK_LINE.te}
+      </p>
+      <p className="mt-1.5 text-[12px] italic text-bark">Guessed by Google Gemini from this photo. AgriBot’s own check isn’t proven on this plant.</p>
     </div>
   )
 }

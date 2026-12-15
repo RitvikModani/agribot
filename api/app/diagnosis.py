@@ -147,6 +147,12 @@ def parse_diagnosis(interaction: dict) -> dict:
             "summary": _safe(raw["summary"]), "findings": findings}
 
 
+def as_guess(ai: dict) -> dict:
+    """The same answer marked "guess": the app shows it as an AI guess, never as a diagnosis (docs/SAFETY.md, 4).
+    A problem whose name mentions a chemical is dropped: the name is all a guess shows."""
+    return {**ai, "guess": True, "findings": [f for f in ai["findings"] if not mentions_chemical(f["problem"])]}
+
+
 class GeminiDiagnosis:
     def __init__(self, api_key: str, model: str, timeout: float = TIMEOUT_S,
                  transport: httpx.BaseTransport | None = None, sleep: Callable[[float], None] = time.sleep) -> None:

@@ -33,10 +33,10 @@ from .photos import PhotoSweeper, photo_path
 from .preprocess import InvalidImage, decode, decode_small, leaf_fraction, to_tensor
 from .ratelimit import RateLimiter
 from .climate import ClimateError, ClimateSource, OpenMeteoClimate
-from .diagnosis import DiagnosisError, DiagnosisWriter, GeminiDiagnosis
+from .diagnosis import DiagnosisError, DiagnosisWriter, GeminiDiagnosis, as_guess
 from .guides import GeminiGuides, GuideError, GuideWriter, check_place, normalize_plant
 from .fieldmap.unsure import UnsureRules
-from .safety import capture_verdict
+from .safety import capture_verdict, gemini_only_guesses
 from .shops import GeminiShops, ShopFinder, ShopsError, disease_of
 from .store import CaptureRow, Device, MemoryStore, Store, StoreError
 from .user_auth import SupabaseUserAuth, UserAuth
@@ -334,12 +334,17 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             except StoreError as exc:
                 log.warning("observation for %s not saved: %s", capture_id, exc)
         log.info("capture %s model %.0fms total %.0fms", capture_id, model_ms, (time.perf_counter() - started) * 1000)
-        return row, ai_job, (active.season.crop if observation is not None else None)
+        # Gemini may turn a frame into "wrong crop", but not one already flagged for a person as a possible disease:
+        # that flag counts towards a pin, and a guess must never take a pin away.
+        gemini_may_mark = observation is not None and observation.reason != "crop_not_validated"
+        return row, ai_job, (active.season.crop if gemini_may_mark else None)
 
     def run_diagnosis(row: CaptureRow, ai_job: Future, crop: str | None = None) -> None:
         """After the reply (so after the insert): save Gemini's answer on the row; the dashboard hears the UPDATE.
         In a scan, a Gemini that names another plant than the season's crop turns that frame unsure (wrong crop)."""
         status, ai, gemini_ms = ai_job.result()
+        if status == "done" and gemini_only_guesses(row.label, row.verdict, settings):
+            ai = as_guess(ai)
         try:
             store.set_diagnosis(row.id, status, ai, settings.gemini_model)
             log.info("diagnosis %s %s in %.0fms", row.id, status, gemini_ms)
@@ -404,6 +409,8 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             ai = writer.diagnose(photo, place, taken.month)
         except DiagnosisError as exc:
             raise HTTPException(502, str(exc)) from exc
+        if gemini_only_guesses(row.label, row.verdict, settings):
+            ai = as_guess(ai)
         try:
             store.set_diagnosis(row.id, "done", ai, settings.gemini_model)
         except StoreError as exc:

@@ -7,7 +7,7 @@ import type { Forecast } from '../lib/weather'
 import { DiseasePressure, RegionPrompt, SprayWindow, WeatherCard } from '../components/weather'
 import { FindKvk } from '../components/shops'
 import { CaptureSteps, WaveBand } from '../components/verdeo'
-import { AiFindings, AiNote, BoxOverlay } from '../components/aiView'
+import { AiFindings, AiGuess, AiNote, BoxOverlay } from '../components/aiView'
 import { diagnosisOf, headline, isTomato } from '../lib/diagnosis'
 import type { Region } from '../lib/weather'
 import { REMEDY } from '../lib/labels'
@@ -211,6 +211,7 @@ function Diagnosis({
   const lead = capture ? headline(capture) : null
   const ai = lead?.source === 'ai'
   const waiting = lead?.source === 'pending'
+  const guessed = lead?.source === 'guess'
   // With a whole-plant diagnosis, its findings list is both the treatment and the place to buy.
   const steps = <CaptureSteps steps={captureSteps(request, capture)} onStep={(s) => jumpTo(ai || s === 'Treat' ? 'treatment' : 'get-it-checked')} />
   if (!capture || !lead) {
@@ -226,20 +227,26 @@ function Diagnosis({
   }
   const view = verdictView(capture)
   // The tomato model is the backup when Gemini can't answer, and a second opinion only on tomatoes. Hidden while Gemini reads.
-  const showModel = ai ? isTomato(capture) : !waiting
+  // On a guess it stays hidden too: its top three would put more unproven names on the screen.
+  const showModel = ai ? isTomato(capture) : !waiting && !guessed
   return (
     <Panel className="relative space-y-5 overflow-hidden">
       <Leaf className="pointer-events-none absolute -right-6 -top-6 size-36 rotate-12 text-moss/[0.06]" aria-hidden="true" />
       <div>
         <div className="flex items-baseline justify-between">
           <Label icon={Stethoscope}>Diagnosis</Label>
-          <span className="font-mono text-[11px] text-bark">{ai ? capture.aiModel : waiting ? 'Google Gemini' : `backup · ${capture.modelVersion}`}</span>
+          <span className="font-mono text-[11px] text-bark">{ai ? capture.aiModel : waiting ? 'Google Gemini' : guessed ? capture.modelVersion : `backup · ${capture.modelVersion}`}</span>
         </div>
         <h2 className={`display mt-1 text-5xl font-semibold leading-[1.02] ${toneText[lead.tone]}`}>{lead.text}</h2>
         {!waiting && <p className="mt-1.5 text-bark">{ai ? diagnosisOf(capture)?.summary : view.detail}</p>}
         <AiNote capture={capture} />
       </div>
       {steps}
+      {guessed && (
+        <div id="get-it-checked" className="scroll-mt-4">
+          <AiGuess capture={capture} />
+        </div>
+      )}
       <AiFindings capture={capture} place={region?.placeName ?? null} />
       {ai && lead.tone === 'disease' && <SprayWindow forecast={forecast} />}
       {showModel && (
@@ -363,7 +370,7 @@ function Recent({ captures, source }: { captures: Capture[]; source: DataSource 
 function RecentThumb({ capture, source }: { capture: Capture; source: DataSource }) {
   const src = useImageUrl(source, capture.imagePath)
   const lead = headline(capture)
-  const name = lead.source !== 'model' ? (lead.crop ? lead.text.replace(`${lead.crop} · `, '') : lead.text) : lead.tone === 'none' ? 'No leaf' : lead.tone === 'uncertain' ? 'Unsure' : lead.text
+  const name = lead.source === 'ai' || lead.source === 'pending' ? (lead.crop ? lead.text.replace(`${lead.crop} · `, '') : lead.text) : lead.tone === 'none' ? 'No leaf' : lead.tone === 'uncertain' ? 'Unsure' : lead.text
   return (
     <figure className="organic w-24 shrink-0 bg-card p-1.5 ring-1 ring-line">
       <div className="grid aspect-square place-items-center overflow-hidden rounded-[20px_12px_24px_10px] bg-inset">

@@ -155,6 +155,23 @@ def test_a_tied_cell_is_diseased_not_a_pin():
     assert (c.status, c.reason, c.dominant, c.diseased, c.healthy) == ("diseased", None, LB, 1, 1)
 
 
+def unproven(n):
+    return [obs(0, 1, "unsure", LB, 0.9, reason="crop_not_validated") for _ in range(n)]
+
+
+@pytest.mark.parametrize("healthy, flagged, status", [(2, 3, "unsure"), (2, 2, "unsure"), (3, 2, "healthy"), (0, 2, "unsure")])
+def test_a_suspected_disease_on_an_unproven_crop_is_outvoted_only_like_a_named_one(healthy, flagged, status):
+    # The same vote a named disease gets (a tie goes to the sick side), but the winner is a person, not a name.
+    c = cell(summarize_session([obs(0, 1, "healthy", OK)] * healthy + unproven(flagged), G, RULES), 0, 1)
+    assert (c.status, c.dominant, c.diseased) == (status, None, 0)
+    assert c.reason == ("crop_not_validated" if status == "unsure" else None)
+
+
+def test_other_unsure_frames_still_dont_vote():
+    frames = [obs(0, 1, "healthy", OK)] * 2 + [obs(0, 1, "unsure", LB, reason="blurry")] * 5
+    assert cell(summarize_session(frames, G, RULES), 0, 1).status == "healthy"
+
+
 def test_unsure_frames_dont_vote_and_the_commonest_reason_wins():
     frames = [obs(1, 0, "unsure", "Potato___Late_blight", reason="wrong_crop"),
               obs(1, 0, "unsure", "Potato___Late_blight", reason="wrong_crop"), obs(1, 0, "unsure", reason="blurry")]

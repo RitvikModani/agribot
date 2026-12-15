@@ -1,5 +1,5 @@
 import type { Capture } from '../data/types'
-import { KVK_LINE, safeAdvice } from './advice'
+import { KVK_LINE, mentionsChemical, safeAdvice } from './advice'
 import { verdictView, type Tone } from './status'
 
 /** Whole-plant diagnosis from Gemini vision, saved on the capture row by the API (see api/app/diagnosis.py). */
@@ -22,14 +22,42 @@ export interface Diagnosis {
   health: 'healthy' | 'diseased' | 'unclear'
   summary: string
   findings: Finding[]
+  /** Set by the server when AgriBot can't speak for this crop (api/app/safety.py): a guess to show a person, never a diagnosis. */
+  guess?: boolean
 }
 
 export type AiResult = Diagnosis | { reason: string } | null
 
 const RANK: Record<Severity, number> = { mild: 1, moderate: 2, severe: 3 }
 
-export function diagnosisOf(c: { aiStatus?: AiStatus; ai?: AiResult }): Diagnosis | null {
+function answerOf(c: { aiStatus?: AiStatus; ai?: AiResult }): Diagnosis | null {
   return c.aiStatus === 'done' && c.ai && 'plant_present' in c.ai ? c.ai : null
+}
+
+/** Gemini's answer where it may stand as the diagnosis. A guess is not one, so nothing that reads this can treat it so. */
+export function diagnosisOf(c: { aiStatus?: AiStatus; ai?: AiResult }): Diagnosis | null {
+  const d = answerOf(c)
+  return d?.guess ? null : d
+}
+
+/** Gemini's answer on a crop AgriBot can't speak for. Only the AI guess card shows it. */
+export function guessOf(c: { aiStatus?: AiStatus; ai?: AiResult }): Diagnosis | null {
+  const d = answerOf(c)
+  return d?.guess ? d : null
+}
+
+export const GUESS_LABEL = 'AI guess, show a KVK expert before you spray'
+
+/** The guess in one plain sentence, or null when there is nothing to show. Names only: advice would read like a diagnosis. */
+export function guessText(d: Diagnosis): string | null {
+  if (!d.plant_present) return null
+  const plant = d.common_name.trim() && !mentionsChemical(d.common_name) ? d.common_name.trim() : 'This plant'
+  if (d.health === 'healthy') return `${plant}: it may be healthy.`
+  const problems = [...new Set(d.findings.map((f) => f.problem.trim()).filter((p) => p && !mentionsChemical(p)))]
+  if (d.health === 'unclear' || !problems.length) return `${plant}: Gemini can’t tell what is wrong.`
+  // "Yellow vein mosaic" reads as "it could be yellow vein mosaic"; "TYLCV" keeps its capitals.
+  const inSentence = (p: string) => (/^[A-Z][a-z]/.test(p) ? p[0].toLowerCase() + p.slice(1) : p)
+  return `${plant}: it could be ${problems.slice(0, 3).map(inSentence).join(', or ')}.`
 }
 
 export function worstFinding(d: Diagnosis): Finding | null {
@@ -40,8 +68,11 @@ export interface Headline {
   text: string
   crop: string | null
   tone: Tone
-  /** 'ai': Gemini answered. 'pending': Gemini is still reading. 'model': the backup tomato model (Gemini failed, was skipped or never finished). */
-  source: 'ai' | 'pending' | 'model'
+  /**
+   * 'ai': Gemini answered. 'guess': Gemini answered on a crop AgriBot can't speak for, so AgriBot's own "unsure" stands.
+   * 'pending': Gemini is still reading. 'model': the backup tomato model (Gemini failed, was skipped or never finished).
+   */
+  source: 'ai' | 'guess' | 'pending' | 'model'
   note: string | null
 }
 
@@ -71,6 +102,7 @@ export function headline(c: Capture, now = Date.now()): Headline {
     return { text: 'Reading the plant…', crop: null, tone: 'none', source: 'pending', note: 'Google Gemini is checking the crop, its problems and what to do.' }
   }
   const view = verdictView(c)
+  if (guessOf(c)) return { text: view.headline, crop: null, tone: view.tone, source: 'guess', note: null }
   const reason = c.ai && 'reason' in c.ai ? c.ai.reason : ''
   const why =
     c.aiStatus === 'failed'
@@ -134,12 +166,12 @@ export function reportFacts(c: Capture, now = Date.now()): ReportFacts {
     plant: null,
     scientific: null,
     status: MODEL_STATUS[view.tone],
-    by: c.verdict === 'no_leaf' ? 'Backup tomato model' : `Backup tomato model · ${Math.round(c.confidence * 100)}%`,
+    by: lead.source === 'guess' ? 'AgriBot · not sure' : c.verdict === 'no_leaf' ? 'Backup tomato model' : `Backup tomato model · ${Math.round(c.confidence * 100)}%`,
     // A confident call's detail is only its confidence, already in `by`; the treatment says the rest.
     summary: c.verdict === 'confident' ? null : view.detail,
     findings: [],
     tone: view.tone,
-    source: 'model',
+    source: lead.source,
   }
 }
 
