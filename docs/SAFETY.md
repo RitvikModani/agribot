@@ -22,7 +22,8 @@ allowed to say. Change them only with a named agriculture officer's sign-off (se
 
 ## 2. Disease names only for crops where the model has earned it
 
-The model only names a disease when the photo's crop is on `DISEASE_NAMING_CROPS` (default `Chilli,Cotton,Groundnut`).
+The model only names a disease when the photo's crop is on `DISEASE_NAMING_CROPS` (default: Chilli, Cotton,
+Groundnut and the 13 crops that passed in round 4 below).
 On every other crop a disease answer becomes "Not sure: get it checked" (reason `crop_not_validated`), and on the
 field map the spot is pinned for a person to look at. "Healthy" is still shown on any crop.
 
@@ -112,6 +113,58 @@ What this shows:
 - Honest caveat: the differences are a handful of photos, and the test photos for the v1/v2 options had been looked
   at before the validation-only rule was fixed. Treat 0.819 as "chilli stays above the bar with margin", not as a
   proven 3-point gain.
+
+### Round 4: every common Indian crop with public data (v4, Dec 2026)
+
+v4 is one model for 24 crops plus "not a crop I know" (148 labels), trained on 29 public leaf-disease sets
+(model/multicrop/DATA.md). Each crop was held to the same bar as before: at least 50 named test photos from fields
+or the web, and the lower 95% bound of "named disease was right" at least 0.75. The confidence bar for each crop was
+fitted on the validation photos only (the lowest of 0.60 to 0.98 that is right 95% of the time there), then scored
+once on the test photos. Numbers: model/multicrop/results/safety_v4.json.
+
+**Passed on v4, disease names on:**
+
+| Crop | Right of named (Wilson low) | Crop | Right of named (Wilson low) |
+|---|---|---|---|
+| Rice (paddy) | 939 of 992 (0.931), bar 0.69 | Cassava | 497 of 524 (0.926), bar 0.84 |
+| Wheat (web photos) | 678 of 711 (0.936) | Banana | 260 of 271 (0.929) |
+| Sugarcane | 676 of 685 (0.975) | Bean | 187 of 192 (0.940) |
+| Brinjal | 581 of 591 (0.969) | Cabbage or cauliflower (web photos) | 179 of 183 (0.945) |
+| Snake gourd | 288 of 290 (0.975) | Black gram | 150 of 150 (0.975) |
+| Papaya | 201 of 211 (0.915), bar 0.72 | Cucumber | 96 of 99 (0.915), bar 0.71 |
+| Soybean | 65 of 65 (0.944) | | |
+
+**Kept on v1:** Chilli, Cotton and Groundnut. On v4 chilli drops to 36 named photos (0.797), under the 50 the bar
+needs, and cotton's false alarms rise from 0.6% to 1.7%. So the API routes these three crops to v1 (`CROP_MODELS`):
+a chilli season always uses v1 at its 0.75 bar (55 of 60, 0.819), exactly as before, and a photo with no season that
+v4 thinks is chilli, cotton or groundnut is judged again by v1. No crop that passed before can get worse.
+
+**Failed, answers "unsure, show a KVK expert":**
+
+| Crop | Why |
+|---|---|
+| Tomato, Potato, Maize | Too few field photos named confidently (7, 3 and 9). The fitted bars are 0.98, 0.98, 0.97 |
+| Mango | 96 field photos, but none cleared the bar; the other 591 are lab photos, which never count |
+| Tea | 29 of 29 right, but under 50 and the field set has only healthy leaves |
+| Citrus, Guava, Pigeon pea (red gram) | Lab photos only. A lab score says nothing about a field leaf |
+| Okra, Onion, Chickpea, Green gram, Pearl millet, Sorghum, Coconut, Pomegranate, Bitter gourd, Bottle gourd | No public labelled leaf-disease photos this project can reach |
+
+Unseen plants (weeds and other crops the model never saw) were given a disease name at most 2 times in 332 for
+any crop, better than v1's 7.
+
+Caveats, read before a pilot:
+
+- The test photos come from the same collections as the training photos (different photos, copies removed, but the
+  same cameras and fields). Real Telangana fields will score lower. The KVK sign-off in DEPLOYMENT-CHECKLIST.md is
+  still what switches a crop on for farmers; this list is the most the data allows, not a field result.
+- Wheat and cabbage or cauliflower were tested on web photos, not field photos.
+- Many of the sets have no licence and are for research only (DATA.md). Check before any paid use.
+
+Steelman of the two-model choice. The best case against it: two models mean two files to load (16 MB of RAM more,
+measured), two versions in the capture rows, and a no-season photo that looks like chilli runs both models (about
+10 ms more on one server CPU thread). The load-bearing claim is that v1 is really better on chilli and cotton. It holds on these numbers but by
+a handful of photos (cotton: 2 vs 6 misses and false alarms). Verdict: keep it, because the alternative is switching
+off chilli disease names, the crop the pilot is for. Drop v1 the day a retrained model passes chilli on its own.
 
 ## 3. Unsure means unsure
 

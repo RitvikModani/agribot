@@ -18,14 +18,15 @@ insert into public.fields (id, owner, name, length_m, width_m) values ('00000000
 do $$
 declare c text;
 begin
-  foreach c in array array['Tomato', 'Chilli', 'Cotton', 'Groundnut', 'Corn_(maize)', 'Potato'] loop
+  foreach c in array array['Tomato', 'Chilli', 'Cotton', 'Groundnut', 'Corn_(maize)', 'Potato', 'Rice', 'Wheat',
+                           'Sugarcane', 'Pigeon_pea', 'Black_gram', 'Brinjal', 'Mango', 'Banana', 'Citrus', 'Tea'] loop
     insert into public.seasons (id, owner, field_id, crop, ended_at)
       values (gen_random_uuid(), '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000f1', c, now());
   end loop;
 end $$;
 do $$ begin
   if not pg_temp.refuses($q$insert into public.seasons (id, owner, field_id, crop) values (gen_random_uuid(),
-       '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000f1', 'Banana')$q$) then
+       '00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-0000000000f1', 'Coconut')$q$) then
     raise exception 'a season for a crop the model does not know was accepted';
   end if;
 end $$;

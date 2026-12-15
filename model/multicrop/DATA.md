@@ -16,15 +16,64 @@ Bell pepper and chilli are the same species (Capsicum annuum). Bacterial spot is
 
 ## Gaps to say out loud
 
-- **Red gram (pigeon pea):** I couldn't find any open image set (Dec 2026), so the model has no red gram labels. The unsure rules judge a red gram field as "wrong crop", and the map pins it for a person to check.
+- **Red gram (pigeon pea):** the only open set (below) is leaves on a sheet, so the model knows the crop but can never prove it is safe in a field. Its disease names stay off.
 - **Cotton labels are coarse:** the data only says diseased or healthy. Pink bollworm lives inside the boll and doesn't show on leaves, so the rover can't see it. Don't claim it.
 - **Chilli has only 532 field photos.** It is the crop that matters most in Warangal and Khammam, and it has the least data.
   - Next step: collect 300 to 500 chilli phone photos labelled by a KVK scientist.
   - Split them by what the farmer would do: thrips curl (leaves curl upward), mite curl ("murda", curls downward), virus, anthracnose.
 - **PlantVillage accuracy is not field accuracy.** Lab leaves on a table score in the 90s, while real field photos score far lower. Every number in EVAL.md says which kind of photo it was measured on.
 
+## All-India crops (v4, Dec 2026)
+
+`india_sets.py` lists 29 more open sets for 17 more crops; `build_india.py` adds them to the same cache and manifest
+(61,828 photos after the copy rules). Every set was found on GitHub: Kaggle, Mendeley, Hugging Face and Zenodo were
+out of reach from where the model was trained, so some well-known sets are missing (PlantVillage-style sets for okra,
+onion and chickpea exist there, and should be added when someone can download them).
+
+**Kind** decides what a set can prove. Field and web photos are scored for a crop's safety bar; lab photos (picked
+leaves on a sheet) only teach. A crop whose test photos are all lab photos never gets disease names.
+
+| Crop | Set (GitHub owner/repo) | Kind | Licence | What is wrong with it |
+|---|---|---|---|---|
+| Rice | ai-agriculture-circuits-and-systems/paddy_disease_classification (Paddy Doctor, Tamil Nadu) | field | CC BY 4.0 | Clean. 10 classes, phone photos from real paddies |
+| Wheat | aman-kumar29/Wheat-Disease-Detection-Dataset | web | none (research only) | Scraped; the same photo appears in several splits (hash grouping keeps copies together) |
+| Sugarcane | Rhea0427/Crop-Defect-Detection-V1 (Maharashtra field set) | field | none (research only) | |
+| Sugarcane | Shabinaja/sugarcane-disease-true-dataset (smut and ring spot only) | field | none (research only) | Only two classes kept |
+| Soybean | Ishu2224/Soybean-AI-Research-Project | field | none (research only) | |
+| Mango | DeepshikhaKeshri/MangoLeaf_Disease_Detection_CNN (MangoLeafBD) | lab | none (research only) | Burst shots of the same leaf (grouped by picture hash) |
+| Mango | poorvan26/Leaf-Disease-Dataset (Maharashtra) | field | none (research only) | Test only: too small to train on |
+| Banana | srinivas028/banana-leaf-disease-; AIBananaVision/Banana-Vision-Resnet152 (Tanzania); adityamathur456/banana-disease-classificator | field | none / Apache 2.0 / none | The first set's validation folder is augmented copies: only its Training originals are used |
+| Citrus | ai-agriculture-circuits-and-systems/orange_leaf_disease_classification and citrus_leaves (Sargodha) | lab | CC BY 4.0 | Melanose dropped (13 photos) |
+| Guava | MHR12/BU_Guava_Leaf-BUGL2018 | lab | none (research only) | |
+| Papaya | ai-agriculture-circuits-and-systems/papaya_leaf_disease_classification | field | CC BY 4.0 | 224 photos filed under two diseases: dropped |
+| Brinjal | freelancerreduan/Brinjal-Dataset-; KanishkaDhodduraj/Brinjal-Disease-Scanner | field | none (research only) | The second set's test folder copies its train folder, so it is not used |
+| Cabbage, cauliflower | Jayaninadeera99/... (Sri Lanka, originals only); Samitha-Chowdari/AI-Based-CauliflowerDiseaseDetectionSystem | web | none (research only) | One crop for both (same species, same diseases) |
+| Cucumber | JohnnyKoshev/cucumber-disease-classification | field | MIT | |
+| Cucumber | RaghuNova/cucumber_disease | lab | Apache 2.0 (README) | Augmented: train only |
+| Snake gourd | Reyad02/snake-gourd-leaf-disease-prediction | field | none (research only) | |
+| Black gram | ai-agriculture-circuits-and-systems/blackgram_plant_leaf_disease_classification (India) | field | CC BY 4.0 | |
+| Bean | ai-agriculture-circuits-and-systems/bean_disease_uganda | field | CC BY 4.0 | Uganda, not India |
+| Pigeon pea | Santoshparagond81/Pigeon-pea-leaf-detection | lab | none (research only) | Augmented copies (grouped) |
+| Tea | ai-agriculture-circuits-and-systems/tea_leaf_disease_classification; XaingHui/Tea-Leaf-Disease | lab | CC BY 4.0 / none | |
+| Tea | Balasubramaniam077/Tea_Leaf_Disease_Dataset (Nilgiris) | field | none (research only) | Healthy only |
+| Cassava | ai-agriculture-circuits-and-systems/cassava (Uganda) | field | CC BY 4.0 | Uganda, not India |
+| Potato | 231230059/potato-disease-leaf-datasetpld | lab | none (research only) | |
+
+**Copy rules (build_india.py):** a photo filed under two different labels is dropped; an exact copy under one label is
+kept once; copies that are turned, flipped, resized or re-exported (same picture hash in any of the 8 orientations, same
+file, or the same Roboflow export stem) always land in the same split, so the test set never holds a copy of a training
+photo. Train is capped at 800 photos per set and label.
+
+**No data, so not in the model:** coconut (no healthy photos), pomegranate (fruit only), okra, onion, chickpea, green
+gram, pearl millet, sorghum, bitter gourd, bottle gourd. Maize keeps PlantVillage and PlantDoc only: the one new maize set
+had labels I couldn't check.
+
+**Every test photo comes from the same collection as the training photos** (same farms, cameras and season). Passing
+the bar on them is necessary, not enough: the rover's own photos, checked by a KVK officer, are the real test
+(docs/SAFETY.md section 5). Sets marked "research only" publish no licence: ask the authors before any commercial use.
+
 ## Credits
 
 - PlantVillage: Hughes & Salathé 2015; Mohanty, Hughes & Salathé 2016.
 - PlantDoc: Singh et al. 2020.
-- The authors of the chilli, cotton and groundnut sets above.
+- The authors of the chilli, cotton and groundnut sets above, and of every all-India set in the table.

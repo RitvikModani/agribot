@@ -1,0 +1,151 @@
+{
+ "version": "multicrop-mnv3-v4",
+ "labels": 148,
+ "models": {
+  "fp32": {
+   "temperature": 1.133120092336433,
+   "min_confidence": 0.4,
+   "size_mb": 12.58,
+   "val": {
+    "top1_31way": 0.9050886220697542,
+    "ece": 0.007474359810034238,
+    "n": 10494,
+    "coverage": 0.9356775300171527,
+    "precision": 0.9448008962216111,
+    "outcome_precision": 0.9874732661167125,
+    "crop_given_top1": 0.9198589670287783
+   },
+   "val_uncalibrated_ece": 0.011024077510422552,
+   "test": {
+    "plantdoc": {
+     "top1_31way": 0.5367647058823529,
+     "ece": 0.14368856522966833,
+     "n": 136,
+     "coverage": 0.6617647058823529,
+     "precision": 0.7333333333333333,
+     "outcome_precision": 0.9777777777777777,
+     "crop_given_top1": 0.6544117647058824
+    },
+    "plantdoc_tomato": {
+     "top1_31way": 0.5362318840579711,
+     "ece": 0.13746610219063965,
+     "n": 69,
+     "coverage": 0.6376811594202898,
+     "precision": 0.7272727272727273,
+     "outcome_precision": 0.9772727272727273,
+     "crop_given_top1": 0.5797101449275363
+    },
+    "chilli": {
+     "top1_31way": 0.7945205479452054,
+     "ece": 0.11192797430574075,
+     "n": 73,
+     "coverage": 0.9452054794520548,
+     "precision": 0.7971014492753623,
+     "outcome_precision": 0.8985507246376812,
+     "crop_given_top1": 0.7945205479452054
+    },
+    "cotton": {
+     "top1_31way": 0.9824561403508771,
+     "ece": 0.015694561583256862,
+     "n": 342,
+     "coverage": 0.9970760233918129,
+     "precision": 0.9824046920821115,
+     "outcome_precision": 0.9824046920821115,
+     "crop_given_top1": 0.9824561403508771
+    },
+    "groundnut": {
+     "top1_31way": 0.9941860465116279,
+     "ece": 0.012669431955315348,
+     "n": 172,
+     "coverage": 1.0,
+     "precision": 0.9941860465116279,
+     "outcome_precision": 1.0,
+     "crop_given_top1": 0.9941860465116279
+    },
+    "plantvillage": {
+     "top1_31way": 0.9386084583901774,
+     "ece": 0.013976250902638192,
+     "n": 2199,
+     "coverage": 0.9577080491132333,
+     "precision": 0.9738841405508072,
+     "outcome_precision": 0.9995251661918328,
+     "crop_given_top1": 0.9672578444747613
+    },
+    "other_plants_top1_is_other": 0.9519774011299436
+   }
+  },
+  "int8": {
+   "temperature": 1.1172130423202076,
+   "min_confidence": 0.4,
+   "size_mb": 3.73,
+   "val": {
+    "top1_31way": 0.9023251381741948,
+    "ece": 0.004756783806348451,
+    "n": 10494,
+    "coverage": 0.9281494187154564,
+    "precision": 0.9463039014373716,
+    "outcome_precision": 0.9863449691991787,
+    "crop_given_top1": 0.9179531160663236
+   },
+   "val_uncalibrated_ece": 0.010627322509524192,
+   "test": {
+    "plantdoc": {
+     "top1_31way": 0.5367647058823529,
+     "ece": 0.15024686560911293,
+     "n": 136,
+     "coverage": 0.6323529411764706,
+     "precision": 0.7325581395348837,
+     "outcome_precision": 0.9767441860465116,
+     "crop_given_top1": 0.6323529411764706
+    },
+    "plantdoc_tomato": {
+     "top1_31way": 0.5072463768115942,
+     "ece": 0.12460466031579005,
+     "n": 69,
+     "coverage": 0.5652173913043478,
+     "precision": 0.7692307692307693,
+     "outcome_precision": 0.9743589743589743,
+     "crop_given_top1": 0.5507246376811594
+    },
+    "chilli": {
+     "top1_31way": 0.7671232876712328,
+     "ece": 0.131076553504761,
+     "n": 73,
+     "coverage": 0.8904109589041096,
+     "precision": 0.8153846153846154,
+     "outcome_precision": 0.9230769230769231,
+     "crop_given_top1": 0.7671232876712328
+    },
+    "cotton": {
+     "top1_31way": 0.97953216374269,
+     "ece": 0.014102437342816626,
+     "n": 342,
+     "coverage": 1.0,
+     "precision": 0.97953216374269,
+     "outcome_precision": 0.97953216374269,
+     "crop_given_top1": 0.97953216374269
+    },
+    "groundnut": {
+     "top1_31way": 0.9825581395348837,
+     "ece": 0.015350499991760698,
+     "n": 172,
+     "coverage": 0.9825581395348837,
+     "precision": 0.9940828402366864,
+     "outcome_precision": 0.9940828402366864,
+     "crop_given_top1": 0.9825581395348837
+    },
+    "plantvillage": {
+     "top1_31way": 0.9440654843110505,
+     "ece": 0.013759548336660491,
+     "n": 2199,
+     "coverage": 0.956343792633015,
+     "precision": 0.9752734189253447,
+     "outcome_precision": 1.0,
+     "crop_given_top1": 0.9654388358344702
+    },
+    "other_plants_top1_is_other": 0.9491525423728814
+   }
+  }
+ },
+ "shipped": "fp32"
+}

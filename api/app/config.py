@@ -11,6 +11,21 @@ from .fieldmap.unsure import UnsureRules
 PHOTO_RULE_FROM = datetime(2026, 12, 9, 14, 29, 39, tzinfo=timezone.utc)
 
 
+def _crop_models(value: str) -> tuple[tuple[str, str, tuple[str, ...]], ...]:
+    """CROP_MODELS="Chilli,Cotton=model/a.onnx@version; Rice=model/b.onnx@version". Empty: one model for all."""
+    out = []
+    for part in value.split(";"):
+        if not part.strip():
+            continue
+        crops, _, target = part.partition("=")
+        path, _, version = target.partition("@")
+        names = tuple(c.strip() for c in crops.split(",") if c.strip())
+        if not names or not path.strip() or not version.strip():
+            raise ValueError(f"CROP_MODELS entry needs crops=path@version, got {part.strip()!r}")
+        out.append((path.strip(), version.strip(), names))
+    return tuple(out)
+
+
 def _utc(value: str) -> datetime:
     t = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
@@ -20,13 +35,24 @@ def _utc(value: str) -> datetime:
 class Settings:
     supabase_url: str = ""
     supabase_service_role_key: str = ""
-    model_path: str = "model/agribot_multicrop_v1.onnx"  # rollback: model/agribot_tomato_v1.onnx
-    model_version: str = "multicrop-mnv3-v1"  # rollback: tomato-tm-v1
+    # The all-India model (25 crops) answers for every crop except those in crop_models.
+    model_path: str = "model/agribot_multicrop_v4.onnx"  # rollback: model/agribot_multicrop_v1.onnx
+    model_version: str = "multicrop-mnv3-v4"  # rollback: multicrop-mnv3-v1
+    # (path, version, crops): these crops keep an older model whose field record is better. Chilli fails the bar
+    # on v4 but passes on v1, and v1 is also the safer cotton model (docs/SAFETY.md, round 4). Env CROP_MODELS.
+    crop_models: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+        ("model/agribot_multicrop_v1.onnx", "multicrop-mnv3-v1", ("Chilli", "Cotton", "Groundnut")),
+    )
     low_confidence: float = 0.6
     # Crops whose disease names a farmer may see. Elsewhere a disease verdict goes to a person first.
     # A crop earns its place when the lower 95% bound of "named disease was right" is at least 0.75 on at least
-    # 50 named field photos (docs/SAFETY.md). Tomato, maize and potato fail that bar today.
-    disease_naming_crops: tuple[str, ...] = ("Chilli", "Cotton", "Groundnut")
+    # 50 named field photos (docs/SAFETY.md). Round 4 adds the 13 Indian crops that passed on the all-India model.
+    # Tomato, maize, potato, mango, tea, citrus, guava and pigeon pea fail that bar today.
+    disease_naming_crops: tuple[str, ...] = (
+        "Chilli", "Cotton", "Groundnut",
+        "Rice", "Wheat", "Sugarcane", "Brinjal", "Banana", "Bean", "Black_gram", "Cabbage_cauliflower",
+        "Cassava", "Cucumber", "Papaya", "Snake_gourd", "Soybean",
+    )
     min_leaf_fraction: float = 0.10
     max_upload_bytes: int = 2 * 1024 * 1024
     min_side: int = 96
@@ -57,6 +83,7 @@ class Settings:
             supabase_service_role_key=env.get("SUPABASE_SERVICE_ROLE_KEY", ""),
             model_path=env.get("MODEL_PATH", cls.model_path),
             model_version=env.get("MODEL_VERSION", cls.model_version),
+            crop_models=_crop_models(env["CROP_MODELS"]) if "CROP_MODELS" in env else cls.crop_models,
             low_confidence=float(env.get("LOW_CONFIDENCE_THRESHOLD", cls.low_confidence)),
             disease_naming_crops=(tuple(c.strip() for c in env["DISEASE_NAMING_CROPS"].split(",") if c.strip())
                                   if "DISEASE_NAMING_CROPS" in env else cls.disease_naming_crops),

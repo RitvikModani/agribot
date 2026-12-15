@@ -4,10 +4,14 @@ import type { FieldDraft, FieldInfo, ScanInfo, SeasonInfo } from '../data/types'
 import { cellCode, cropName } from '../lib/fieldGrid'
 import { Label, Panel } from './ui'
 
-/** The 17 crops of api/app/fieldmap/plantvillage.py CROPS (14 PlantVillage + chilli, cotton, groundnut). */
+/** The 34 crops of api/app/fieldmap/plantvillage.py CROPS: the Indian crops first (all-India model), then the rest of
+ * PlantVillage. A crop here can be scanned; its disease names show only once it is on DISEASE_NAMING_CROPS. */
 export const CROPS = [
-  'Apple', 'Blueberry', 'Cherry_(including_sour)', 'Corn_(maize)', 'Grape', 'Orange', 'Peach', 'Pepper,_bell', 'Potato',
-  'Raspberry', 'Soybean', 'Squash', 'Strawberry', 'Tomato', 'Chilli', 'Cotton', 'Groundnut',
+  'Rice', 'Wheat', 'Corn_(maize)', 'Cotton', 'Chilli', 'Groundnut', 'Sugarcane', 'Pigeon_pea', 'Black_gram', 'Soybean',
+  'Bean', 'Tomato', 'Potato', 'Brinjal', 'Cabbage_cauliflower', 'Cucumber', 'Snake_gourd', 'Mango', 'Banana',
+  'Citrus', 'Guava', 'Papaya', 'Tea', 'Cassava',
+  'Apple', 'Blueberry', 'Cherry_(including_sour)', 'Grape', 'Orange', 'Peach', 'Pepper,_bell',
+  'Raspberry', 'Squash', 'Strawberry',
 ] as const
 
 const DEFAULT_FIELD: FieldDraft = { name: 'My field', lengthM: 20, widthM: 10, cellM: 2, rotationDeg: 0, originLat: null, originLng: null, rowSpacingM: 1 }

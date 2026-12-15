@@ -23,8 +23,8 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
 3. Pack spares: a second ESP32-CAM already flashed, jumper wires, tape and a spare HC-05.
 
 **Person B (phone and dashboard)**
-0. Once only, before the new API goes live: in Supabase's SQL Editor, run `supabase/migrations/0007_multicrop.sql` and then `0008_safety_gate.sql` (after 0006). Without 0007 the database refuses every chilli, cotton or groundnut answer and the new crops in Field setup; without 0008 it refuses the field map's "not yet proven on this crop" pins. `bash supabase/tests/migrations/run.sh` applies every migration to a throwaway local Postgres and checks the rows the API writes.
-1. Wake the API by opening `/healthz`. It should show `"model_version": "multicrop-mnv3-v1"`.
+0. Once only, before the new API goes live: in Supabase's SQL Editor, run `supabase/migrations/0007_multicrop.sql`, then `0008_safety_gate.sql`, then `0009_india_crops.sql` (after 0006). Without 0007 the database refuses every chilli, cotton or groundnut answer and the new crops in Field setup; without 0008 it refuses the field map's "not yet proven on this crop" pins. `bash supabase/tests/migrations/run.sh` applies every migration to a throwaway local Postgres and checks the rows the API writes.
+1. Wake the API by opening `/healthz`. It should show `"model_version": "multicrop-mnv3-v4"`.
 2. In the dashboard's Field setup, pick **this season's crop**. The crop decides which diseases the model looks for. If it's wrong, every frame gets pinned as "wrong crop".
 3. Get the farmer's written permission, in Telugu, for photos and their location. Say on it that the photos also go to Google (Gemini) for a second opinion.
 
@@ -42,11 +42,12 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
 
 | Variable | Default | What it does |
 |---|---|---|
-| `MODEL_PATH` | `model/agribot_multicrop_v1.onnx` | Which model to load. A `.json` file beside it gives the labels, scaling and temperature |
-| `MODEL_VERSION` | `multicrop-mnv3-v1` | Shown on `/healthz` and stored with every capture |
+| `MODEL_PATH` | `model/agribot_multicrop_v4.onnx` | The all-India model (24 crops). A `.json` file beside it gives the labels, scaling and temperature |
+| `CROP_MODELS` | `Chilli,Cotton,Groundnut=model/agribot_multicrop_v1.onnx@multicrop-mnv3-v1` | Crops that keep an older model because it is safer on them (docs/SAFETY.md, round 4). Empty means one model for every crop |
+| `MODEL_VERSION` | `multicrop-mnv3-v4` | Shown on `/healthz`; each capture stores the version of the model that judged it |
 | `MODEL_THREADS` | ONNX Runtime's default | CPU threads for the model. Set it to 1 on a shared free server |
 | `UNSURE_MIN_CONFIDENCE` | 0.6 | Frames below this are pinned "low confidence". [EVAL.md](../model/multicrop/EVAL.md) shows how often confident calls are right at each setting |
-| `UNSURE_CROP_CONFIDENCE` | `Chilli=0.75` | Crops that need a higher bar than `UNSURE_MIN_CONFIDENCE`. Chilli's was picked on validation photos (docs/SAFETY.md) |
+| `UNSURE_CROP_CONFIDENCE` | `Chilli=0.75,Cassava=0.84,Cucumber=0.71,Papaya=0.72,Rice=0.69` | Crops that need a higher bar than `UNSURE_MIN_CONFIDENCE`, each picked on validation photos (docs/SAFETY.md) |
 | `UNSURE_MIN_MARGIN` | 0.15 | The top answer must beat the runner-up by at least this much |
 | `UNSURE_MIN_CROP_PROBABILITY` | 0.5 | Below this, the model doesn't think the frame shows the season's crop, so it's pinned "wrong crop" |
 | `UNSURE_MIN_SHARPNESS`, `UNSURE_MIN_BRIGHTNESS`, `UNSURE_MIN_VOTES` | 60, 40, 2 | Blur, darkness and frames needed per map cell, as before |
@@ -55,7 +56,7 @@ The rover sends `X-Capture-Age-Ms` with each held frame: how long ago it was tak
 
 ## Rolling back
 
-If the new model misbehaves in the field, set `MODEL_PATH=model/agribot_tomato_v1.onnx` and `MODEL_VERSION=tomato-tm-v1`, then redeploy. The old model has no `.json` file beside it, so the API treats it exactly as before. Old firmware keeps working with the new API, because the age header is optional.
+If the all-India model misbehaves, go back to the 7-crop model: set `MODEL_PATH=model/agribot_multicrop_v1.onnx`, `MODEL_VERSION=multicrop-mnv3-v1`, `CROP_MODELS=` (empty) and `DISEASE_NAMING_CROPS=Chilli,Cotton,Groundnut`, then redeploy. Do not skip `DISEASE_NAMING_CROPS`: the new default includes Soybean, which passed on v4 but not on v1. To go all the way back to tomato only, set `MODEL_PATH=model/agribot_tomato_v1.onnx` and `MODEL_VERSION=tomato-tm-v1`. The old model has no `.json` file beside it, so the API treats it exactly as before. Old firmware keeps working with the new API, because the age header is optional.
 
 ## Not tested yet
 

@@ -91,3 +91,16 @@ diseased cotton leaves against v1's 1. v1 stays. Full comparison: `docs/SAFETY.m
 "Other" probability as a veto) ties v1 on cotton and cuts weed names from 11 to 5 of 332, at four passes per photo.
 Raising chilli's bar to 0.75 on v1 alone gives chilli 55/60 right (Wilson low 0.819, was 0.785) with no change
 elsewhere, so that is what ships. Full table: docs/SAFETY.md; numbers: `results/round3.json`.
+
+## Round 4: the all-India model, v4 (shipped next to v1)
+
+`train.py --init run2/best.keras --head-epochs 2 --tune-epochs 6` on the v3 data plus 61,828 photos from 29 Indian
+sets (DATA.md). The head is new (148 labels); the body starts from run 2. Val accuracy by epoch: head 0.786, 0.807;
+fine-tune 0.849, 0.873, 0.882, 0.895, 0.908, 0.909 (epoch 6 kept). About 20 minutes an epoch on 4 CPU cores.
+Exported fp32, 12.6 MB, temperature 1.133, same 10 ms a frame as v1 on one server CPU thread.
+
+Field test sets, top answer's crop right: PlantDoc 0.654, chilli 0.795, cotton 0.982, groundnut 0.994; "not a crop I
+know" picked for 95.2% of unseen plants. Per crop against the bar (`safety_eval.py --fit-target 0.95`): 15 crops
+pass, including 13 new ones; chilli falls under 50 committed answers, so chilli, cotton and groundnut stay on v1 and
+the API routes by crop (`CROP_MODELS`). Full table and reasons: docs/SAFETY.md, round 4. Numbers:
+`results/safety_v4.json`, `results/safety_v1_fit.json` (v1 under the same fitting), `results/finalize_v4.json`.

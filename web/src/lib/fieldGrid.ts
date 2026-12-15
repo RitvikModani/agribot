@@ -32,8 +32,15 @@ export function diseaseName(label: string): string {
   return words.slice(0, 1).toUpperCase() + words.slice(1).toLowerCase()
 }
 
+/** Mirrors api/app/fieldmap/plantvillage.py _CROP_DISPLAY. */
+const CROP_NAME: Record<string, string> = {
+  'Pepper,_bell': 'Bell pepper', 'Corn_(maize)': 'Maize (corn)', 'Cherry_(including_sour)': 'Cherry',
+  Rice: 'Rice (paddy)', Pigeon_pea: 'Pigeon pea (red gram)', Black_gram: 'Black gram', Snake_gourd: 'Snake gourd',
+  Cabbage_cauliflower: 'Cabbage or cauliflower',
+}
+
 export function cropName(crop: string): string {
-  return ({ 'Pepper,_bell': 'Bell pepper', 'Corn_(maize)': 'Maize (corn)', 'Cherry_(including_sour)': 'Cherry' } as Record<string, string>)[crop] ?? crop
+  return CROP_NAME[crop] ?? crop
 }
 
 export const REASON_TEXT: Record<UnsureReason, string> = {

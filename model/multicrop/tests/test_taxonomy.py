@@ -14,7 +14,13 @@ def test_every_label_has_training_data():
     seen = {t.OTHER} if t.OTHER_PLANTVILLAGE and t.OTHER_PLANTDOC else set()
     for table in (t.PLANTVILLAGE, t.PLANTDOC, t.CHILLI, t.COTTON, t.GROUNDNUT):
         seen |= set(table.values())
+    seen |= {f"{src.crop}___{d}" for src in t._india.SOURCES for d in src.folders.values()}
     assert seen == set(t.LABELS)
+
+
+def test_first_crops_keep_their_label_order_and_other_is_last():
+    assert t.LABELS[:len(t.BASE_LABELS)] == t.BASE_LABELS and t.LABELS[-1] == t.OTHER
+    assert {"Rice", "Wheat", "Sugarcane", "Pigeon_pea", "Brinjal"} <= set(t.CROPS_FOR_SEASON)
 
 
 def test_unseen_test_plants_never_train_other():

@@ -11,7 +11,7 @@ COPY --chown=agribot app ./app
 COPY --chown=agribot model ./model
 
 USER agribot
-ENV PYTHONUNBUFFERED=1 MODEL_PATH=model/agribot_multicrop_v1.onnx
+ENV PYTHONUNBUFFERED=1 MODEL_PATH=model/agribot_multicrop_v4.onnx
 EXPOSE 7860
 # Render sets $PORT; Hugging Face Spaces expect 7860.
 CMD ["sh", "-c", "exec uvicorn app.main:build_app --factory --host 0.0.0.0 --port ${PORT:-7860} --proxy-headers --forwarded-allow-ips='*'"]

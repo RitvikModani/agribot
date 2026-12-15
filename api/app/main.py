@@ -28,7 +28,7 @@ from .fieldmap import repo
 from .fieldmap.build import build_session_map, gemini_names_another_crop, observe, publish
 from .fieldmap.repo import FieldStore, ResolutionRow, RowEnd, ScanSession, Season
 from .fieldmap.storage import MapStorage
-from .inference import Classifier, OnnxClassifier
+from .inference import Classifier, CropRouter, OnnxClassifier
 from .photos import PhotoSweeper, photo_path
 from .preprocess import InvalidImage, decode, decode_small, leaf_fraction, to_tensor
 from .ratelimit import RateLimiter
@@ -146,6 +146,18 @@ def map_rules(settings: Settings) -> UnsureRules:
     return dataclasses.replace(settings.unsure_rules, named_crops=settings.disease_naming_crops)
 
 
+def build_classifier(settings: Settings) -> Classifier:
+    """The general model, plus one specialist per crop_models entry (loaded once even if it serves several crops)."""
+    general = OnnxClassifier(settings.model_path)
+    if not settings.crop_models:
+        return general
+    specialists: dict[str, tuple[Classifier, str]] = {}
+    for path, version, crops in settings.crop_models:
+        model = OnnxClassifier(path)
+        specialists.update({crop: (model, version) for crop in crops})
+    return CropRouter(general, settings.model_version, specialists)
+
+
 def create_app(store: Store, classifier: Classifier, settings: Settings,
                clock: Callable[[], datetime] = utcnow, shops: ShopFinder | None = None,
                user_auth: UserAuth | None = None, guides: GuideWriter | None = None,
@@ -258,6 +270,13 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
             ai, status = {"reason": str(exc)}, "failed"
         return status, ai, (time.perf_counter() - started) * 1000
 
+    def read_session(session_read):
+        try:
+            return session_read.result()
+        except StoreError as exc:  # the map is best-effort; the capture itself still counts
+            log.warning("scan session read failed: %s", exc)
+            return None
+
     def analyse(device: Device, capture_id: str, trigger: str, body: bytes,
                 age: timedelta = timedelta(0)) -> tuple[CaptureRow, Future | None, str | None]:
         """The photo is kept for PHOTO_KEEP_DAYS (the Field Log shows it), then deleted; what was learned stays.
@@ -275,17 +294,21 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
         upload = io_pool.submit(store.put_image, path, body)
         state_read = io_pool.submit(store.get_state, device.id)
         session_read = io_pool.submit(fields.open_session, device.id) if fields is not None else None
-        ranked = classifier.predict(to_tensor(img))
+        route = getattr(classifier, "route", None)
+        active = None
+        if session_read is not None and route is not None:
+            # With several models the season's crop picks one, so the session must be known before the model runs.
+            active = read_session(session_read)
+        if route is not None:
+            ranked, model_version = route(to_tensor(img), active.season.crop if active is not None else None)
+        else:
+            ranked, model_version = classifier.predict(to_tensor(img)), settings.model_version
         label, confidence = ranked[0]
         leaf = leaf_fraction(img)
         model_ms = (time.perf_counter() - started) * 1000
         state = state_read.result()
-        active = None
-        if session_read is not None:
-            try:
-                active = session_read.result()
-            except StoreError as exc:  # the map is best-effort; the capture itself still counts
-                log.warning("scan session read failed: %s", exc)
+        if session_read is not None and route is None:
+            active = read_session(session_read)
         # What the farmer may be told (app/safety.py): unsure unless the crop, the margin and the crop's proven
         # record all allow a name. In a scan the season's crop decides which diseases count.
         judged = capture_verdict(ranked, leaf, settings, active.season.crop if active is not None else None)
@@ -298,7 +321,7 @@ def create_app(store: Store, classifier: Classifier, settings: Settings,
                          label=label, confidence=round(confidence, 4), verdict=verdict,
                          leaf_fraction=round(leaf, 4),
                          top3=[{"label": k, "confidence": round(p, 4)} for k, p in ranked[:3]],
-                         model_version=settings.model_version, plant_tag=state.plant_tag, ai_status=ai_status)
+                         model_version=model_version, plant_tag=state.plant_tag, ai_status=ai_status)
         writes = [io_pool.submit(store.insert_capture, row)]
         if trigger == "manual":
             writes.append(io_pool.submit(store.clear_capture_request, device.id))
@@ -664,5 +687,5 @@ def build_app() -> FastAPI:
                  if settings.supabase_url and settings.supabase_service_role_key else None)
     guides = GeminiGuides(settings.gemini_api_key, settings.gemini_model) if settings.gemini_api_key else None
     diagnosis = GeminiDiagnosis(settings.gemini_api_key, settings.gemini_model) if settings.gemini_api_key else None
-    return create_app(store, OnnxClassifier(settings.model_path), settings, shops=shops, user_auth=user_auth,
+    return create_app(store, build_classifier(settings), settings, shops=shops, user_auth=user_auth,
                       guides=guides, climate=OpenMeteoClimate(), diagnosis=diagnosis, fields=fields, maps=maps)

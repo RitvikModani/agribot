@@ -19,7 +19,7 @@ def post(client, body=None, token=TOKEN, capture_id=None, trigger="manual", cont
 
 def test_healthz(client):
     r = client.get("/healthz")
-    assert r.status_code == 200 and r.json() == {"ok": True, "model_version": "multicrop-mnv3-v1"}
+    assert r.status_code == 200 and r.json() == {"ok": True, "model_version": "multicrop-mnv3-v4"}
 
 
 def test_missing_and_unknown_token_are_401(client):
@@ -58,7 +58,7 @@ def test_capture_keeps_the_verdict(client, store):
     assert body["verdict"] == "uncertain" and 0.3 < body["leaf_fraction"] <= 1
     assert [t["label"] for t in body["top3"]][0] == "early_blight" and len(body["top3"]) == 3
     row = store.captures[capture_id]
-    assert row.model_version == "multicrop-mnv3-v1" and row.owner == OWNER  # the photo: see test_photos.py
+    assert row.model_version == "multicrop-mnv3-v4" and row.owner == OWNER  # the photo: see test_photos.py
 
 
 def test_a_crop_switched_on_for_naming_gets_a_confident_verdict(store, classifier, clock):

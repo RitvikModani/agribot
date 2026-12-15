@@ -1,7 +1,8 @@
 """Safety numbers for a farmer: how often the model raises a false alarm, misses a disease, or names the wrong one.
 
     KERAS_BACKEND=torch python model/multicrop/safety_eval.py --model model/agribot_multicrop_v1.onnx \
-        --cache CACHE --plantdoc PLANTDOC --out model/multicrop/safety.json [--tta] [--thresholds T.json]
+        --cache CACHE --plantdoc PLANTDOC --out model/multicrop/safety.json [--tta] \
+        [--thresholds T.json | --fit-target 0.95]
 
 Every photo goes through the API's own path (finalize.tensors) and the field map's unsure rules with the season's
 crop known. A frame the model is unsure about goes to a person, so it is neither a false alarm nor a miss: it is
@@ -22,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import pathlib
 import sys
 
@@ -31,14 +33,36 @@ from PIL import Image
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
 import finalize as f  # noqa: E402  (sets up the api import path and the API's preprocessing)
+import india_sets  # noqa: E402
 import taxonomy as t  # noqa: E402
 
-FIELD_SOURCES = ("plantdoc", "chilli", "cotton", "groundnut")
+# Photos taken where the crop grows (or web photos of real plants). Lab sets (leaves picked onto a sheet) are never
+# scored: a crop that only has lab photos cannot show it is safe in a field, so it never earns disease names.
+FIELD_SOURCES = ("plantdoc", "chilli", "cotton", "groundnut",
+                 *(s.name for s in india_sets.SOURCES if s.kind in ("field", "web")))
 # PlantDoc test folders of plants AgriBot has no labels for.
 OTHER_PLANTDOC = ("Apple Scab Leaf", "Apple leaf", "Apple rust leaf", "Blueberry leaf", "Cherry leaf", "Peach leaf",
                   "Raspberry leaf", "Squash Powdery mildew leaf", "Strawberry leaf", "grape leaf",
                   "grape leaf black rot")
-SEASON_CROPS = ("Chilli", "Tomato", "Corn_(maize)", "Groundnut", "Cotton")
+SEASON_CROPS = t.CROPS_FOR_SEASON
+# The bar a crop must clear before the app names its diseases (docs/SAFETY.md): at least this many committed answers
+# on held-out field photos, and the Wilson 95% lower bound of "the committed answer was right" at least this high.
+BAR_MIN_COMMITTED = 50
+BAR_WILSON_LOW = 0.75
+
+
+def wilson_low(right: int, n: int, z: float = 1.96) -> float:
+    """Lower end of the Wilson 95% interval for right/n: what we can claim with confidence, not the lucky average."""
+    if not n:
+        return 0.0
+    p = right / n
+    centre = p + z * z / (2 * n)
+    spread = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (centre - spread) / (1 + z * z / n)
+
+
+def passes_bar(right: int, committed: int) -> bool:
+    return committed >= BAR_MIN_COMMITTED and wilson_low(right, committed) >= BAR_WILSON_LOW
 
 
 def load_model(path: pathlib.Path) -> tuple[list[str], float]:
@@ -123,6 +147,8 @@ def crop_table(labels: list[str], judge: Judge, p: np.ndarray, y: np.ndarray,
         worst.append({"true": true, "said": labels[pred], "confidence": round(conf, 3), "kind": kind,
                       "source": src[i]})
     for c in by_crop.values():
+        c["wilson_low"] = wilson_low(c["right"], c["committed"])
+        c["passes_bar"] = passes_bar(c["right"], c["committed"])
         c["false_alarm_rate"] = c["false_alarm"] / c["healthy"] if c["healthy"] else None
         c["missed_disease_rate"] = c["missed_disease"] / c["diseased"] if c["diseased"] else None
         c["wrong_disease_rate"] = c["wrong_disease"] / c["diseased"] if c["diseased"] else None
@@ -130,6 +156,26 @@ def crop_table(labels: list[str], judge: Judge, p: np.ndarray, y: np.ndarray,
         c["precision_when_committed"] = c["right"] / c["committed"] if c["committed"] else None
     worst.sort(key=lambda w: -w["confidence"])
     return by_crop, by_label, worst
+
+
+def fit_thresholds(labels: list[str], p: np.ndarray, y: np.ndarray, target: float = 0.95,
+                   grid: np.ndarray | None = None) -> dict[str, float]:
+    """Per crop, the lowest confidence bar whose committed answers on VALIDATION photos are right at least `target`
+    of the time (0.98 if none is). Picked on val, scored on test, so the test numbers stay honest."""
+    grid = np.round(np.arange(0.60, 0.99, 0.01), 2) if grid is None else grid
+    crops = sorted({labels[i].split("___")[0] for i in y} - {"Other"})
+    thr: dict[str, float] = {"default": 0.6}
+    for crop in crops:
+        mine = [i for i in range(len(y)) if labels[y[i]].split("___")[0] == crop]
+        thr[crop] = 0.98
+        for c in grid:
+            judge = Judge(labels, float(c))
+            verdicts = [(judge(p[i], crop), y[i]) for i in mine]
+            committed = [(pred, true) for (pred, _, reason), true in verdicts if reason is None]
+            if committed and sum(pred == true for pred, true in committed) / len(committed) >= target:
+                thr[crop] = float(c)
+                break
+    return thr
 
 
 def other_plants(judge: Judge, p: np.ndarray) -> dict:
@@ -152,15 +198,24 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--tta", action="store_true", help="also average with a horizontally flipped copy")
     ap.add_argument("--thresholds", help="JSON {crop: min_conf, 'default': x}; default 0.6 for every crop")
+    ap.add_argument("--fit-target", type=float,
+                    help="instead of --thresholds: per crop, the lowest bar whose val precision reaches this")
     args = ap.parse_args()
     model = pathlib.Path(args.model)
     labels, temperature = load_model(model)
     cache = pathlib.Path(args.cache)
-    rows = [r for r in csv.DictReader(open(cache / "manifest.csv"))
-            if r["split"] == "test" and r["source"] in FIELD_SOURCES and r["label"] in labels and r["label"] != t.OTHER]
+    def field_rows(split: str) -> list[dict]:
+        return [r for r in csv.DictReader(open(cache / "manifest.csv")) if r["split"] == split
+                and r["source"] in FIELD_SOURCES and r["label"] in labels and r["label"] != t.OTHER]
+    rows = field_rows("test")
     p = probs(model, f.tensors(cache, rows), temperature, args.tta)
     y = np.array([labels.index(r["label"]) for r in rows])
-    min_conf = json.loads(pathlib.Path(args.thresholds).read_text()) if args.thresholds else 0.6
+    if args.fit_target:
+        val = field_rows("val")
+        pv = probs(model, f.tensors(cache, val), temperature, args.tta)
+        min_conf = fit_thresholds(labels, pv, np.array([labels.index(r["label"]) for r in val]), args.fit_target)
+    else:
+        min_conf = json.loads(pathlib.Path(args.thresholds).read_text()) if args.thresholds else 0.6
     judge = Judge(labels, min_conf)
     by_crop, by_label, worst = crop_table(labels, judge, p, y, [r["source"] for r in rows])
 
@@ -180,11 +235,13 @@ def main() -> None:
 
     def pct(v):
         return "  -" if v is None else f"{100 * v:5.1f}%"
-    print(f"{'crop':<14}{'n':>5}{'false alarm':>13}{'missed':>9}{'wrong dis.':>12}{'to person':>11}{'precision':>11}")
+    print(f"{'crop':<20}{'n':>5}{'false alarm':>13}{'missed':>9}{'wrong dis.':>12}{'to person':>11}{'precision':>11}"
+          f"{'right/committed':>17}{'wilson':>8}  bar")
     for crop, c in sorted(by_crop.items()):
-        print(f"{crop:<14}{c['n']:>5}{pct(c['false_alarm_rate']):>13}{pct(c['missed_disease_rate']):>9}"
+        print(f"{crop:<20}{c['n']:>5}{pct(c['false_alarm_rate']):>13}{pct(c['missed_disease_rate']):>9}"
               f"{pct(c['wrong_disease_rate']):>12}{pct(c['sent_to_person_rate']):>11}"
-              f"{pct(c['precision_when_committed']):>11}")
+              f"{pct(c['precision_when_committed']):>11}{c['right']:>9}/{c['committed']:<7}{c['wilson_low']:>8.3f}"
+              f"  {'PASS' if c['passes_bar'] else 'no'}")
     print("unseen plants given a disease name:",
           {k: f"{v['given_a_disease_name']}/{v['n']}" for k, v in result["unseen_plants"].items()})
     print("other plants given a disease name:",

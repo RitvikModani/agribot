@@ -22,8 +22,8 @@ for f in "$MIGRATIONS"/*.sql; do
   echo "apply $(basename "$f")"
   "${PSQL[@]}" -f "$f"
 done
-# The last two must be safe to paste twice: people run them by hand in the SQL editor.
-for f in "$MIGRATIONS"/0007_multicrop.sql "$MIGRATIONS"/0008_safety_gate.sql; do
+# The last three must be safe to paste twice: people run them by hand in the SQL editor.
+for f in "$MIGRATIONS"/0007_multicrop.sql "$MIGRATIONS"/0008_safety_gate.sql "$MIGRATIONS"/0009_india_crops.sql; do
   echo "apply $(basename "$f") again"
   "${PSQL[@]}" -f "$f"
 done
