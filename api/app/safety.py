@@ -11,8 +11,9 @@ from dataclasses import dataclass
 
 from .config import Settings
 from .fieldmap import plantvillage as pv
+from .inference import UNKNOWN_PLANT
 
-OTHER = "Other___unknown_plant"
+OTHER = UNKNOWN_PLANT
 
 
 @dataclass(frozen=True)

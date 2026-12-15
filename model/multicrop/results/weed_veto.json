@@ -1,0 +1,345 @@
+{
+ "veto_at": 0.5,
+ "limits": {
+  "default": 0.6,
+  "Chilli": 0.75
+ },
+ "models": [
+  "agribot_multicrop_v1.onnx",
+  "agribot_multicrop_v4.onnx"
+ ],
+ "crops": {
+  "val": {
+   "without": {
+    "Chilli": {
+     "n": 81,
+     "healthy": 13,
+     "diseased": 68,
+     "sent_to_person": 27,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 4,
+     "right": 50,
+     "committed": 54,
+     "wilson_low": 0.8244564280657937,
+     "passes_bar": true,
+     "false_alarm_rate": 0.0,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.058823529411764705,
+     "sent_to_person_rate": 0.3333333333333333,
+     "precision_when_committed": 0.9259259259259259
+    },
+    "Cotton": {
+     "n": 293,
+     "healthy": 113,
+     "diseased": 180,
+     "sent_to_person": 4,
+     "false_alarm": 2,
+     "missed_disease": 1,
+     "wrong_disease": 0,
+     "right": 286,
+     "committed": 289,
+     "wilson_low": 0.9699291977167641,
+     "passes_bar": true,
+     "false_alarm_rate": 0.017699115044247787,
+     "missed_disease_rate": 0.005555555555555556,
+     "wrong_disease_rate": 0.0,
+     "sent_to_person_rate": 0.013651877133105802,
+     "precision_when_committed": 0.9896193771626297
+    },
+    "Groundnut": {
+     "n": 344,
+     "healthy": 120,
+     "diseased": 224,
+     "sent_to_person": 0,
+     "false_alarm": 1,
+     "missed_disease": 0,
+     "wrong_disease": 3,
+     "right": 340,
+     "committed": 344,
+     "wilson_low": 0.9704877471714801,
+     "passes_bar": true,
+     "false_alarm_rate": 0.008333333333333333,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.013392857142857142,
+     "sent_to_person_rate": 0.0,
+     "precision_when_committed": 0.9883720930232558
+    }
+   },
+   "with": {
+    "Chilli": {
+     "n": 81,
+     "healthy": 13,
+     "diseased": 68,
+     "sent_to_person": 28,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 4,
+     "right": 49,
+     "committed": 53,
+     "wilson_low": 0.8214127773651575,
+     "passes_bar": true,
+     "false_alarm_rate": 0.0,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.058823529411764705,
+     "sent_to_person_rate": 0.345679012345679,
+     "precision_when_committed": 0.9245283018867925
+    },
+    "Cotton": {
+     "n": 293,
+     "healthy": 113,
+     "diseased": 180,
+     "sent_to_person": 4,
+     "false_alarm": 2,
+     "missed_disease": 1,
+     "wrong_disease": 0,
+     "right": 286,
+     "committed": 289,
+     "wilson_low": 0.9699291977167641,
+     "passes_bar": true,
+     "false_alarm_rate": 0.017699115044247787,
+     "missed_disease_rate": 0.005555555555555556,
+     "wrong_disease_rate": 0.0,
+     "sent_to_person_rate": 0.013651877133105802,
+     "precision_when_committed": 0.9896193771626297
+    },
+    "Groundnut": {
+     "n": 344,
+     "healthy": 120,
+     "diseased": 224,
+     "sent_to_person": 0,
+     "false_alarm": 1,
+     "missed_disease": 0,
+     "wrong_disease": 3,
+     "right": 340,
+     "committed": 344,
+     "wilson_low": 0.9704877471714801,
+     "passes_bar": true,
+     "false_alarm_rate": 0.008333333333333333,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.013392857142857142,
+     "sent_to_person_rate": 0.0,
+     "precision_when_committed": 0.9883720930232558
+    }
+   }
+  },
+  "test": {
+   "without": {
+    "Chilli": {
+     "n": 90,
+     "healthy": 18,
+     "diseased": 72,
+     "sent_to_person": 30,
+     "false_alarm": 1,
+     "missed_disease": 0,
+     "wrong_disease": 4,
+     "right": 55,
+     "committed": 60,
+     "wilson_low": 0.8193083153188752,
+     "passes_bar": true,
+     "false_alarm_rate": 0.05555555555555555,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.05555555555555555,
+     "sent_to_person_rate": 0.3333333333333333,
+     "precision_when_committed": 0.9166666666666666
+    },
+    "Cotton": {
+     "n": 342,
+     "healthy": 178,
+     "diseased": 164,
+     "sent_to_person": 5,
+     "false_alarm": 1,
+     "missed_disease": 1,
+     "wrong_disease": 0,
+     "right": 335,
+     "committed": 337,
+     "wilson_low": 0.9786224098853442,
+     "passes_bar": true,
+     "false_alarm_rate": 0.0056179775280898875,
+     "missed_disease_rate": 0.006097560975609756,
+     "wrong_disease_rate": 0.0,
+     "sent_to_person_rate": 0.014619883040935672,
+     "precision_when_committed": 0.9940652818991098
+    },
+    "Groundnut": {
+     "n": 172,
+     "healthy": 60,
+     "diseased": 112,
+     "sent_to_person": 2,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 2,
+     "right": 168,
+     "committed": 170,
+     "wilson_low": 0.9581244601805285,
+     "passes_bar": true,
+     "false_alarm_rate": 0.0,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.017857142857142856,
+     "sent_to_person_rate": 0.011627906976744186,
+     "precision_when_committed": 0.9882352941176471
+    }
+   },
+   "with": {
+    "Chilli": {
+     "n": 90,
+     "healthy": 18,
+     "diseased": 72,
+     "sent_to_person": 31,
+     "false_alarm": 1,
+     "missed_disease": 0,
+     "wrong_disease": 3,
+     "right": 55,
+     "committed": 59,
+     "wilson_low": 0.8382425011833289,
+     "passes_bar": true,
+     "false_alarm_rate": 0.05555555555555555,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.041666666666666664,
+     "sent_to_person_rate": 0.34444444444444444,
+     "precision_when_committed": 0.9322033898305084
+    },
+    "Cotton": {
+     "n": 342,
+     "healthy": 178,
+     "diseased": 164,
+     "sent_to_person": 5,
+     "false_alarm": 1,
+     "missed_disease": 1,
+     "wrong_disease": 0,
+     "right": 335,
+     "committed": 337,
+     "wilson_low": 0.9786224098853442,
+     "passes_bar": true,
+     "false_alarm_rate": 0.0056179775280898875,
+     "missed_disease_rate": 0.006097560975609756,
+     "wrong_disease_rate": 0.0,
+     "sent_to_person_rate": 0.014619883040935672,
+     "precision_when_committed": 0.9940652818991098
+    },
+    "Groundnut": {
+     "n": 172,
+     "healthy": 60,
+     "diseased": 112,
+     "sent_to_person": 2,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 2,
+     "right": 168,
+     "committed": 170,
+     "wilson_low": 0.9581244601805285,
+     "passes_bar": true,
+     "false_alarm_rate": 0.0,
+     "missed_disease_rate": 0.0,
+     "wrong_disease_rate": 0.017857142857142856,
+     "sent_to_person_rate": 0.011627906976744186,
+     "precision_when_committed": 0.9882352941176471
+    }
+   }
+  }
+ },
+ "weeds": {
+  "unseen_plantdoc": {
+   "without": {
+    "photos": 330,
+    "Chilli": {
+     "given_a_disease_name": 1,
+     "called_healthy_crop": 4
+    },
+    "Cotton": {
+     "given_a_disease_name": 2,
+     "called_healthy_crop": 2
+    },
+    "Groundnut": {
+     "given_a_disease_name": 7,
+     "called_healthy_crop": 0
+    },
+    "given_a_disease_name": 10
+   },
+   "with": {
+    "photos": 330,
+    "Chilli": {
+     "given_a_disease_name": 0,
+     "called_healthy_crop": 2
+    },
+    "Cotton": {
+     "given_a_disease_name": 0,
+     "called_healthy_crop": 2
+    },
+    "Groundnut": {
+     "given_a_disease_name": 1,
+     "called_healthy_crop": 0
+    },
+    "given_a_disease_name": 1
+   }
+  },
+  "okra": {
+   "without": {
+    "photos": 4267,
+    "Chilli": {
+     "given_a_disease_name": 11,
+     "called_healthy_crop": 59
+    },
+    "Cotton": {
+     "given_a_disease_name": 2,
+     "called_healthy_crop": 17
+    },
+    "Groundnut": {
+     "given_a_disease_name": 24,
+     "called_healthy_crop": 0
+    },
+    "given_a_disease_name": 37
+   },
+   "with": {
+    "photos": 4267,
+    "Chilli": {
+     "given_a_disease_name": 10,
+     "called_healthy_crop": 49
+    },
+    "Cotton": {
+     "given_a_disease_name": 1,
+     "called_healthy_crop": 9
+    },
+    "Groundnut": {
+     "given_a_disease_name": 23,
+     "called_healthy_crop": 0
+    },
+    "given_a_disease_name": 34
+   }
+  },
+  "onion": {
+   "without": {
+    "photos": 815,
+    "Chilli": {
+     "given_a_disease_name": 7,
+     "called_healthy_crop": 30
+    },
+    "Cotton": {
+     "given_a_disease_name": 0,
+     "called_healthy_crop": 0
+    },
+    "Groundnut": {
+     "given_a_disease_name": 0,
+     "called_healthy_crop": 0
+    },
+    "given_a_disease_name": 7
+   },
+   "with": {
+    "photos": 815,
+    "Chilli": {
+     "given_a_disease_name": 7,
+     "called_healthy_crop": 30
+    },
+    "Cotton": {
+     "given_a_disease_name": 0,
+     "called_healthy_crop": 0
+    },
+    "Groundnut": {
+     "given_a_disease_name": 0,
+     "called_healthy_crop": 0
+    },
+    "given_a_disease_name": 7
+   }
+  }
+ }
+}

@@ -30,6 +30,7 @@ _TOMATO_SHORT = {
 }
 INPUTS = ("minus1_1", "0_255")
 OUTPUTS = ("probs", "logits")
+UNKNOWN_PLANT = "Other___unknown_plant"
 
 
 def storage_key(label: str) -> str:
@@ -105,16 +106,26 @@ class OnnxClassifier:
 class CropRouter:
     """One answer from two models: the all-India model for most crops, an older model where its field record is
     better (docs/SAFETY.md, round 4). A season's crop picks the model. Without one, a photo the all-India model
-    puts on a specialist crop is judged again by that crop's model, so a crop never loses the model that passed."""
+    puts on a specialist crop is judged again by that crop's model, so a crop never loses the model that passed.
+
+    The older model has no "unknown plant" class, so it can give a weed a disease name. With `weed_veto` set (0.5 to
+    1, env WEED_VETO), the all-India model looks too: when it puts at least that much on "unknown plant", its own
+    answer stands, which always reads as unsure. Costs one more model run on those crops, so it is off by default."""
 
     def __init__(self, general: Classifier, general_version: str,
-                 specialists: dict[str, tuple[Classifier, str]] | None = None) -> None:
+                 specialists: dict[str, tuple[Classifier, str]] | None = None,
+                 weed_veto: float | None = None) -> None:
+        self.weed_veto = weed_veto
         self.general = general
         self.general_version = general_version
         self.specialists = dict(specialists or {})
 
     def route(self, x: np.ndarray, crop: str | None) -> tuple[list[tuple[str, float]], str]:
         if crop in self.specialists:
+            if self.weed_veto is not None:
+                ranked = self.general.predict(x)
+                if dict(ranked).get(UNKNOWN_PLANT, 0.0) >= self.weed_veto:
+                    return ranked, self.general_version
             model, version = self.specialists[crop]
             return model.predict(x), version
         ranked = self.general.predict(x)
