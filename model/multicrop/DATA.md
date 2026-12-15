@@ -72,8 +72,69 @@ had labels I couldn't check.
 the bar on them is necessary, not enough: the rover's own photos, checked by a KVK officer, are the real test
 (docs/SAFETY.md section 5). Sets marked "research only" publish no licence: ask the authors before any commercial use.
 
+## Round 5: field photos for the ten crops that fail the bar (Dec 2026)
+
+Searched: Mendeley, Hugging Face, Kaggle, GitHub, DataCite, papers with released data, and ICAR, KVK, agricultural
+university and government portals. Every page below was opened. "Downloaded" means the photos were opened and looked at,
+which is how several sets called "field" turned out to be picked leaves on paper. No photo is in this repo.
+
+**Mendeley shows its pages but blocks automated downloads with a bot check, which was not bypassed. A person can click
+Download.** Zenodo refused every request, so nothing from it is listed.
+
+### Downloaded and looked at
+
+| Crop | Set | Photos | What it really is | Licence |
+|---|---|---|---|---|
+| Tomato | [plantcity](https://huggingface.co/datasets/Project-AgML/plantcity_leaf_disease_classification) (Khyber Pakhtunkhwa, Pakistan) | 3,369 tomato, 465 maize | Field, very good. Fusarium folder dropped: picked leaves on cloth | CC BY 4.0 |
+| Tomato | [SLIF](https://www.kaggle.com/datasets/romiyalgeorge/slif-tomato-dataset) (Sri Lanka) | 890 originals | Field; many whole plants | CC BY 4.0 |
+| Tomato | [Tomato-Village](https://huggingface.co/datasets/InriaXagriscienceFM/tomato_village_kaggle_detection) (Rajasthan) | 4,525 | **Lab**, not used: picked leaves on paper, with turned copies | CC BY 4.0 on this copy; the original names none |
+| Tomato | [Real Image Tomato](https://www.kaggle.com/datasets/vidyawaykule/real-image-tomato-leaf-disease-dataset) | 4,061 files | Not used: every file is an altered copy, part on paper | CC BY 4.0 |
+| Potato | [Java](https://huggingface.co/datasets/Project-AgML/potato_leaf_disease_classification) (Indonesia) | 3,076 | Field; labels name the cause (fungi, virus), not the disease | CC BY 4.0 |
+| Potato | [CIP late blight](https://huggingface.co/datasets/InriaXagriscienceFM/photos_of_potato_leaves_with_phytophthor_classification) (Peru, Africa) | 560 | Field, good | CC BY 4.0 |
+| Potato | [Peru RGB](https://huggingface.co/datasets/InriaXagriscienceFM/field_rgb_of_potato_leaves_classification) | 484 | Field; healthy and sick leaves are framed differently | CC BY 4.0 |
+| Maize | [MahindiNet](https://huggingface.co/datasets/InriaXagriscienceFM/maize_corn_mahindinet_maize_leaf_pest_and_disease_d_classifi) | 1,429 | Field; only fall armyworm and healthy | CC0 |
+| Mango | [MangoLeafDS2025](https://www.kaggle.com/datasets/pankajsthakre/mangoleafds2025) (Maharashtra) | 6,640 (1,080 fetched) | **Lab:** picked leaves on white cloth | CC BY-SA 4.0 |
+| Mango | [kruthishetty](https://www.kaggle.com/datasets/kruthishetty/mango-plant-leaves-diseases) | 1,280 | Half field, half paper. Test only | Unknown |
+| Tea | [Bangladesh field](https://huggingface.co/datasets/Project-AgML/tea_leaf_disease_classification_bangladesh_2) | 2,500 | Field, good | CC BY 4.0 |
+| Tea | [China field](https://huggingface.co/datasets/Project-AgML/tea_leaf_disease_pest_detection) | 2,715 originals in 9,591 files | Field, good. Few healthy leaves (136) | CC BY 4.0 |
+| Tea | [teaLeafBD](https://huggingface.co/datasets/Project-AgML/teaLeafBD_disease_classification) | 5,278 | **Lab:** leaves on paper | CC BY 4.0 |
+| Tea | [Nilgiris](https://github.com/Balasubramaniam077/Tea_Leaf_Disease_Dataset) (Tamil Nadu) | 528 originals | Field, but the disease isn't named. v4 trained on most of the healthy ones | None |
+| Okra | [Bangladesh](https://huggingface.co/datasets/InriaXagriscienceFM/diverse_field_of_okra_plan_classification) | 4,267 | Field, good | CC BY 4.0 |
+| Okra | [OkraDiseaseNet](https://huggingface.co/datasets/Project-AgML/OkraDiseaseNet_disease_classification) (Tamil Nadu) | 1,495 | Field; many bursts, and some "diseased" leaves look healthy | CC BY 4.0 |
+| Okra | [Yellow vein mosaic](https://www.kaggle.com/datasets/manojgadde/yellow-vein-mosaic-disease) | 1,949 | Field, good. Test only | "Original authors" |
+| Onion | [COLD](https://huggingface.co/datasets/Project-AgML/COLD_onion_leaf_disease_classification) | 815 | Field; only 18 purple blotch | CC BY 4.0 |
+| Onion | [onion-diseases](https://www.kaggle.com/datasets/tejasbargujepatil/onion-diseases) | 13,229 files | Hundreds of its files are COLD again, others are turned web pictures. 1,434 new ones used as a test | ODbL |
+| Several | [DigiGreen](https://huggingface.co/datasets/DigiGreen/Crop_Disease_Images) (mostly India) | 989 | Farmers' own photos with an expert's diagnosis, mostly whole plants. Test only | CC BY 4.0 |
+
+### Worth a click by a person (Mendeley, CC BY 4.0, not downloaded)
+
+| Crop | Set | Photos, as the page says |
+|---|---|---|
+| **Chilli** (the pilot crop) | [Krishna river basin, Andhra Pradesh and Karnataka](https://data.mendeley.com/datasets/ymt8k9bjkn) | 1,856 field originals, six classes |
+| Chilli, groundnut, banana, cauliflower | [Multi-crop, three Tamil Nadu districts](https://data.mendeley.com/datasets/6243z8r6t6) | over 23,000, field, boxes |
+| **Red gram** | [Karnataka](https://data.mendeley.com/datasets/bd553pdtny) | about 1,000 at 256 px: Cercospora, sterility mosaic, webber, healthy |
+| Potato | [Uttar Pradesh](https://data.mendeley.com/datasets/3j4nfkvp2n); [West Bengal](https://data.mendeley.com/datasets/mwbwbdzz7z) | 15,519; 12,000 |
+| Tomato, chilli, papaya | [TriCrop-Field, Rajasthan](https://data.mendeley.com/datasets/m4m6j2tjfj) | not stated here; check the page |
+| Tomato | [Pakistan field](https://data.mendeley.com/datasets/3mbnb82mxd) | 7,200 |
+| Mango | [Chittagong](https://data.mendeley.com/datasets/94srbmydkw) | 7,609 |
+| Maize | [zkgh9tddf6](https://data.mendeley.com/datasets/zkgh9tddf6); [sb4wwjs8bz](https://data.mendeley.com/datasets/sb4wwjs8bz) | Kandahar; about 5,763 |
+| Green gram | [hgshn2zg3t](https://data.mendeley.com/datasets/hgshn2zg3t) | 135, mostly on white |
+
+### Nothing usable
+
+- **Red gram, chickpea, green gram:** no field set with an open licence that a script can download. Kaggle's
+  [red gram](https://www.kaggle.com/datasets/tanishgupta112/red-gram-symptom-new) is 291 photos of one pest, its
+  [chickpea wilt](https://www.kaggle.com/datasets/tejus0017/chickpeas-diseases) is 48 photos, and a "green gram" set there holds no green gram.
+  The [Dharwad mungbean paper](https://doi.org/10.3389/frai.2026.1848787) (5,617 photos) gives its data only on request.
+- **ICAR, KVKs, TNAU, PJTSAU, ANGRAU:** no downloadable leaf photo set found. The government's
+  [national pest surveillance photos](https://aikosh.indiaai.gov.in/home/datasets/details/npss_pest_surveillance.html)
+  are listed on AIKosh as "Visibility: Restricted" with licence "NA". Worth a letter from a school or a KVK.
+
+`field_sets.py` says which folder of each set means what; `unseen_eval.py` is the test. Results: docs/SAFETY.md, round 5.
+
 ## Credits
 
 - PlantVillage: Hughes & Salathé 2015; Mohanty, Hughes & Salathé 2016.
 - PlantDoc: Singh et al. 2020.
-- The authors of the chilli, cotton and groundnut sets above, and of every all-India set in the table.
+- The authors of the chilli, cotton and groundnut sets above, of every all-India set in the table, and of the round 5
+  sets. DigiGreen photos: Digital Green, Crop_Disease_Images, CC BY 4.0.
