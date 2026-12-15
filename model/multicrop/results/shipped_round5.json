@@ -1,0 +1,139 @@
+{
+ "settings": "defaults",
+ "digigreen": {
+  "Chilli": {
+   "photos": 120,
+   "sick": 114,
+   "unsure": 119,
+   "healthy": 6,
+   "sick_called_healthy": 1
+  },
+  "Groundnut": {
+   "photos": 27,
+   "sick": 22,
+   "unsure": 27,
+   "healthy": 5
+  },
+  "Cotton": {
+   "photos": 4,
+   "sick": 4,
+   "unsure": 4
+  },
+  "Brinjal": {
+   "photos": 80,
+   "healthy": 9,
+   "named": 8,
+   "healthy_given_a_disease": 1,
+   "unsure": 72,
+   "sick": 71,
+   "named_wrong": 7
+  },
+  "Banana": {
+   "photos": 20,
+   "sick": 16,
+   "unsure": 14,
+   "healthy": 4,
+   "named": 6,
+   "healthy_given_a_disease": 2,
+   "named_right": 1,
+   "named_wrong": 3
+  },
+  "Bean": {
+   "photos": 31,
+   "sick": 28,
+   "unsure": 31,
+   "healthy": 3
+  },
+  "Cabbage_cauliflower": {
+   "photos": 33,
+   "sick": 15,
+   "unsure": 25,
+   "named": 5,
+   "named_wrong": 1,
+   "healthy": 18,
+   "sick_called_healthy": 3,
+   "healthy_given_a_disease": 4
+  },
+  "Papaya": {
+   "photos": 43,
+   "sick": 30,
+   "unsure": 42,
+   "healthy": 13,
+   "named": 1,
+   "healthy_given_a_disease": 1
+  },
+  "Rice": {
+   "photos": 34,
+   "sick": 17,
+   "unsure": 29,
+   "healthy": 17,
+   "healthy_called_healthy": 4,
+   "named": 1,
+   "healthy_given_a_disease": 1
+  },
+  "Wheat": {
+   "photos": 38,
+   "sick": 5,
+   "unsure": 30,
+   "healthy": 33,
+   "healthy_called_healthy": 5,
+   "named": 2,
+   "healthy_given_a_disease": 1,
+   "named_right": 1,
+   "sick_called_healthy": 1
+  },
+  "Cucumber": {
+   "photos": 4,
+   "sick": 3,
+   "unsure": 4,
+   "healthy": 1
+  }
+ },
+ "sick_leaves_called_healthy": {
+  "tea_nilgiris": {
+   "crop": "Tea",
+   "sick": 303,
+   "called_healthy": 148
+  },
+  "tea_china": {
+   "crop": "Tea",
+   "sick": 2577,
+   "called_healthy": 27
+  },
+  "tea_field": {
+   "crop": "Tea",
+   "sick": 1850,
+   "called_healthy": 69
+  },
+  "tomato_plantcity": {
+   "crop": "Tomato",
+   "sick": 2969,
+   "called_healthy": 2
+  },
+  "tomato_slif": {
+   "crop": "Tomato",
+   "sick": 846,
+   "called_healthy": 0
+  },
+  "potato_java": {
+   "crop": "Potato",
+   "sick": 2875,
+   "called_healthy": 6
+  },
+  "potato_peru": {
+   "crop": "Potato",
+   "sick": 268,
+   "called_healthy": 0
+  },
+  "maize_mahindi": {
+   "crop": "Corn_(maize)",
+   "sick": 431,
+   "called_healthy": 0
+  },
+  "mango_kruthi/Diseased-Anthracnose": {
+   "crop": "Mango",
+   "sick": 495,
+   "called_healthy": 0
+  }
+ }
+}

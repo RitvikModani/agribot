@@ -1,0 +1,1736 @@
+{
+ "model": "agribot_multicrop_v4.onnx",
+ "bar": {
+  "named": 50,
+  "wilson_low": 0.75
+ },
+ "crops": {
+  "Maize": {
+   "passes": {
+    "held_out": true,
+    "unseen": false
+   },
+   "held_out": {
+    "limit": 0.77,
+    "n": 255,
+    "healthy": 175,
+    "diseased": 80,
+    "committed": 231,
+    "right": 223,
+    "wilson_low": 0.9331616173884169,
+    "passes_bar": true,
+    "false_alarm": 0,
+    "missed_disease": 2,
+    "wrong_disease": 6,
+    "one_vote_per_burst": {
+     "bursts": 36,
+     "wilson_low": 0.7614337630650398
+    },
+    "by_label": {
+     "Common_rust": {
+      "n": 8,
+      "right": 7,
+      "unsure": 1,
+      "wrong": {}
+     },
+     "Fall_armyworm": {
+      "n": 36,
+      "right": 31,
+      "unsure": 3,
+      "wrong": {
+       "healthy": 2
+      }
+     },
+     "Gray_leaf_spot": {
+      "n": 15,
+      "right": 4,
+      "unsure": 7,
+      "wrong": {
+       "Leaf_blight": 4
+      }
+     },
+     "Leaf_blight": {
+      "n": 21,
+      "right": 16,
+      "unsure": 3,
+      "wrong": {
+       "Gray_leaf_spot": 1,
+       "Fall_armyworm": 1
+      }
+     },
+     "healthy": {
+      "n": 175,
+      "right": 165,
+      "unsure": 10,
+      "wrong": {}
+     }
+    }
+   },
+   "unseen": {
+    "maize_mahindi": {
+     "taught_on": [
+      "maize_plantcity",
+      "plantdoc"
+     ],
+     "limit": 0.88,
+     "n": 1220,
+     "healthy": 789,
+     "diseased": 431,
+     "committed": 219,
+     "right": 115,
+     "wilson_low": 0.45911366998649233,
+     "passes_bar": false,
+     "false_alarm": 68,
+     "missed_disease": 0,
+     "wrong_disease": 36,
+     "one_vote_per_burst": {
+      "bursts": 54,
+      "wilson_low": 0.2959774876764874
+     },
+     "by_label": {
+      "Fall_armyworm": {
+       "n": 431,
+       "right": 0,
+       "unsure": 395,
+       "wrong": {
+        "Leaf_blight": 36
+       }
+      },
+      "healthy": {
+       "n": 789,
+       "right": 115,
+       "unsure": 606,
+       "wrong": {
+        "Leaf_blight": 68
+       }
+      }
+     }
+    },
+    "maize_plantcity": {
+     "taught_on": [
+      "maize_mahindi",
+      "plantdoc"
+     ],
+     "limit": 0.75,
+     "n": 142,
+     "healthy": 142,
+     "diseased": 0,
+     "committed": 64,
+     "right": 58,
+     "wilson_low": 0.8101690141672233,
+     "passes_bar": true,
+     "false_alarm": 6,
+     "missed_disease": 0,
+     "wrong_disease": 0,
+     "one_vote_per_burst": {
+      "bursts": 8,
+      "wilson_low": 0.5396799147902481
+     },
+     "by_label": {
+      "healthy": {
+       "n": 142,
+       "right": 58,
+       "unsure": 78,
+       "wrong": {
+        "Leaf_blight": 2,
+        "Common_rust": 4
+       }
+      }
+     }
+    },
+    "digigreen_maize": {
+     "taught_on": [
+      "maize_mahindi",
+      "maize_plantcity",
+      "plantdoc"
+     ],
+     "limit": 0.77,
+     "n": 61,
+     "healthy": 10,
+     "diseased": 51,
+     "committed": 30,
+     "right": 20,
+     "wilson_low": 0.4877972581383026,
+     "passes_bar": false,
+     "false_alarm": 4,
+     "missed_disease": 2,
+     "wrong_disease": 4,
+     "one_vote_per_burst": {
+      "bursts": 29,
+      "wilson_low": 0.47344776507155983
+     },
+     "by_label": {
+      "Fall_armyworm": {
+       "n": 47,
+       "right": 18,
+       "unsure": 23,
+       "wrong": {
+        "healthy": 2,
+        "Leaf_blight": 3,
+        "Common_rust": 1
+       }
+      },
+      "Leaf_blight": {
+       "n": 4,
+       "right": 1,
+       "unsure": 3,
+       "wrong": {}
+      },
+      "healthy": {
+       "n": 10,
+       "right": 1,
+       "unsure": 5,
+       "wrong": {
+        "Leaf_blight": 2,
+        "Fall_armyworm": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "Mango": {
+   "passes": {
+    "held_out": false,
+    "unseen": false
+   },
+   "held_out": {},
+   "unseen": {
+    "mango_kruthi": {
+     "taught_on": [
+      "mango_2025"
+     ],
+     "limit": 0.78,
+     "n": 537,
+     "healthy": 263,
+     "diseased": 274,
+     "committed": 60,
+     "right": 35,
+     "wilson_low": 0.4572785431323962,
+     "passes_bar": false,
+     "false_alarm": 8,
+     "missed_disease": 0,
+     "wrong_disease": 17,
+     "one_vote_per_burst": {
+      "bursts": 25,
+      "wilson_low": 0.0968968027450199
+     },
+     "by_label": {
+      "Anthracnose": {
+       "n": 274,
+       "right": 3,
+       "unsure": 254,
+       "wrong": {
+        "Leaf_blight": 13,
+        "Leaf_webber": 3,
+        "Gall_midge": 1
+       }
+      },
+      "healthy": {
+       "n": 263,
+       "right": 32,
+       "unsure": 223,
+       "wrong": {
+        "Anthracnose": 1,
+        "Leaf_blight": 7
+       }
+      }
+     }
+    },
+    "digigreen_mango": {
+     "taught_on": [
+      "mango_2025"
+     ],
+     "limit": 0.78,
+     "n": 42,
+     "healthy": 14,
+     "diseased": 28,
+     "committed": 0,
+     "right": 0,
+     "wilson_low": 0.0,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 0,
+     "one_vote_per_burst": {
+      "bursts": 0,
+      "wilson_low": 0.0
+     },
+     "by_label": {
+      "Anthracnose": {
+       "n": 16,
+       "right": 0,
+       "unsure": 16,
+       "wrong": {}
+      },
+      "Powdery_mildew": {
+       "n": 12,
+       "right": 0,
+       "unsure": 12,
+       "wrong": {}
+      },
+      "healthy": {
+       "n": 14,
+       "right": 0,
+       "unsure": 14,
+       "wrong": {}
+      }
+     }
+    }
+   }
+  },
+  "Okra": {
+   "passes": {
+    "held_out": true,
+    "unseen": false
+   },
+   "held_out": {
+    "limit": 0.73,
+    "n": 663,
+    "healthy": 174,
+    "diseased": 489,
+    "committed": 598,
+    "right": 576,
+    "wilson_low": 0.9449265092972879,
+    "passes_bar": true,
+    "false_alarm": 0,
+    "missed_disease": 11,
+    "wrong_disease": 11,
+    "one_vote_per_burst": {
+     "bursts": 35,
+     "wilson_low": 0.8389382436095253
+    },
+    "by_label": {
+     "Downy_mildew": {
+      "n": 60,
+      "right": 56,
+      "unsure": 4,
+      "wrong": {}
+     },
+     "Insect_damage": {
+      "n": 120,
+      "right": 83,
+      "unsure": 24,
+      "wrong": {
+       "healthy": 8,
+       "Leaf_curl": 2,
+       "Leaf_spot": 3
+      }
+     },
+     "Leaf_curl": {
+      "n": 66,
+      "right": 65,
+      "unsure": 1,
+      "wrong": {}
+     },
+     "Leaf_spot": {
+      "n": 163,
+      "right": 136,
+      "unsure": 19,
+      "wrong": {
+       "Insect_damage": 4,
+       "healthy": 2,
+       "Leaf_curl": 2
+      }
+     },
+     "Yellow_vein_mosaic": {
+      "n": 80,
+      "right": 77,
+      "unsure": 2,
+      "wrong": {
+       "healthy": 1
+      }
+     },
+     "healthy": {
+      "n": 174,
+      "right": 159,
+      "unsure": 15,
+      "wrong": {}
+     }
+    }
+   },
+   "unseen": {
+    "okra_bd": {
+     "taught_on": [
+      "okra_tn"
+     ],
+     "limit": 0.92,
+     "n": 4010,
+     "healthy": 1065,
+     "diseased": 2945,
+     "committed": 478,
+     "right": 64,
+     "wilson_low": 0.10626384323063691,
+     "passes_bar": false,
+     "false_alarm": 125,
+     "missed_disease": 14,
+     "wrong_disease": 275,
+     "one_vote_per_burst": {
+      "bursts": 161,
+      "wilson_low": 0.09183023106518577
+     },
+     "by_label": {
+      "Insect_damage": {
+       "n": 745,
+       "right": 0,
+       "unsure": 577,
+       "wrong": {
+        "Leaf_spot": 120,
+        "Downy_mildew": 26,
+        "healthy": 11,
+        "Leaf_curl": 11
+       }
+      },
+      "Leaf_curl": {
+       "n": 535,
+       "right": 1,
+       "unsure": 514,
+       "wrong": {
+        "Leaf_spot": 20
+       }
+      },
+      "Leaf_spot": {
+       "n": 480,
+       "right": 22,
+       "unsure": 413,
+       "wrong": {
+        "Downy_mildew": 40,
+        "healthy": 2,
+        "Leaf_curl": 3
+       }
+      },
+      "Yellow_vein_mosaic": {
+       "n": 1185,
+       "right": 0,
+       "unsure": 1129,
+       "wrong": {
+        "Leaf_spot": 43,
+        "Leaf_curl": 12,
+        "healthy": 1
+       }
+      },
+      "healthy": {
+       "n": 1065,
+       "right": 41,
+       "unsure": 899,
+       "wrong": {
+        "Leaf_spot": 121,
+        "Leaf_curl": 3,
+        "Downy_mildew": 1
+       }
+      }
+     }
+    },
+    "okra_tn": {
+     "taught_on": [
+      "okra_bd"
+     ],
+     "limit": 0.6,
+     "n": 1495,
+     "healthy": 313,
+     "diseased": 1182,
+     "committed": 933,
+     "right": 194,
+     "wilson_low": 0.18311397834094567,
+     "passes_bar": false,
+     "false_alarm": 25,
+     "missed_disease": 221,
+     "wrong_disease": 493,
+     "one_vote_per_burst": {
+      "bursts": 78,
+      "wilson_low": 0.1319780276291412
+     },
+     "by_label": {
+      "Downy_mildew": {
+       "n": 214,
+       "right": 0,
+       "unsure": 59,
+       "wrong": {
+        "Insect_damage": 75,
+        "Leaf_spot": 80
+       }
+      },
+      "Leaf_curl": {
+       "n": 213,
+       "right": 0,
+       "unsure": 97,
+       "wrong": {
+        "Insect_damage": 52,
+        "Leaf_spot": 36,
+        "healthy": 20,
+        "Yellow_vein_mosaic": 8
+       }
+      },
+      "Leaf_spot": {
+       "n": 755,
+       "right": 20,
+       "unsure": 292,
+       "wrong": {
+        "Insect_damage": 238,
+        "healthy": 201,
+        "Leaf_curl": 4
+       }
+      },
+      "healthy": {
+       "n": 313,
+       "right": 174,
+       "unsure": 114,
+       "wrong": {
+        "Insect_damage": 25
+       }
+      }
+     }
+    },
+    "okra_yvm": {
+     "taught_on": [
+      "okra_bd",
+      "okra_tn"
+     ],
+     "limit": 0.73,
+     "n": 1949,
+     "healthy": 877,
+     "diseased": 1072,
+     "committed": 1289,
+     "right": 1059,
+     "wilson_low": 0.7997187694454029,
+     "passes_bar": true,
+     "false_alarm": 103,
+     "missed_disease": 10,
+     "wrong_disease": 117,
+     "one_vote_per_burst": {
+      "bursts": 16,
+      "wilson_low": 0.5662971655285322
+     },
+     "by_label": {
+      "Yellow_vein_mosaic": {
+       "n": 1072,
+       "right": 641,
+       "unsure": 304,
+       "wrong": {
+        "Leaf_spot": 83,
+        "Insect_damage": 14,
+        "Leaf_curl": 16,
+        "healthy": 10,
+        "Downy_mildew": 4
+       }
+      },
+      "healthy": {
+       "n": 877,
+       "right": 418,
+       "unsure": 356,
+       "wrong": {
+        "Leaf_curl": 28,
+        "Leaf_spot": 73,
+        "Insect_damage": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "Onion": {
+   "passes": {
+    "held_out": true,
+    "unseen": false
+   },
+   "held_out": {
+    "limit": 0.87,
+    "n": 129,
+    "healthy": 69,
+    "diseased": 60,
+    "committed": 83,
+    "right": 81,
+    "wilson_low": 0.9163352895899236,
+    "passes_bar": true,
+    "false_alarm": 0,
+    "missed_disease": 2,
+    "wrong_disease": 0,
+    "one_vote_per_burst": {
+     "bursts": 16,
+     "wilson_low": 0.7705174726078634
+    },
+    "by_label": {
+     "Iris_yellow_spot": {
+      "n": 50,
+      "right": 23,
+      "unsure": 25,
+      "wrong": {
+       "healthy": 2
+      }
+     },
+     "Purple_blotch": {
+      "n": 3,
+      "right": 0,
+      "unsure": 3,
+      "wrong": {}
+     },
+     "Stemphylium_blight": {
+      "n": 7,
+      "right": 2,
+      "unsure": 5,
+      "wrong": {}
+     },
+     "healthy": {
+      "n": 69,
+      "right": 56,
+      "unsure": 13,
+      "wrong": {}
+     }
+    }
+   },
+   "unseen": {
+    "onion_kaggle": {
+     "taught_on": [
+      "onion_cold"
+     ],
+     "limit": 0.87,
+     "n": 1429,
+     "healthy": 0,
+     "diseased": 1429,
+     "committed": 411,
+     "right": 1,
+     "wilson_low": 0.00042961827422093686,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 86,
+     "wrong_disease": 324,
+     "one_vote_per_burst": {
+      "bursts": 411,
+      "wilson_low": 0.00042961827422093686
+     },
+     "by_label": {
+      "Fusarium": {
+       "n": 728,
+       "right": 0,
+       "unsure": 500,
+       "wrong": {
+        "Stemphylium_blight": 173,
+        "healthy": 52,
+        "Iris_yellow_spot": 3
+       }
+      },
+      "Purple_blotch": {
+       "n": 501,
+       "right": 1,
+       "unsure": 364,
+       "wrong": {
+        "Stemphylium_blight": 88,
+        "healthy": 28,
+        "Iris_yellow_spot": 20
+       }
+      },
+      "Virus": {
+       "n": 200,
+       "right": 0,
+       "unsure": 154,
+       "wrong": {
+        "Iris_yellow_spot": 40,
+        "healthy": 6
+       }
+      }
+     }
+    },
+    "digigreen_onion": {
+     "taught_on": [
+      "onion_cold"
+     ],
+     "limit": 0.87,
+     "n": 22,
+     "healthy": 12,
+     "diseased": 10,
+     "committed": 2,
+     "right": 1,
+     "wilson_low": 0.09452865480086611,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 1,
+     "one_vote_per_burst": {
+      "bursts": 2,
+      "wilson_low": 0.09452865480086611
+     },
+     "by_label": {
+      "Downy_mildew": {
+       "n": 2,
+       "right": 0,
+       "unsure": 2,
+       "wrong": {}
+      },
+      "Purple_blotch": {
+       "n": 1,
+       "right": 0,
+       "unsure": 1,
+       "wrong": {}
+      },
+      "Thrips": {
+       "n": 7,
+       "right": 0,
+       "unsure": 6,
+       "wrong": {
+        "Stemphylium_blight": 1
+       }
+      },
+      "healthy": {
+       "n": 12,
+       "right": 1,
+       "unsure": 11,
+       "wrong": {}
+      }
+     }
+    }
+   }
+  },
+  "Potato": {
+   "passes": {
+    "held_out": true,
+    "unseen": false
+   },
+   "held_out": {
+    "limit": 0.96,
+    "n": 563,
+    "healthy": 100,
+    "diseased": 463,
+    "committed": 129,
+    "right": 125,
+    "wilson_low": 0.9229820910947879,
+    "passes_bar": true,
+    "false_alarm": 0,
+    "missed_disease": 1,
+    "wrong_disease": 3,
+    "one_vote_per_burst": {
+     "bursts": 53,
+     "wilson_low": 0.8214127773651575
+    },
+    "by_label": {
+     "Bacterial_disease": {
+      "n": 11,
+      "right": 3,
+      "unsure": 8,
+      "wrong": {}
+     },
+     "Fungal_leaf_spot": {
+      "n": 101,
+      "right": 15,
+      "unsure": 84,
+      "wrong": {
+       "Late_blight": 2
+      }
+     },
+     "Late_blight": {
+      "n": 143,
+      "right": 50,
+      "unsure": 92,
+      "wrong": {
+       "Fungal_leaf_spot": 1
+      }
+     },
+     "Nematode": {
+      "n": 9,
+      "right": 3,
+      "unsure": 6,
+      "wrong": {}
+     },
+     "Pest_damage": {
+      "n": 72,
+      "right": 6,
+      "unsure": 66,
+      "wrong": {}
+     },
+     "Virus": {
+      "n": 127,
+      "right": 23,
+      "unsure": 103,
+      "wrong": {
+       "healthy": 1
+      }
+     },
+     "healthy": {
+      "n": 100,
+      "right": 25,
+      "unsure": 75,
+      "wrong": {}
+     }
+    }
+   },
+   "unseen": {
+    "potato_java": {
+     "taught_on": [
+      "potato_cip",
+      "potato_peru",
+      "plantdoc"
+     ],
+     "limit": 0.8,
+     "n": 3076,
+     "healthy": 201,
+     "diseased": 2875,
+     "committed": 1065,
+     "right": 607,
+     "wilson_low": 0.540019676620959,
+     "passes_bar": false,
+     "false_alarm": 1,
+     "missed_disease": 220,
+     "wrong_disease": 237,
+     "one_vote_per_burst": {
+      "bursts": 364,
+      "wilson_low": 0.41303284942371965
+     },
+     "by_label": {
+      "Bacterial_disease": {
+       "n": 569,
+       "right": 0,
+       "unsure": 522,
+       "wrong": {
+        "Late_blight": 31,
+        "Virus": 11,
+        "healthy": 4,
+        "Fungal_leaf_spot": 1
+       }
+      },
+      "Fungal_leaf_spot": {
+       "n": 748,
+       "right": 122,
+       "unsure": 500,
+       "wrong": {
+        "Late_blight": 84,
+        "healthy": 38,
+        "Virus": 4
+       }
+      },
+      "Late_blight": {
+       "n": 347,
+       "right": 213,
+       "unsure": 130,
+       "wrong": {
+        "healthy": 1,
+        "Fungal_leaf_spot": 3
+       }
+      },
+      "Nematode": {
+       "n": 68,
+       "right": 0,
+       "unsure": 51,
+       "wrong": {
+        "healthy": 1,
+        "Late_blight": 11,
+        "Virus": 5
+       }
+      },
+      "Pest_damage": {
+       "n": 611,
+       "right": 0,
+       "unsure": 422,
+       "wrong": {
+        "healthy": 104,
+        "Late_blight": 28,
+        "Virus": 7,
+        "Fungal_leaf_spot": 50
+       }
+      },
+      "Virus": {
+       "n": 532,
+       "right": 109,
+       "unsure": 349,
+       "wrong": {
+        "healthy": 72,
+        "Fungal_leaf_spot": 2
+       }
+      },
+      "healthy": {
+       "n": 201,
+       "right": 163,
+       "unsure": 37,
+       "wrong": {
+        "Virus": 1
+       }
+      }
+     }
+    },
+    "potato_cip": {
+     "taught_on": [
+      "potato_java",
+      "potato_peru",
+      "plantdoc"
+     ],
+     "limit": 0.92,
+     "n": 560,
+     "healthy": 47,
+     "diseased": 513,
+     "committed": 121,
+     "right": 107,
+     "wilson_low": 0.8151285407808101,
+     "passes_bar": true,
+     "false_alarm": 0,
+     "missed_disease": 7,
+     "wrong_disease": 7,
+     "one_vote_per_burst": {
+      "bursts": 30,
+      "wilson_low": 0.7047261393203474
+     },
+     "by_label": {
+      "Fungal_leaf_spot": {
+       "n": 71,
+       "right": 7,
+       "unsure": 63,
+       "wrong": {
+        "Pest_damage": 1
+       }
+      },
+      "Late_blight": {
+       "n": 322,
+       "right": 73,
+       "unsure": 238,
+       "wrong": {
+        "Fungal_leaf_spot": 5,
+        "healthy": 5,
+        "Pest_damage": 1
+       }
+      },
+      "Virus": {
+       "n": 120,
+       "right": 5,
+       "unsure": 113,
+       "wrong": {
+        "healthy": 2
+       }
+      },
+      "healthy": {
+       "n": 47,
+       "right": 22,
+       "unsure": 25,
+       "wrong": {}
+      }
+     }
+    },
+    "potato_peru": {
+     "taught_on": [
+      "potato_java",
+      "potato_cip",
+      "plantdoc"
+     ],
+     "limit": 0.98,
+     "n": 484,
+     "healthy": 216,
+     "diseased": 268,
+     "committed": 25,
+     "right": 25,
+     "wilson_low": 0.8668035060468212,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 0,
+     "one_vote_per_burst": {
+      "bursts": 12,
+      "wilson_low": 0.7574992425007574
+     },
+     "by_label": {
+      "Late_blight": {
+       "n": 268,
+       "right": 20,
+       "unsure": 248,
+       "wrong": {}
+      },
+      "healthy": {
+       "n": 216,
+       "right": 5,
+       "unsure": 211,
+       "wrong": {}
+      }
+     }
+    },
+    "plantdoc": {
+     "taught_on": [
+      "potato_java",
+      "potato_cip",
+      "potato_peru"
+     ],
+     "limit": 0.87,
+     "n": 221,
+     "healthy": 0,
+     "diseased": 221,
+     "committed": 114,
+     "right": 77,
+     "wilson_low": 0.5849888567964521,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 37,
+     "one_vote_per_burst": {
+      "bursts": 75,
+      "wilson_low": 0.5551044285411441
+     },
+     "by_label": {
+      "Fungal_leaf_spot": {
+       "n": 116,
+       "right": 16,
+       "unsure": 65,
+       "wrong": {
+        "Late_blight": 35
+       }
+      },
+      "Late_blight": {
+       "n": 105,
+       "right": 61,
+       "unsure": 42,
+       "wrong": {
+        "Fungal_leaf_spot": 1,
+        "Nematode": 1
+       }
+      }
+     }
+    },
+    "digigreen_potato": {
+     "taught_on": [
+      "potato_java",
+      "potato_cip",
+      "potato_peru",
+      "plantdoc"
+     ],
+     "limit": 0.96,
+     "n": 79,
+     "healthy": 27,
+     "diseased": 52,
+     "committed": 2,
+     "right": 2,
+     "wilson_low": 0.3423719528896193,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 0,
+     "one_vote_per_burst": {
+      "bursts": 2,
+      "wilson_low": 0.3423719528896193
+     },
+     "by_label": {
+      "Bacterial_disease": {
+       "n": 7,
+       "right": 1,
+       "unsure": 6,
+       "wrong": {}
+      },
+      "Fungal_leaf_spot": {
+       "n": 11,
+       "right": 0,
+       "unsure": 11,
+       "wrong": {}
+      },
+      "Late_blight": {
+       "n": 8,
+       "right": 1,
+       "unsure": 7,
+       "wrong": {}
+      },
+      "Pest_damage": {
+       "n": 26,
+       "right": 0,
+       "unsure": 26,
+       "wrong": {}
+      },
+      "healthy": {
+       "n": 27,
+       "right": 0,
+       "unsure": 27,
+       "wrong": {}
+      }
+     }
+    }
+   }
+  },
+  "Tea": {
+   "passes": {
+    "held_out": true,
+    "unseen": true
+   },
+   "held_out": {
+    "limit": 0.62,
+    "n": 672,
+    "healthy": 120,
+    "diseased": 552,
+    "committed": 617,
+    "right": 592,
+    "wilson_low": 0.9408697940836224,
+    "passes_bar": true,
+    "false_alarm": 4,
+    "missed_disease": 6,
+    "wrong_disease": 15,
+    "one_vote_per_burst": {
+     "bursts": 37,
+     "wilson_low": 0.8105150598337454
+    },
+    "by_label": {
+     "Blight": {
+      "n": 60,
+      "right": 53,
+      "unsure": 5,
+      "wrong": {
+       "Red_rust": 2
+      }
+     },
+     "Helopeltis": {
+      "n": 302,
+      "right": 275,
+      "unsure": 21,
+      "wrong": {
+       "Red_rust": 2,
+       "Blight": 1,
+       "healthy": 3
+      }
+     },
+     "Red_rust": {
+      "n": 172,
+      "right": 151,
+      "unsure": 11,
+      "wrong": {
+       "Blight": 7,
+       "healthy": 3
+      }
+     },
+     "Red_spider": {
+      "n": 18,
+      "right": 3,
+      "unsure": 12,
+      "wrong": {
+       "Helopeltis": 3
+      }
+     },
+     "healthy": {
+      "n": 120,
+      "right": 110,
+      "unsure": 6,
+      "wrong": {
+       "Red_rust": 4
+      }
+     }
+    }
+   },
+   "unseen": {
+    "tea_field": {
+     "taught_on": [
+      "tea_china",
+      "tea_lab"
+     ],
+     "limit": 0.62,
+     "n": 2500,
+     "healthy": 650,
+     "diseased": 1850,
+     "committed": 1235,
+     "right": 993,
+     "wilson_low": 0.780982014089763,
+     "passes_bar": true,
+     "false_alarm": 101,
+     "missed_disease": 26,
+     "wrong_disease": 115,
+     "one_vote_per_burst": {
+      "bursts": 119,
+      "wilson_low": 0.678650921184319
+     },
+     "by_label": {
+      "Blight": {
+       "n": 555,
+       "right": 163,
+       "unsure": 310,
+       "wrong": {
+        "Red_spider": 31,
+        "Red_rust": 47,
+        "Helopeltis": 3,
+        "healthy": 1
+       }
+      },
+      "Helopeltis": {
+       "n": 675,
+       "right": 422,
+       "unsure": 207,
+       "wrong": {
+        "healthy": 21,
+        "Red_spider": 8,
+        "Red_rust": 12,
+        "Blight": 3,
+        "White_spot": 2
+       }
+      },
+      "Red_rust": {
+       "n": 620,
+       "right": 269,
+       "unsure": 338,
+       "wrong": {
+        "Blight": 3,
+        "Red_spider": 5,
+        "healthy": 4,
+        "Helopeltis": 1
+       }
+      },
+      "healthy": {
+       "n": 650,
+       "right": 139,
+       "unsure": 410,
+       "wrong": {
+        "Red_rust": 11,
+        "Helopeltis": 27,
+        "Red_spider": 59,
+        "White_spot": 4
+       }
+      }
+     }
+    },
+    "tea_china": {
+     "taught_on": [
+      "tea_field",
+      "tea_lab"
+     ],
+     "limit": 0.72,
+     "n": 2713,
+     "healthy": 136,
+     "diseased": 2577,
+     "committed": 1705,
+     "right": 1495,
+     "wilson_low": 0.8603811215817858,
+     "passes_bar": true,
+     "false_alarm": 17,
+     "missed_disease": 108,
+     "wrong_disease": 85,
+     "one_vote_per_burst": {
+      "bursts": 161,
+      "wilson_low": 0.6753519091245145
+     },
+     "by_label": {
+      "Black_rot": {
+       "n": 30,
+       "right": 0,
+       "unsure": 9,
+       "wrong": {
+        "Helopeltis": 2,
+        "Blight": 19
+       }
+      },
+      "Blight": {
+       "n": 2,
+       "right": 2,
+       "unsure": 0,
+       "wrong": {}
+      },
+      "Helopeltis": {
+       "n": 1593,
+       "right": 1129,
+       "unsure": 439,
+       "wrong": {
+        "healthy": 25
+       }
+      },
+      "Red_rust": {
+       "n": 661,
+       "right": 289,
+       "unsure": 334,
+       "wrong": {
+        "healthy": 13,
+        "Helopeltis": 15,
+        "Blight": 10
+       }
+      },
+      "Red_spider": {
+       "n": 195,
+       "right": 0,
+       "unsure": 118,
+       "wrong": {
+        "Blight": 20,
+        "healthy": 49,
+        "Helopeltis": 8
+       }
+      },
+      "White_spot": {
+       "n": 96,
+       "right": 0,
+       "unsure": 64,
+       "wrong": {
+        "Red_rust": 10,
+        "healthy": 21,
+        "Blight": 1
+       }
+      },
+      "healthy": {
+       "n": 136,
+       "right": 75,
+       "unsure": 44,
+       "wrong": {
+        "Helopeltis": 17
+       }
+      }
+     }
+    }
+   },
+   "sick_leaves_of_no_named_disease": {
+    "set": "tea_nilgiris",
+    "n": 303,
+    "said": {
+     "Helopeltis": 39,
+     "unsure": 145,
+     "healthy": 18,
+     "Blight": 59,
+     "Red_rust": 40,
+     "Red_spider": 2
+    }
+   }
+  },
+  "Tomato": {
+   "passes": {
+    "held_out": true,
+    "unseen": false
+   },
+   "held_out": {
+    "limit": 0.89,
+    "n": 789,
+    "healthy": 52,
+    "diseased": 737,
+    "committed": 424,
+    "right": 406,
+    "wilson_low": 0.9338970682686788,
+    "passes_bar": true,
+    "false_alarm": 4,
+    "missed_disease": 1,
+    "wrong_disease": 13,
+    "one_vote_per_burst": {
+     "bursts": 49,
+     "wilson_low": 0.6846536447733368
+    },
+    "by_label": {
+     "Bacterial_spot": {
+      "n": 42,
+      "right": 31,
+      "unsure": 11,
+      "wrong": {}
+     },
+     "Early_blight": {
+      "n": 124,
+      "right": 78,
+      "unsure": 44,
+      "wrong": {
+       "Spider_mites": 1,
+       "Septoria_leaf_spot": 1
+      }
+     },
+     "Late_blight": {
+      "n": 155,
+      "right": 36,
+      "unsure": 113,
+      "wrong": {
+       "Early_blight": 6
+      }
+     },
+     "Leaf_curl_virus": {
+      "n": 126,
+      "right": 83,
+      "unsure": 42,
+      "wrong": {
+       "Mosaic_virus": 1
+      }
+     },
+     "Leaf_miner": {
+      "n": 60,
+      "right": 44,
+      "unsure": 16,
+      "wrong": {}
+     },
+     "Leaf_mold": {
+      "n": 102,
+      "right": 54,
+      "unsure": 45,
+      "wrong": {
+       "healthy": 1,
+       "Leaf_curl_virus": 1,
+       "Late_blight": 1
+      }
+     },
+     "Mosaic_virus": {
+      "n": 50,
+      "right": 13,
+      "unsure": 36,
+      "wrong": {
+       "Early_blight": 1
+      }
+     },
+     "Septoria_leaf_spot": {
+      "n": 76,
+      "right": 46,
+      "unsure": 29,
+      "wrong": {
+       "Bacterial_spot": 1
+      }
+     },
+     "Wilt": {
+      "n": 2,
+      "right": 0,
+      "unsure": 2,
+      "wrong": {}
+     },
+     "healthy": {
+      "n": 52,
+      "right": 21,
+      "unsure": 27,
+      "wrong": {
+       "Mosaic_virus": 3,
+       "Leaf_curl_virus": 1
+      }
+     }
+    }
+   },
+   "unseen": {
+    "tomato_plantcity": {
+     "taught_on": [
+      "plantdoc",
+      "tomato_slif"
+     ],
+     "limit": 0.97,
+     "n": 3280,
+     "healthy": 400,
+     "diseased": 2880,
+     "committed": 39,
+     "right": 7,
+     "wilson_low": 0.08977151811469994,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 32,
+     "one_vote_per_burst": {
+      "bursts": 13,
+      "wilson_low": 0.23205754301488138
+     },
+     "by_label": {
+      "Bacterial_spot": {
+       "n": 400,
+       "right": 0,
+       "unsure": 397,
+       "wrong": {
+        "Early_blight": 3
+       }
+      },
+      "Early_blight": {
+       "n": 400,
+       "right": 0,
+       "unsure": 398,
+       "wrong": {
+        "Late_blight": 2
+       }
+      },
+      "Late_blight": {
+       "n": 294,
+       "right": 5,
+       "unsure": 289,
+       "wrong": {}
+      },
+      "Leaf_curl_virus": {
+       "n": 413,
+       "right": 0,
+       "unsure": 413,
+       "wrong": {}
+      },
+      "Leaf_miner": {
+       "n": 400,
+       "right": 0,
+       "unsure": 400,
+       "wrong": {}
+      },
+      "Leaf_mold": {
+       "n": 400,
+       "right": 0,
+       "unsure": 400,
+       "wrong": {}
+      },
+      "Septoria_leaf_spot": {
+       "n": 341,
+       "right": 0,
+       "unsure": 341,
+       "wrong": {}
+      },
+      "Spider_mites": {
+       "n": 127,
+       "right": 0,
+       "unsure": 127,
+       "wrong": {}
+      },
+      "Wilt": {
+       "n": 105,
+       "right": 0,
+       "unsure": 78,
+       "wrong": {
+        "Late_blight": 27
+       }
+      },
+      "healthy": {
+       "n": 400,
+       "right": 2,
+       "unsure": 398,
+       "wrong": {}
+      }
+     }
+    },
+    "plantdoc": {
+     "taught_on": [
+      "tomato_plantcity",
+      "tomato_slif"
+     ],
+     "limit": 0.86,
+     "n": 744,
+     "healthy": 63,
+     "diseased": 681,
+     "committed": 235,
+     "right": 92,
+     "wilson_low": 0.3313094369274726,
+     "passes_bar": false,
+     "false_alarm": 7,
+     "missed_disease": 2,
+     "wrong_disease": 134,
+     "one_vote_per_burst": {
+      "bursts": 159,
+      "wilson_low": 0.33726104140110436
+     },
+     "by_label": {
+      "Bacterial_spot": {
+       "n": 110,
+       "right": 19,
+       "unsure": 81,
+       "wrong": {
+        "Late_blight": 2,
+        "Early_blight": 4,
+        "Wilt": 1,
+        "Septoria_leaf_spot": 2,
+        "Mosaic_virus": 1
+       }
+      },
+      "Early_blight": {
+       "n": 87,
+       "right": 16,
+       "unsure": 62,
+       "wrong": {
+        "Bacterial_spot": 3,
+        "Septoria_leaf_spot": 4,
+        "Spider_mites": 2
+       }
+      },
+      "Late_blight": {
+       "n": 110,
+       "right": 12,
+       "unsure": 84,
+       "wrong": {
+        "Wilt": 3,
+        "Early_blight": 8,
+        "Spider_mites": 3
+       }
+      },
+      "Leaf_curl_virus": {
+       "n": 76,
+       "right": 0,
+       "unsure": 21,
+       "wrong": {
+        "Mosaic_virus": 55
+       }
+      },
+      "Leaf_mold": {
+       "n": 91,
+       "right": 6,
+       "unsure": 67,
+       "wrong": {
+        "Spider_mites": 4,
+        "healthy": 2,
+        "Late_blight": 2,
+        "Bacterial_spot": 2,
+        "Mosaic_virus": 3,
+        "Early_blight": 4,
+        "Powdery_mildew": 1
+       }
+      },
+      "Mosaic_virus": {
+       "n": 54,
+       "right": 11,
+       "unsure": 42,
+       "wrong": {
+        "Spider_mites": 1
+       }
+      },
+      "Septoria_leaf_spot": {
+       "n": 151,
+       "right": 11,
+       "unsure": 111,
+       "wrong": {
+        "Bacterial_spot": 24,
+        "Leaf_mold": 1,
+        "Mosaic_virus": 1,
+        "Spider_mites": 1,
+        "Early_blight": 2
+       }
+      },
+      "Spider_mites": {
+       "n": 2,
+       "right": 0,
+       "unsure": 2,
+       "wrong": {}
+      },
+      "healthy": {
+       "n": 63,
+       "right": 17,
+       "unsure": 39,
+       "wrong": {
+        "Mosaic_virus": 6,
+        "Septoria_leaf_spot": 1
+       }
+      }
+     }
+    },
+    "tomato_slif": {
+     "taught_on": [
+      "tomato_plantcity",
+      "plantdoc"
+     ],
+     "limit": 0.79,
+     "n": 890,
+     "healthy": 44,
+     "diseased": 846,
+     "committed": 263,
+     "right": 82,
+     "wilson_low": 0.25885052344934323,
+     "passes_bar": false,
+     "false_alarm": 0,
+     "missed_disease": 0,
+     "wrong_disease": 181,
+     "one_vote_per_burst": {
+      "bursts": 51,
+      "wilson_low": 0.17410206731359776
+     },
+     "by_label": {
+      "Bacterial_spot": {
+       "n": 21,
+       "right": 8,
+       "unsure": 12,
+       "wrong": {
+        "Early_blight": 1
+       }
+      },
+      "Early_blight": {
+       "n": 513,
+       "right": 36,
+       "unsure": 382,
+       "wrong": {
+        "Late_blight": 12,
+        "Bacterial_spot": 15,
+        "Leaf_curl_virus": 43,
+        "Septoria_leaf_spot": 9,
+        "Spider_mites": 10,
+        "Mosaic_virus": 2,
+        "Leaf_mold": 3,
+        "Wilt": 1
+       }
+      },
+      "Late_blight": {
+       "n": 34,
+       "right": 0,
+       "unsure": 22,
+       "wrong": {
+        "Mosaic_virus": 4,
+        "Leaf_curl_virus": 5,
+        "Wilt": 3
+       }
+      },
+      "Mosaic_virus": {
+       "n": 198,
+       "right": 17,
+       "unsure": 133,
+       "wrong": {
+        "Leaf_curl_virus": 41,
+        "Bacterial_spot": 1,
+        "Septoria_leaf_spot": 1,
+        "Spider_mites": 4,
+        "Leaf_mold": 1
+       }
+      },
+      "Powdery_mildew": {
+       "n": 23,
+       "right": 0,
+       "unsure": 10,
+       "wrong": {
+        "Leaf_mold": 7,
+        "Spider_mites": 6
+       }
+      },
+      "Septoria_leaf_spot": {
+       "n": 12,
+       "right": 5,
+       "unsure": 7,
+       "wrong": {}
+      },
+      "Wilt": {
+       "n": 45,
+       "right": 0,
+       "unsure": 33,
+       "wrong": {
+        "Mosaic_virus": 7,
+        "Leaf_curl_virus": 5
+       }
+      },
+      "healthy": {
+       "n": 44,
+       "right": 16,
+       "unsure": 28,
+       "wrong": {}
+      }
+     }
+    },
+    "digigreen_tomato": {
+     "taught_on": [
+      "tomato_plantcity",
+      "plantdoc",
+      "tomato_slif"
+     ],
+     "limit": 0.89,
+     "n": 33,
+     "healthy": 11,
+     "diseased": 22,
+     "committed": 7,
+     "right": 3,
+     "wilson_low": 0.1582169222626268,
+     "passes_bar": false,
+     "false_alarm": 3,
+     "missed_disease": 0,
+     "wrong_disease": 1,
+     "one_vote_per_burst": {
+      "bursts": 7,
+      "wilson_low": 0.1582169222626268
+     },
+     "by_label": {
+      "Early_blight": {
+       "n": 2,
+       "right": 0,
+       "unsure": 2,
+       "wrong": {}
+      },
+      "Late_blight": {
+       "n": 2,
+       "right": 0,
+       "unsure": 2,
+       "wrong": {}
+      },
+      "Leaf_curl_virus": {
+       "n": 13,
+       "right": 3,
+       "unsure": 9,
+       "wrong": {
+        "Mosaic_virus": 1
+       }
+      },
+      "Leaf_miner": {
+       "n": 5,
+       "right": 0,
+       "unsure": 5,
+       "wrong": {}
+      },
+      "healthy": {
+       "n": 11,
+       "right": 0,
+       "unsure": 8,
+       "wrong": {
+        "Wilt": 1,
+        "Mosaic_virus": 2
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

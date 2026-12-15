@@ -166,6 +166,80 @@ measured), two versions in the capture rows, and a no-season photo that looks li
 a handful of photos (cotton: 2 vs 6 misses and false alarms). Verdict: keep it, because the alternative is switching
 off chilli disease names, the crop the pilot is for. Drop v1 the day a retrained model passes chilli on its own.
 
+### Round 5: new field photos, and no new crop (Dec 2026)
+
+Ten crops fail the bar. 19 new photo sets were downloaded for seven of them (DATA.md, round 5). For each crop a small
+last layer was trained on v4's features and scored with the rules above (`unseen_eval.py`,
+`results/unseen_round5.json`).
+
+**One extra test, stricter than the bar.** Round 4's caveat said that test photos from the training collection are
+"necessary, not enough". This round shows how far from enough. So each crop also had to pass on a whole collection it
+never trained on. The extra test can keep a crop off the list, never put one on.
+
+| Crop | Same collections: right of named (Wilson low) | Collections it never saw | Names on? |
+|---|---|---|---|
+| Tomato | 406 of 424 (0.934) | 7 of 39; 92 of 235 (0.331); 82 of 263 (0.259) | No |
+| Potato | 125 of 129 (0.923) | Java 607 of 1,065 (0.540); CIP 107 of 121 (0.815); Peru 25 of 25, too few; PlantDoc 77 of 114 (0.585) | No |
+| Maize | 223 of 231 (0.933) | MahindiNet 115 of 219 (0.459; armyworm not taught in that run); Indian farmers' photos 20 of 30 | No |
+| Okra | 576 of 598 (0.945) | Tamil Nadu 194 of 933 (0.183); Bangladesh 64 of 478 (0.106); yellow vein set 1,059 of 1,289 (0.800) | No |
+| Onion | 81 of 83 (0.916) | 1 of 411 (two of its three diseases not taught) | No |
+| Mango | no openly licensed field set | taught on lab photos: 35 of 60 (0.457) | No |
+| Tea | 592 of 617 (0.941) | Bangladesh 993 of 1,235 (0.781); China 1,495 of 1,705 (0.860) | **No, held back (below)** |
+| Red gram, chickpea, green gram | no usable photos | | No |
+
+A disease the layer was never taught counts as wrong if it's named, because a farmer's field has those too. Six of seven
+pass on their own photos, and five of those six fall apart on somebody else's. A farmer is always somebody else.
+
+**Why tea stays off although it passes.** It's the only crop that passed both tests, so this is a decision and not a
+rule. Reasons:
+
+- Both unseen sets are bursts: many shots of one bush. Counted once per burst, the lower bound drops to 0.679 and
+  0.675, under 0.75.
+- On 303 sick leaves from the Nilgiris, the only Indian tea photos here, it names something on 140 and calls 18 healthy.
+  The set doesn't say what the disease is, so none of those names can be checked.
+- Blister blight isn't in any of these sets, so it would be named as something else. Red spider is mostly missed.
+- "Healthy" was given a disease name on 101 of 650 healthy leaves in the Bangladesh set.
+
+The best case for switching it on: the written bar is met, twice, on other people's photos, and no crop on today's
+list has been tested that way. That's true, and it's why this is the first crop to re-test. Fifty named photos from one Indian tea garden
+would decide it.
+
+### Round 5 also checked the crops that already name diseases
+
+`shipped_eval.py` runs the server's own code on photos no model version trained on (`results/shipped_round5.json`).
+
+**434 farmers' photos, each with an expert's diagnosis** (DigiGreen, mostly India, season crop set). The app said
+"unsure" on 397. It named a disease on 23: **2 right, 11 wrong, and 10 on healthy plants** (of 109 healthy). It called 5
+sick plants healthy.
+
+| Crop | Photos | Disease named | Right |
+|---|---|---|---|
+| Brinjal | 80 | 8 | 0 |
+| Banana | 20 | 6 | 1 |
+| Cabbage or cauliflower | 33 | 5 | 0 |
+| Wheat | 38 | 2 | 1 |
+| Papaya, rice | 43, 34 | 1 each, both on healthy plants | 0 |
+| Chilli, groundnut, bean, cotton, cucumber | 120, 27, 31, 4, 4 | 0 | |
+
+These are mostly whole plants, which is nearer to what a rover sees than the close-ups the model learned from. 23 is too
+few to judge any crop. It's still a warning about brinjal, banana and cabbage or cauliflower, where round 4's 96 to 98%
+came from the training collections. `DISEASE_NAMING_CROPS` can drop them until rover photos say otherwise. Nothing was
+changed here.
+
+**Sick leaves called healthy.** "Healthy" is shown on any crop, proven or not, so it was checked on the new sets:
+
+| Crop | Sick leaves called healthy |
+|---|---|
+| **Tea, Nilgiris** | **148 of 303** |
+| Tea, Bangladesh and China | 69 of 1,850; 27 of 2,577 |
+| Tomato, Pakistan and Sri Lanka | 2 of 2,969; 0 of 846 |
+| Potato, Java and Peru | 6 of 2,875; 0 of 268 |
+| Maize; mango | 0 of 431; 0 of 495 |
+
+Tea is the exception to "the model almost never calls a sick leaf healthy". v4's only photos from that Nilgiris set were
+its healthy ones, so it seems to have learned the place and not the leaf. Until that's fixed, don't trust "healthy" on
+tea.
+
 ## 3. Unsure means unsure
 
 - Below the confidence threshold (0.6, chilli 0.75), or when the top two answers are within 0.15, or when the model doesn't
