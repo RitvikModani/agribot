@@ -1,0 +1,79 @@
+{
+ "rule": "picked on val, scored on test; bar = >=50 committed and Wilson low >=0.75",
+ "test": {
+  "v1_0.6": {
+   "Chilli": "60/68 w0.785 fa2 wr6",
+   "Cotton": "335/337 fa1 mi1",
+   "Groundnut": "168/170 wr2",
+   "unseen_named": {
+    "Chilli": 1,
+    "Cotton": 2,
+    "Groundnut": 7,
+    "Tomato": 1
+   },
+   "other_named": 10,
+   "chilli_to_person": "22/90"
+  },
+  "v1_chilli0.75": {
+   "Chilli": "55/60 w0.819 fa1 wr4",
+   "Cotton": "335/337 fa1 mi1",
+   "Groundnut": "168/170 wr2",
+   "unseen_named": {
+    "Chilli": 1,
+    "Cotton": 2,
+    "Groundnut": 7,
+    "Tomato": 1
+   },
+   "other_named": 10,
+   "chilli_to_person": "30/90"
+  },
+  "avg_flip_chilli0.75_veto0.5": {
+   "Chilli": "54/59 w0.816 fa1 wr4",
+   "Cotton": "334/336 fa1 mi1",
+   "Groundnut": "167/169 wr2",
+   "unseen_named": {
+    "Chilli": 0,
+    "Cotton": 0,
+    "Groundnut": 4,
+    "Tomato": 1
+   },
+   "other_named": 1,
+   "chilli_to_person": "31/90"
+  },
+  "avg_noflip_chilli0.75_veto0.5": {
+   "Chilli": "55/60 w0.819 fa1 wr4",
+   "Cotton": "335/339 fa2 mi2",
+   "Groundnut": "168/170 wr2",
+   "unseen_named": {
+    "Chilli": 0,
+    "Cotton": 0,
+    "Groundnut": 3,
+    "Tomato": 0
+   },
+   "other_named": 1
+  },
+  "r3e01_flip_chilli0.90": {
+   "Chilli": "39/42 w0.810 (under 50 committed)",
+   "Cotton": "fa2 mi1",
+   "Groundnut": "171/172",
+   "unseen_named": {
+    "Chilli": 0,
+    "Cotton": 0,
+    "Groundnut": 1,
+    "Tomato": 0
+   },
+   "other_named": 0
+  },
+  "r3e04_chilli0.73": {
+   "Chilli": "51/57 w0.789",
+   "Cotton": "fa2 mi2",
+   "Groundnut": "170/171"
+  }
+ },
+ "run3_val_acc": [
+  0.8754,
+  0.8754,
+  0.8744,
+  0.8763
+ ]
+}

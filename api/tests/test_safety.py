@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.config import Settings
+from app.fieldmap.unsure import UnsureRules
 from app.safety import OTHER, capture_verdict
 
 GATED = Settings(disease_naming_crops=("Chilli",))
@@ -41,7 +42,8 @@ def test_healthy_can_be_said_for_any_known_crop():
 def test_close_call_goes_to_a_person():
     v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.5), ("Chilli___Bacterial_spot", 0.45),
                                ("Chilli___healthy", 0.05)), leaf=0.5,
-                        settings=Settings(disease_naming_crops=("Chilli",), low_confidence=0.4))
+                        settings=Settings(disease_naming_crops=("Chilli",), low_confidence=0.4,
+                                          unsure_rules=UnsureRules(crop_confidence=())))
     assert v.verdict == "uncertain" and v.reason == "close_call"
 
 
@@ -88,3 +90,20 @@ def test_default_names_only_crops_that_passed_the_bar():
     assert "Tomato" not in Settings().disease_naming_crops
     assert "Potato" not in Settings().disease_naming_crops
     assert "Corn_(maize)" not in Settings().disease_naming_crops
+
+
+def test_chilli_needs_more_confidence_than_other_crops():
+    # 0.70 clears the general 0.6 bar but not chilli's 0.75 (picked on validation photos, docs/SAFETY.md).
+    chilli = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.70), ("Chilli___healthy", 0.30)), leaf=0.5,
+                             settings=Settings(disease_naming_crops=("Chilli", "Cotton")))
+    cotton = capture_verdict(ranked(("Cotton___Bacterial_blight", 0.70), ("Cotton___healthy", 0.30)), leaf=0.5,
+                             settings=Settings(disease_naming_crops=("Chilli", "Cotton")))
+    assert chilli.verdict == "uncertain" and chilli.reason == "low_confidence"
+    assert cotton.verdict == "confident"
+
+
+def test_a_crop_bar_never_lowers_the_general_bar():
+    s = Settings(disease_naming_crops=("Chilli",), low_confidence=0.8,
+                 unsure_rules=UnsureRules(crop_confidence=(("Chilli", 0.7),)))
+    v = capture_verdict(ranked(("Chilli___Powdery_mildew", 0.75), ("Chilli___healthy", 0.25)), leaf=0.5, settings=s)
+    assert v.verdict == "uncertain" and v.reason == "low_confidence"

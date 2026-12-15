@@ -30,6 +30,17 @@ class UnsureRules:
     min_crop_probability: float = 0.5  # the model's total probability on the season's crop (multicrop model)
     # Crops whose disease names may be shown; None = all. The API sets it from DISEASE_NAMING_CROPS.
     named_crops: tuple[str, ...] | None = None
+    # Crops that need a higher min_confidence than the rest, as (crop, bar) pairs. A bar here only ever raises
+    # min_confidence. Chilli's 0.75 was picked on validation field photos and kept its gain on the test photos
+    # (docs/SAFETY.md, model/multicrop/EVAL.md). UNSURE_CROP_CONFIDENCE="Chilli=0.75,Tomato=0.9" replaces the list.
+    crop_confidence: tuple[tuple[str, float], ...] = (("Chilli", 0.75),)
+
+    def crop_bar(self, crop: str | None) -> float:
+        """The extra bar for this crop, 0 when it has none."""
+        return max([0.0] + [bar for c, bar in self.crop_confidence if c == crop])
+
+    def confidence_for(self, crop: str | None) -> float:
+        return max(self.min_confidence, self.crop_bar(crop))
 
     @classmethod
     def from_env(cls) -> UnsureRules:
@@ -41,7 +52,20 @@ class UnsureRules:
             min_brightness=float(env.get("UNSURE_MIN_BRIGHTNESS", cls.min_brightness)),
             min_votes=int(env.get("UNSURE_MIN_VOTES", cls.min_votes)),
             min_crop_probability=float(env.get("UNSURE_MIN_CROP_PROBABILITY", cls.min_crop_probability)),
+            crop_confidence=(_crop_bars(env["UNSURE_CROP_CONFIDENCE"]) if "UNSURE_CROP_CONFIDENCE" in env
+                             else cls.crop_confidence),
         )
+
+
+def _crop_bars(raw: str) -> tuple[tuple[str, float], ...]:
+    bars = []
+    for part in filter(None, (p.strip() for p in raw.split(","))):
+        crop, _, value = part.partition("=")
+        bar = float(value)
+        if not crop.strip() or not 0.0 < bar < 1.0:
+            raise ValueError(f"UNSURE_CROP_CONFIDENCE: bad entry {part!r}")
+        bars.append((crop.strip(), bar))
+    return tuple(bars)
 
 
 @dataclass(frozen=True)
@@ -100,7 +124,7 @@ def judge_frame(ranked: list[tuple[str, float]], quality: FrameQuality, season_c
         return unsure("wrong_crop")
     if crop_probability is not None and crop_probability < rules.min_crop_probability:
         return unsure("wrong_crop")
-    if p < rules.min_confidence:
+    if p < rules.confidence_for(season_crop):
         return unsure("low_confidence")
     if p - runner_up < rules.min_margin:
         return unsure("close_call")

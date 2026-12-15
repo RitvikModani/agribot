@@ -46,6 +46,7 @@ This guide is for the day you take AgriBot into a real field. Person A runs the 
 | `MODEL_VERSION` | `multicrop-mnv3-v1` | Shown on `/healthz` and stored with every capture |
 | `MODEL_THREADS` | ONNX Runtime's default | CPU threads for the model. Set it to 1 on a shared free server |
 | `UNSURE_MIN_CONFIDENCE` | 0.6 | Frames below this are pinned "low confidence". [EVAL.md](../model/multicrop/EVAL.md) shows how often confident calls are right at each setting |
+| `UNSURE_CROP_CONFIDENCE` | `Chilli=0.75` | Crops that need a higher bar than `UNSURE_MIN_CONFIDENCE`. Chilli's was picked on validation photos (docs/SAFETY.md) |
 | `UNSURE_MIN_MARGIN` | 0.15 | The top answer must beat the runner-up by at least this much |
 | `UNSURE_MIN_CROP_PROBABILITY` | 0.5 | Below this, the model doesn't think the frame shows the season's crop, so it's pinned "wrong crop" |
 | `UNSURE_MIN_SHARPNESS`, `UNSURE_MIN_BRIGHTNESS`, `UNSURE_MIN_VOTES` | 60, 40, 2 | Blur, darkness and frames needed per map cell, as before |

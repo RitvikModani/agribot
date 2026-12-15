@@ -82,3 +82,12 @@ Preprocessing got 2.8x faster. That paid for most of a model that is 5x bigger a
 by more than half, but its chilli precision falls below the naming bar (Wilson low 0.737) and it misses 4 of 164
 diseased cotton leaves against v1's 1. v1 stays. Full comparison: `docs/SAFETY.md`; raw numbers:
 `model/multicrop/results/` (`safety_eval.py` with and without `--tta`, and `finalize.py --name agribot_multicrop_v2`).
+
+## Round 3: per-crop bar (shipped), v1+v2 mix and v2 retrain (not shipped)
+
+`train.py --resume run2/best.keras --field-weight 6 --lr 5e-5 --tune-epochs 4` gave val accuracy 0.875, 0.875,
+0.874, 0.876 by epoch. Epoch 1 was best on validation errors but committed only 42 chilli test answers (under the
+50 the bar needs) and added a cotton false alarm; epoch 4 was worse on cotton. Averaging v1 and v2 (with v2's
+"Other" probability as a veto) ties v1 on cotton and cuts weed names from 11 to 5 of 332, at four passes per photo.
+Raising chilli's bar to 0.75 on v1 alone gives chilli 55/60 right (Wilson low 0.819, was 0.785) with no change
+elsewhere, so that is what ships. Full table: docs/SAFETY.md; numbers: `results/round3.json`.
