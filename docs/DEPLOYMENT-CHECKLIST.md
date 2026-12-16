@@ -28,7 +28,7 @@ For each crop that will show disease names (`DISEASE_NAMING_CROPS`):
 
 - [ ] Measured on photos taken by the rover's own camera in this district, not the training collections.
 - [ ] Missed disease (diseased called healthy) is below 5% for each crop, or the crop's "healthy" answer is also
-      sent to a person.
+      sent to a person (add it to `NO_HEALTHY_CROPS`). Tea is on that list already; leave it there.
 - [ ] Every crop not in the table stays off `DISEASE_NAMING_CROPS`.
 
 ## 3. Software

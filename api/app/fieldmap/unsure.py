@@ -30,6 +30,8 @@ class UnsureRules:
     min_crop_probability: float = 0.5  # the model's total probability on the season's crop (multicrop model)
     # Crops whose disease names may be shown; None = all. The API sets it from DISEASE_NAMING_CROPS.
     named_crops: tuple[str, ...] | None = None
+    # Crops whose "healthy" isn't trusted either. The API sets it from NO_HEALTHY_CROPS.
+    no_healthy_crops: tuple[str, ...] = ()
     # Crops that need a higher min_confidence than the rest, as (crop, bar) pairs. A bar here only ever raises
     # min_confidence. Chilli's 0.75 was picked on validation field photos and kept its gain on the test photos
     # (docs/SAFETY.md, model/multicrop/EVAL.md). UNSURE_CROP_CONFIDENCE="Chilli=0.75,Tomato=0.9" replaces the list.
@@ -131,6 +133,10 @@ def judge_frame(ranked: list[tuple[str, float]], quality: FrameQuality, season_c
         return unsure("low_confidence")
     if p - runner_up < rules.min_margin:
         return unsure("close_call")
-    if rules.named_crops is not None and not pv.is_healthy(label) and season_crop not in rules.named_crops:
+    if pv.is_healthy(label):
+        if season_crop in rules.no_healthy_crops:
+            return unsure("crop_not_validated")
+        return FrameResult("healthy", label, p, None)
+    if rules.named_crops is not None and season_crop not in rules.named_crops:
         return unsure("crop_not_validated")
-    return FrameResult("healthy" if pv.is_healthy(label) else "diseased", label, p, None)
+    return FrameResult("diseased", label, p, None)

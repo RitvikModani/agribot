@@ -1,14 +1,18 @@
 """What the app tells a farmer today, on photos no model version trained on. Round 5 (docs/SAFETY.md).
 
-    python model/multicrop/shipped_eval.py --root ROOT --out model/multicrop/results/shipped_round5.json
+    python model/multicrop/shipped_eval.py --root ROOT --out model/multicrop/results/shipped_tea_off.json
+
+shipped_round5.json is the run before "healthy" was switched off on tea; shipped_tea_off.json is the run after.
 
 Runs the server's own code from photo to verdict (preprocess, build_classifier, capture_verdict) with the default
 settings and the season's crop set. Two questions:
 
-  digigreen   989 photos farmers sent in, mostly India, each with an expert's diagnosis (CC BY 4.0). Mostly whole
-              plants, not single leaves, so closer to a rover's view than the close-ups every model here learned from.
+  digigreen   434 photos farmers sent in (the crops that name diseases, out of 989), mostly India, each with an
+              expert's diagnosis (CC BY 4.0). Mostly whole plants, not single leaves, so closer to a rover's view than
+              the close-ups every model here learned from.
   healthy     how often is a sick leaf called healthy? "Healthy" needs no proven crop, so this is the one answer the
-              app gives for crops that fail the bar.
+              app gives for crops that fail the bar. Asked twice: with the season's crop set, as in a field, and
+              without it, when the model has to guess the crop too.
 """
 from __future__ import annotations
 
@@ -69,7 +73,7 @@ def server():
                             crop_models=tuple((str(REPO / p), v, c) for p, v, c in s.crop_models))
     route = build_classifier(s).route
 
-    def ask(path: pathlib.Path, crop: str) -> str:
+    def ask(path: pathlib.Path, crop: str | None) -> str:
         """The disease (or "healthy") the app would show, or "unsure"."""
         img = decode_small(path.read_bytes(), s.min_side)
         v = capture_verdict(route(to_tensor(img), crop)[0], leaf_fraction(img), s, crop)
@@ -105,6 +109,7 @@ def healthy(ask, root: pathlib.Path) -> dict:
             if fine is None or p.relative_to(root / name).parts[0] != fine:
                 c["sick"] += 1
                 c["called_healthy"] += ask(p, crop) == "healthy"
+                c["called_healthy_crop_not_set"] += ask(p, None) == "healthy"
         out[name] = {"crop": crop, **c}
     return out
 
@@ -120,7 +125,8 @@ def main() -> None:
     for crop, c in result["digigreen"].items():
         print(f"{crop:<20}", c)
     for name, c in result["sick_leaves_called_healthy"].items():
-        print(f"{name:<34}{c['called_healthy']}/{c['sick']} sick leaves called healthy ({c['crop']})")
+        print(f"{name:<34}{c['called_healthy']}/{c['sick']} sick leaves called healthy, "
+              f"{c['called_healthy_crop_not_set']} with no crop set ({c['crop']})")
 
 
 if __name__ == "__main__":
