@@ -27,17 +27,17 @@ def _crop_models(value: str) -> tuple[tuple[str, str, tuple[str, ...]], ...]:
     return tuple(out)
 
 
+def _utc(value: str) -> datetime:
+    t = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
 def _known_crops(name: str, value: str) -> tuple[str, ...]:
     """A safety list that blocks something: a misspelt crop must stop the server, not quietly lift the block."""
     crops = tuple(c.strip() for c in value.split(",") if c.strip())
     if unknown := [c for c in crops if c not in pv.CROPS]:
         raise ValueError(f"{name}: unknown crop {', '.join(unknown)}")
     return crops
-
-
-def _utc(value: str) -> datetime:
-    t = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
 @dataclass(frozen=True)

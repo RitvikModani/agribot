@@ -239,13 +239,13 @@ on the new sets:
 | Maize; mango | 0 of 431; 0 of 495 |
 
 Tea is the exception to "the model almost never calls a sick leaf healthy". v4's only photos from that Nilgiris set were
-its healthy ones, so it seems to have learned the place and not the leaf. 
+its healthy ones, so it seems to have learned the place and not the leaf.
+
 **Fixed by switching "healthy" off on tea** (Ritvik's call, 16 Dec 2026): `NO_HEALTHY_CROPS=Tea` is the default, in the
-photo answer and on the field map. Rerun on the same photos with the crop
-set (`results/shipped_tea_off.json`): 148 of 303 became 0, 69 of 1,850 became 0 and 27 of 2,577 became 0. The 434
-farmers' photos gave exactly the same answers as before. The cost is that a healthy tea leaf says "Not sure" too, so AgriBot now
-has no answer of its own on tea at all. Gemini's answer there is marked as a guess, and can still read "it may be
-healthy".
+photo answer and on the field map. Rerun on the same photos with the crop set (`results/shipped_tea_off.json`), all three
+tea sets drop to 0, and the 434 farmers' photos gave exactly the same answers as before. The cost is that a healthy tea
+leaf says "Not sure" too, so AgriBot now has no answer of its own on tea at all. Gemini's answer there is marked as a
+guess, and can still read "it may be healthy".
 
 To switch it back on, tea has to be measured on sick and healthy Indian tea leaves from gardens the model never saw, with
 under 5% of the sick ones called healthy (the limit in docs/DEPLOYMENT-CHECKLIST.md).
