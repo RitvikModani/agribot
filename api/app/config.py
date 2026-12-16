@@ -4,6 +4,7 @@ import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from .fieldmap import plantvillage as pv
 from .fieldmap.unsure import UnsureRules
 
 # Rover photos are kept for PHOTO_KEEP_DAYS, then deleted. The rule covers photos taken from this moment on (when
@@ -31,6 +32,14 @@ def _utc(value: str) -> datetime:
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
+def _known_crops(name: str, value: str) -> tuple[str, ...]:
+    """A safety list that blocks something: a misspelt crop must stop the server, not quietly lift the block."""
+    crops = tuple(c.strip() for c in value.split(",") if c.strip())
+    if unknown := [c for c in crops if c not in pv.CROPS]:
+        raise ValueError(f"{name}: unknown crop {', '.join(unknown)}")
+    return crops
+
+
 @dataclass(frozen=True)
 class Settings:
     supabase_url: str = ""
@@ -53,6 +62,9 @@ class Settings:
         "Rice", "Wheat", "Sugarcane", "Brinjal", "Banana", "Bean", "Black_gram", "Cabbage_cauliflower",
         "Cassava", "Cucumber", "Papaya", "Snake_gourd", "Soybean",
     )
+    # Crops where the model's "healthy" isn't shown either: a person looks instead. Tea: the all-India model called
+    # 148 of 303 sick leaves from the Nilgiris healthy (docs/SAFETY.md, round 5).
+    no_healthy_crops: tuple[str, ...] = ("Tea",)
     min_leaf_fraction: float = 0.10
     max_upload_bytes: int = 2 * 1024 * 1024
     min_side: int = 96
@@ -87,6 +99,8 @@ class Settings:
             low_confidence=float(env.get("LOW_CONFIDENCE_THRESHOLD", cls.low_confidence)),
             disease_naming_crops=(tuple(c.strip() for c in env["DISEASE_NAMING_CROPS"].split(",") if c.strip())
                                   if "DISEASE_NAMING_CROPS" in env else cls.disease_naming_crops),
+            no_healthy_crops=(_known_crops("NO_HEALTHY_CROPS", env["NO_HEALTHY_CROPS"]) if "NO_HEALTHY_CROPS" in env
+                              else cls.no_healthy_crops),
             min_leaf_fraction=float(env.get("MIN_LEAF_FRACTION", cls.min_leaf_fraction)),
             gemini_api_key=env.get("GEMINI_API_KEY", ""),
             gemini_model=env.get("GEMINI_MODEL", cls.gemini_model),

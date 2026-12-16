@@ -2,8 +2,8 @@
 
 "uncertain" means a person looks before anyone acts. A photo goes there when the model can't tell the crop, isn't
 sure, has two close answers, sees a plant it doesn't know, or names a disease on a crop whose disease names haven't
-been proven on field photos (Settings.disease_naming_crops). Saying "healthy" is allowed for any known crop: on the
-field test sets the model almost never called a diseased leaf healthy (docs/SAFETY.md).
+been proven on field photos (Settings.disease_naming_crops). Saying "healthy" is allowed for every known crop except
+those in Settings.no_healthy_crops, where the model was caught calling sick leaves healthy (docs/SAFETY.md, round 5).
 """
 from __future__ import annotations
 
@@ -32,12 +32,13 @@ def _pv(key: str) -> str:
 
 def gemini_only_guesses(label: str, verdict: str, settings: Settings) -> bool:
     """Is Gemini's answer on this photo only a guess? Yes when AgriBot is unsure and the plant is one it doesn't know
-    or a crop whose disease names aren't proven: nothing we have measured stands behind a name there.
+    or a crop whose disease names (or whose "healthy") aren't proven: nothing we have measured stands behind it there.
 
     Every not_a_known_crop and crop_not_validated photo lands here. So does a shakier photo of the same crops (low
     confidence, close call), or the photo the model is less sure of would get the firmer answer.
     """
-    return verdict == "uncertain" and pv.crop_of(_pv(label)) not in settings.disease_naming_crops
+    crop = pv.crop_of(_pv(label))
+    return verdict == "uncertain" and (crop not in settings.disease_naming_crops or crop in settings.no_healthy_crops)
 
 
 def capture_verdict(ranked: list[tuple[str, float]], leaf: float, settings: Settings,
@@ -62,6 +63,7 @@ def capture_verdict(ranked: list[tuple[str, float]], leaf: float, settings: Sett
         return CaptureVerdict(label, p, "uncertain", "low_confidence")
     if cond - runner < settings.unsure_rules.min_margin:
         return CaptureVerdict(label, p, "uncertain", "close_call")
-    if not pv.is_healthy(_pv(label)) and crop not in settings.disease_naming_crops:
+    healthy = pv.is_healthy(_pv(label))
+    if (crop in settings.no_healthy_crops) if healthy else (crop not in settings.disease_naming_crops):
         return CaptureVerdict(label, p, "uncertain", "crop_not_validated")
     return CaptureVerdict(label, p, "confident", None)

@@ -25,7 +25,8 @@ allowed to say. Change them only with a named agriculture officer's sign-off (se
 The model only names a disease when the photo's crop is on `DISEASE_NAMING_CROPS` (default: Chilli, Cotton,
 Groundnut and the 13 crops that passed in round 4 below).
 On every other crop a disease answer becomes "Not sure: get it checked" (reason `crop_not_validated`), and on the
-field map the spot is pinned for a person to look at. "Healthy" is still shown on any crop.
+field map the spot is pinned for a person to look at. "Healthy" is shown on every crop except those in
+`NO_HEALTHY_CROPS` (default: Tea), which get the same "Not sure" and the same pin. Why tea: round 5 below.
 
 **The bar:** on at least 50 test photos of that crop where the model committed to an answer, the lower end of the
 95% Wilson interval for "the answer was right" must be at least 0.75. In plain words: even on a bad-luck reading
@@ -226,7 +227,8 @@ few to judge any crop. It's still a warning about brinjal, banana and cabbage or
 came from the training collections. `DISEASE_NAMING_CROPS` can drop them until rover photos say otherwise. Nothing was
 changed here.
 
-**Sick leaves called healthy.** "Healthy" is shown on any crop, proven or not, so it was checked on the new sets:
+**Sick leaves called healthy.** When this was measured "healthy" was shown on any crop, proven or not, so it was checked
+on the new sets:
 
 | Crop | Sick leaves called healthy |
 |---|---|
@@ -237,8 +239,22 @@ changed here.
 | Maize; mango | 0 of 431; 0 of 495 |
 
 Tea is the exception to "the model almost never calls a sick leaf healthy". v4's only photos from that Nilgiris set were
-its healthy ones, so it seems to have learned the place and not the leaf. Until that's fixed, don't trust "healthy" on
-tea.
+its healthy ones, so it seems to have learned the place and not the leaf.
+
+**Fixed by switching "healthy" off on tea** (Ritvik's call, 16 Dec 2026): `NO_HEALTHY_CROPS=Tea` is the default, in the
+photo answer and on the field map. Rerun on the same photos with the crop set (`results/shipped_tea_off.json`), all three
+tea sets drop to 0, and the 434 farmers' photos gave exactly the same answers as before. The cost is that a healthy tea
+leaf says "Not sure" too, so AgriBot now has no answer of its own on tea at all. Gemini's answer there is marked as a
+guess, and can still read "it may be healthy".
+
+To switch it back on, tea has to be measured on sick and healthy Indian tea leaves from gardens the model never saw, with
+under 5% of the sick ones called healthy (the limit in docs/DEPLOYMENT-CHECKLIST.md).
+
+**Still open: photos taken with no crop set.** Outside a scan the model has to guess the crop too, and then a sick leaf can
+come back as another crop's "healthy". Sick maize did on 61 of 431 photos (55 of them as healthy wheat), against 0 with
+the crop set. Potato did on 264 of 2,875 and 27 of 268, against 6 and 0. Tea still does on 49 of 4,730. When Gemini
+answers, its answer is shown in place of this one. When it doesn't, the farmer sees "Healthy". Start a scan with the
+season's crop set before trusting a "healthy".
 
 ## 3. Unsure means unsure
 

@@ -142,8 +142,9 @@ def capture_view(row: CaptureRow) -> dict:
 
 
 def map_rules(settings: Settings) -> UnsureRules:
-    """The field map follows the same naming gate as single captures."""
-    return dataclasses.replace(settings.unsure_rules, named_crops=settings.disease_naming_crops)
+    """The field map follows the same gates as single captures: which diseases it may name, where it may say healthy."""
+    return dataclasses.replace(settings.unsure_rules, named_crops=settings.disease_naming_crops,
+                               no_healthy_crops=settings.no_healthy_crops)
 
 
 def build_classifier(settings: Settings) -> Classifier:
